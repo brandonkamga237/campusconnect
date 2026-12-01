@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app import errors, eureka, face
+from app import errors, eureka, face, metrics
 from app.config import APP_NAME, settings
 from app.db import SessionLocal
 from app.routers import auth, me, users
@@ -36,6 +36,7 @@ def create_app(use_lifespan: bool = True) -> FastAPI:
         lifespan=lifespan if use_lifespan else None,
     )
     errors.install(app)
+    metrics.install(app)
     app.include_router(auth.router)
     app.include_router(me.router)
     app.include_router(users.router)

@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import face as face_mod
+from app import metrics
 from app.config import settings
 from app.db import utcnow
 from app.deps import ClientInfo
@@ -30,6 +31,7 @@ from app.security import (
     new_opaque_token,
     verify_password,
 )
+
 
 def _bad_credentials() -> ApiError:
     return ApiError(401, "BAD_CREDENTIALS", "Invalid email or password")
@@ -55,7 +57,7 @@ def create_user(db: Session, email: str, password: str, roles: set[str], verifie
         db.flush()
     except IntegrityError:  # inscription concurrente avec le même email
         db.rollback()
-        raise ApiError(409, "EMAIL_TAKEN", "An account already exists with this email")
+        raise ApiError(409, "EMAIL_TAKEN", "An account already exists with this email") from None
     return user
 
 
@@ -68,6 +70,7 @@ def _record(
     email: str | None = None,
     reason: str | None = None,
 ) -> None:
+    metrics.login_attempt(method.value, success, reason)
     db.add(
         LoginEvent(
             user_id=user.id if user else None,
