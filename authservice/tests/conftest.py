@@ -147,7 +147,7 @@ def client(outbox):
 def token_from(mail_body: str) -> str:
     """Le jeton est sur la ligne qui suit « Ou utilisez ce code »."""
     lines = mail_body.splitlines()
-    return lines[lines.index(next(l for l in lines if l.startswith("Ou utilisez ce code"))) + 1].strip()
+    return lines[lines.index(next(line for line in lines if line.startswith("Ou utilisez ce code"))) + 1].strip()
 
 
 def make_user(email: str, roles=(Role.STUDENT,), verified=True, password=PASSWORD):

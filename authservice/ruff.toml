@@ -1,0 +1,16 @@
+line-length = 120
+target-version = "py312"
+extend-exclude = ["migrations/versions", ".venv"]
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = [
+    "B008",   # Depends()/File() dans les signatures : idiome FastAPI
+    "UP046",  # classe générique pydantic : la syntaxe Generic[T] reste la plus lisible ici
+    "S104",   # le conteneur doit écouter sur toutes ses interfaces
+    "S105",   # faux positifs : noms d'énumérations et "Bearer", pas des mots de passe
+    "S310",   # les URL ouvertes viennent de la configuration ou de constantes, jamais de l'utilisateur
+]
+
+[lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "E501"]
