@@ -1,0 +1,26 @@
+{
+  "contract": "campusconnect-login-response",
+  "version": 1,
+  "description": "Corps de POST /api/auth/login et /api/auth/refresh, lu par les clients et la collection Postman.",
+  "producer": "auth-service",
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": ["accessToken", "refreshToken", "tokenType", "expiresIn", "user"],
+    "properties": {
+      "accessToken": { "type": "string", "minLength": 20 },
+      "refreshToken": { "type": "string", "minLength": 20 },
+      "tokenType": { "const": "Bearer" },
+      "expiresIn": { "type": "integer", "minimum": 1 },
+      "user": {
+        "type": "object",
+        "required": ["id", "email", "roles"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "email": { "type": "string" },
+          "roles": { "type": "array", "minItems": 1, "items": { "enum": ["STUDENT", "LECTURER", "ADMIN"] } }
+        }
+      }
+    }
+  }
+}

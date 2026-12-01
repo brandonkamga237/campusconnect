@@ -1,0 +1,38 @@
+{
+  "contract": "campusconnect-access-token",
+  "version": 1,
+  "description": "Le jeton d'accès que auth-service émet et que la gateway et student-service vérifient eux-mêmes. Si l'un change sa part sans l'autre, un test de contrat échoue avant le déploiement.",
+  "producer": "auth-service",
+  "consumers": ["api-gateway", "student-service"],
+  "transport": {
+    "header": "Authorization: Bearer <jwt>",
+    "algorithm": "HS256",
+    "sharedSecretProperty": "jwt.secret"
+  },
+  "issuer": "campusconnect-auth",
+  "roles": ["STUDENT", "LECTURER", "ADMIN"],
+  "claimsSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": ["iss", "sub", "email", "roles", "iat", "exp", "jti"],
+    "properties": {
+      "iss": { "const": "campusconnect-auth" },
+      "sub": { "type": "string", "format": "uuid" },
+      "email": { "type": "string", "pattern": "^[^@\\s]+@[^@\\s]+$" },
+      "roles": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": { "enum": ["STUDENT", "LECTURER", "ADMIN"] }
+      },
+      "iat": { "type": "integer" },
+      "exp": { "type": "integer" },
+      "jti": { "type": "string", "format": "uuid" }
+    }
+  },
+  "examples": {
+    "admin": { "sub": "00000000-0000-0000-0000-0000000000a1", "email": "admin@campusconnect.dev", "roles": ["ADMIN"] },
+    "lecturer": { "sub": "00000000-0000-0000-0000-0000000000b2", "email": "lecturer@campusconnect.dev", "roles": ["LECTURER"] },
+    "student": { "sub": "00000000-0000-0000-0000-0000000000c3", "email": "student@campusconnect.dev", "roles": ["STUDENT"] }
+  }
+}
