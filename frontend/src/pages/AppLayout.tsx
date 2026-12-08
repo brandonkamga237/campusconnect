@@ -1,5 +1,5 @@
 import {
-  Bell, BookOpen, Building2, CalendarDays, ChartColumn, ClipboardList, CreditCard, GraduationCap, House, Landmark,
+  Bell, BookOpen, Building2, CalendarDays, ChartColumn, ClipboardCheck, ClipboardList, CreditCard, GraduationCap, House, Landmark,
   Library, LogOut, Map as MapIcon, Menu, PenLine, Trophy, Users, X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -18,32 +18,35 @@ type Section = { title: string | null; links: ReturnType<typeof link>[] };
 /** Un menu par espace ; les droits sont de toute façon vérifiés côté serveur. */
 const MENUS: Record<Space, Section[]> = {
   loading: [{ title: null, links: [link('/', 'Accueil', House)] }],
-  candidate: [{ title: null, links: [link('/', 'Mon inscription', House), link('/courses', 'Catalogue des cours', Library),
-    link('/enrollments', 'Frais et paiements', CreditCard), link('/plan', 'Les formations', MapIcon), link('/notifications', 'Notifications', Bell)] }],
+  candidate: [{ title: null, links: [link('/', 'Mon inscription', House), link('/payments', 'Frais et paiements', CreditCard),
+    link('/plan', 'Les formations', MapIcon), link('/notifications', 'Notifications', Bell)] }],
   student: [
-    { title: null, links: [link('/', 'Accueil', House), link('/timetable', 'Emploi du temps', CalendarDays), link('/results', 'Mes résultats', Trophy),
+    { title: null, links: [link('/', 'Accueil', House), link('/courses', 'Mes matières', Library),
+      link('/timetable', 'Emploi du temps', CalendarDays), link('/results', 'Mes résultats', Trophy),
       link('/notifications', 'Notifications', Bell)] },
-    { title: 'Mon inscription', links: [link('/courses', 'Catalogue des cours', Library), link('/enrollments', 'Frais et paiements', CreditCard),
-      link('/plan', 'Les formations', MapIcon)] },
+    { title: 'Mon dossier', links: [link('/payments', 'Frais et paiements', CreditCard), link('/plan', 'Les formations', MapIcon)] },
   ],
-  lecturer: [{ title: null, links: [link('/', 'Accueil', House), link('/courses', 'Mes cours', Library), link('/teaching', 'Notes et présences', PenLine),
-    link('/timetable', 'Emploi du temps', CalendarDays), link('/notifications', 'Notifications', Bell)] }],
+  lecturer: [{ title: null, links: [link('/', 'Accueil', House), link('/rollcall', 'Appel', ClipboardCheck),
+    link('/teaching', 'Mes classes', Users), link('/timetable', 'Emploi du temps', CalendarDays),
+    link('/notifications', 'Notifications', Bell)] }],
   admin: [
     { title: null, links: [link('/', 'Vue d’ensemble', House), link('/reports', 'Rapports', ChartColumn)] },
-    { title: 'Gestion', links: [link('/users', 'Comptes', Users), link('/courses', 'Cours', Library), link('/enrollments', 'Inscriptions', ClipboardList),
-      link('/timetable', 'Emploi du temps', CalendarDays), link('/teaching', 'Notes et présences', PenLine)] },
+    { title: 'Scolarité', links: [link('/enrollments', 'Dossiers d’inscription', ClipboardList), link('/payments', 'Paiements', CreditCard),
+      link('/users', 'Comptes', Users)] },
+    { title: 'Enseignement', links: [link('/courses', 'Matières', Library), link('/timetable', 'Emploi du temps', CalendarDays),
+      link('/rollcall', 'Appel', ClipboardCheck), link('/teaching', 'Classes et notes', PenLine)] },
     { title: 'Organisation des études', links: [link('/plan', 'Plan académique', MapIcon), link('/faculties', 'Facultés', Landmark),
       link('/departments', 'Départements', Building2), link('/fields', 'Filières', BookOpen), link('/cycles', 'Cycles et niveaux', GraduationCap)] },
   ],
 };
 
-/** Détermine l'espace : un étudiant n'entre sur le campus qu'après une inscription confirmée. */
+/** Détermine l'espace : on n'entre sur le campus qu'une fois inscrit. */
 function useCurrentSpace(pathname: string): Space {
   const { user, hasRole } = useAuth();
   const staff: Space | null = hasRole('ADMIN') ? 'admin' : hasRole('LECTURER') ? 'lecturer' : null;
   const mine = useQuery(`space:${user?.id}:${pathname}`, () => (staff ? Promise.resolve([]) : enrollmentsApi.mine()));
-  const confirmed = mine.data?.some((e) => e.status === 'CONFIRMED');
-  // Tant que l'accès n'est pas ouvert, on surveille la confirmation du paiement.
+  const confirmed = mine.data?.some((e) => e.status === 'ENROLLED');
+  // Tant que l'accès n'est pas ouvert, on surveille la validation du dossier et le paiement.
   const waiting = !staff && !confirmed;
   const { reload } = mine;
   useEffect(() => {

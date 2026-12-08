@@ -2,19 +2,23 @@
 et n'interroge aucun autre service : ses chiffres sont construits à partir de ce qui s'est passé."""
 from campus_kit import Base, Db, Service, require
 from fastapi import APIRouter, Depends
-from sqlalchemy import Integer, String, Text, func, select
+from sqlalchemy import Float, Integer, String, Text, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
+STATUSES = ("SUBMITTED", "APPROVED", "ENROLLED", "REJECTED", "CANCELLED")
+KINDS = ("REGISTRATION", "TRANCHE_1", "TRANCHE_2")
 
-class Fact(Base):
-    """Dernier état connu d'un objet (compte, cours, inscription, paiement, note, absence)."""
 
-    __tablename__ = "facts"
+class Entry(Base):
+    """Dernier état connu d'un objet. `parent` relie : matière et dossier -> classe, paiement -> dossier,
+    note et absence -> matière."""
+
+    __tablename__ = "ledger"
     kind: Mapped[str] = mapped_column(String(20), primary_key=True)
     key: Mapped[str] = mapped_column(String(120), primary_key=True)
-    course_id: Mapped[str | None] = mapped_column(String(36))
-    label: Mapped[str | None] = mapped_column(String(200))
-    value: Mapped[float | None]
+    parent: Mapped[str | None] = mapped_column(String(300))
+    label: Mapped[str | None] = mapped_column(String(300))
+    value: Mapped[float | None] = mapped_column(Float)
 
 
 class Journal(Base):
@@ -25,58 +29,71 @@ class Journal(Base):
     detail: Mapped[str] = mapped_column(Text)
 
 
+def classroom(data: dict) -> str:
+    return f"{data['fieldName']} · {data['levelCode']}"
+
+
 def project(db: Session, data: dict, event: dict) -> None:
     kind = event["type"].split(".")[0]
-    if kind == "user":
-        db.merge(Fact(kind="user", key=data["userId"], label=",".join(data["roles"])))
-    elif kind == "course":
-        db.merge(Fact(kind="course", key=data["courseId"], course_id=data["courseId"], label=data["title"]))
-    elif kind == "enrollment":
-        db.merge(Fact(kind="enrollment", key=data["enrollmentId"], course_id=data["courseId"], label=data["status"]))
-    elif kind == "payment":
-        db.merge(Fact(kind="payment", key=data["paymentId"], course_id=data["courseId"], value=data["amount"]))
-    elif kind == "grade":
-        db.merge(Fact(kind="grade", key=f"{data['courseId']}:{data['studentId']}", course_id=data["courseId"],
-                      value=data["score"]))
-    elif kind == "attendance":
-        db.merge(Fact(kind="absence", key=f"{data['courseId']}:{data['studentId']}:{data['day']}",
-                      course_id=data["courseId"]))
     detail = data.get("courseTitle") or data.get("title") or data.get("email") or ""
+    if kind == "user":
+        db.merge(Entry(kind="user", key=data["userId"], label=",".join(data["roles"])))
+    elif kind == "course":
+        db.merge(Entry(kind="course", key=data["courseId"], parent=classroom(data), label=data["title"]))
+    elif kind == "enrollment":
+        db.merge(Entry(kind="enrollment", key=data["enrollmentId"], parent=classroom(data), label=data["status"]))
+        detail = f"{data['studentName']} · {classroom(data)}"
+    elif kind == "payment":
+        db.merge(Entry(kind="payment", key=data["paymentId"], parent=data["enrollmentId"], label=data["kind"],
+                       value=data["amount"]))
+        detail = data["label"]
+    elif kind == "grade" and data["final"] is not None:
+        db.merge(Entry(kind="grade", key=f"{data['courseId']}:{data['studentId']}", parent=data["courseId"],
+                       value=data["final"]))
+    elif kind == "attendance":
+        db.merge(Entry(kind="absence", key=f"{data['courseId']}:{data['studentId']}:{data['day']}",
+                       parent=data["courseId"]))
     db.add(Journal(type=event["type"], occurred_at=event["occurredAt"], detail=detail))
 
 
 router = APIRouter(prefix="/api/reports", tags=["Rapports"], dependencies=[Depends(require("ADMIN"))])
 
 
-def _facts(db: Session, kind: str) -> list[Fact]:
-    return list(db.scalars(select(Fact).where(Fact.kind == kind)))
+def _average(values: list[float]) -> float | None:
+    return round(sum(values) / len(values), 2) if values else None
 
 
 @router.get("/summary")
 def summary(db: Db):
-    users, enrollments = _facts(db, "user"), _facts(db, "enrollment")
-    payments, grades, absences = _facts(db, "payment"), _facts(db, "grade"), _facts(db, "absence")
-    average = db.scalar(select(func.avg(Fact.value)).where(Fact.kind == "grade"))
-    courses = []
-    for course in _facts(db, "course"):
-        scores = [g.value for g in grades if g.course_id == course.key]
-        courses.append({
-            "courseId": course.key, "title": course.label,
-            "confirmed": sum(e.course_id == course.key and e.label == "CONFIRMED" for e in enrollments),
-            "revenue": int(sum(p.value for p in payments if p.course_id == course.key)),
-            "average": round(sum(scores) / len(scores), 2) if scores else None,
-            "absences": sum(a.course_id == course.key for a in absences),
-        })
+    entries: dict[str, list[Entry]] = {}
+    for entry in db.scalars(select(Entry)):
+        entries.setdefault(entry.kind, []).append(entry)
+    users, courses, enrollments = (entries.get(k, []) for k in ("user", "course", "enrollment"))
+    payments, grades, absences = (entries.get(k, []) for k in ("payment", "grade", "absence"))
+
+    class_of_course = {c.key: c.parent for c in courses}
+    class_of_file = {e.key: e.parent for e in enrollments}
+    names = {c.parent for c in courses} | {e.parent for e in enrollments if e.label == "ENROLLED"}
+    classes = [{
+        "name": name,
+        "students": sum(e.parent == name and e.label == "ENROLLED" for e in enrollments),
+        "subjects": sum(c.parent == name for c in courses),
+        "revenue": int(sum(p.value for p in payments if class_of_file.get(p.parent) == name)),
+        "average": _average([g.value for g in grades if class_of_course.get(g.parent) == name]),
+        "absences": sum(class_of_course.get(a.parent) == name for a in absences),
+    } for name in sorted(names)]
+
     return {
-        "students": sum("STUDENT" in u.label for u in users),
+        "accounts": sum("STUDENT" in u.label for u in users),
+        "students": sum(e.label == "ENROLLED" for e in enrollments),
         "lecturers": sum("LECTURER" in u.label for u in users),
         "courses": len(courses),
-        "enrollments": {status: sum(e.label == status for e in enrollments)
-                        for status in ("PENDING_PAYMENT", "CONFIRMED", "CANCELLED")},
+        "enrollments": {status: sum(e.label == status for e in enrollments) for status in STATUSES},
         "revenue": int(sum(p.value for p in payments)),
-        "averageScore": round(average, 2) if average is not None else None,
+        "revenueByKind": {kind: int(sum(p.value for p in payments if p.label == kind)) for kind in KINDS},
+        "averageScore": _average([g.value for g in grades]),
         "absences": len(absences),
-        "byCourse": sorted(courses, key=lambda c: c["title"] or ""),
+        "byClass": classes,
     }
 
 

@@ -3,48 +3,61 @@ import { after, before, test } from 'node:test';
 
 import { assertContract, contract, testService, user } from 'campus-kit/testing';
 
-import { enrollment } from '../src/service.js';
+import { academicYear, enrollment } from '../src/service.js';
 
 let service;
 const alice = user();
 const bob = user();
-const { courseId } = contract['course.created'].data;
-const enroll = (who) => service.call('POST', '/api/enrollments', { as: who, body: { courseId } });
+const admin = user('ADMIN');
+const { fieldId, fieldName, levelId, levelCode } = contract['enrollment.created'].data;
+const dossier = { fullName: 'Awa Ndiaye', phone: '690000000', lastDiploma: 'Baccalauréat', fieldId, fieldName, levelId, levelCode };
+const apply = (who) => service.call('POST', '/api/enrollments', { as: who, body: dossier });
+const mine = async (who) => (await service.call('GET', '/api/enrollments/mine', { as: who })).body[0];
+const approve = (id) => service.call('POST', `/api/enrollments/${id}/approve`, { as: admin, body: {} });
+const pay = (id, kind) => service.deliver('payment.succeeded', { enrollmentId: id, kind });
 
-before(async () => {
-  service = await testService(enrollment);
-  await service.deliver('course.created', { capacity: 1 }); // le cours arrive par événement
-});
+before(async () => { service = await testService(enrollment); });
 after(() => service.close());
 
-test('inscription en attente de paiement, puis capacité respectée', async () => {
-  const first = await enroll(alice);
-  assert.equal(first.status, 201);
-  assert.equal(first.body.status, 'PENDING_PAYMENT');
-  assert.equal((await enroll(alice)).body.code, 'ALREADY_ENROLLED');
-  assert.equal((await enroll(bob)).body.code, 'COURSE_FULL');
-  const [event] = await service.emitted();
-  assert.equal(event.type, 'enrollment.created');
-  assertContract(event);
-});
+test('un dossier attend la validation de l’administration', async () => {
+  const created = await apply(alice);
+  assert.deepEqual([created.status, created.body.status], [201, 'SUBMITTED']);
+  assert.equal((await apply(alice)).body.code, 'ALREADY_APPLIED');
+  assert.equal((await service.call('POST', `/api/enrollments/${created.body.id}/approve`, { as: alice })).status, 403);
 
-test('le paiement confirme l’inscription, une seule fois même si le message est rejoué', async () => {
-  const [mine] = (await service.call('GET', '/api/enrollments/mine', { as: alice })).body;
-  const eventId = crypto.randomUUID();
+  assert.equal((await approve(created.body.id)).body.status, 'APPROVED');
 
-  await service.deliver('payment.succeeded', { enrollmentId: mine.id }, eventId);
-  await service.deliver('payment.succeeded', { enrollmentId: mine.id }, eventId);
-
+  assert.equal((await approve(created.body.id)).body.code, 'ALREADY_DECIDED');
   const events = await service.emitted();
-  assert.deepEqual(events.map((e) => e.type), ['enrollment.created', 'enrollment.confirmed']);
-  assertContract(events[1]);
+  assert.deepEqual(events.map((e) => e.type), ['enrollment.created', 'enrollment.approved']);
+  events.forEach(assertContract);
 });
 
-test('annuler libère la place', async () => {
-  const [mine] = (await service.call('GET', '/api/enrollments/mine', { as: alice })).body;
-  assert.equal((await service.call('DELETE', `/api/enrollments/${mine.id}`, { as: bob })).status, 404);
+test('l’inscription exige les frais d’inscription ET la 1re tranche', async () => {
+  const { id } = await mine(alice);
 
-  assert.equal((await service.call('DELETE', `/api/enrollments/${mine.id}`, { as: alice })).status, 204);
+  await pay(id, 'REGISTRATION');
+  assert.equal((await mine(alice)).status, 'APPROVED');
+  await pay(id, 'TRANCHE_1');
+  await pay(id, 'TRANCHE_2');
 
-  assert.equal((await enroll(bob)).status, 201);
+  assert.equal((await mine(alice)).status, 'ENROLLED');
+  const confirmed = (await service.emitted()).filter((e) => e.type === 'enrollment.confirmed');
+  assert.equal(confirmed.length, 1);
+  assertContract(confirmed[0]);
+  assert.equal((await service.call('DELETE', `/api/enrollments/${id}`, { as: alice })).body.code, 'ENROLLED_CANNOT_WITHDRAW');
+});
+
+test('un dossier refusé peut être redéposé, et chacun ne voit que le sien', async () => {
+  const { body } = await apply(bob);
+  const rejected = await service.call('POST', `/api/enrollments/${body.id}/reject`, { as: admin, body: { reason: 'Dossier incomplet' } });
+
+  assert.equal(rejected.body.status, 'REJECTED');
+  assert.equal((await service.call('DELETE', `/api/enrollments/${body.id}`, { as: alice })).status, 404);
+  assert.equal((await apply(bob)).status, 201);
+});
+
+test('l’année universitaire commence en août', () => {
+  assert.equal(academicYear(new Date(2026, 6, 31)), '2025-2026');
+  assert.equal(academicYear(new Date(2026, 8, 1)), '2026-2027');
 });
