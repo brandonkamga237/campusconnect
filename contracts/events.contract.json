@@ -29,6 +29,11 @@
     },
     "enrollment.created": {
       "producer": "enrollment-service",
+      "consumers": ["payment-service", "notification-service", "reporting-service"],
+      "data": {"enrollmentId": "00000000-0000-0000-0000-00000000e001", "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "studentName": "Awa Ndiaye", "fieldId": "00000000-0000-0000-0000-00000000f001", "fieldName": "Informatique", "levelId": "00000000-0000-0000-0000-00000000d001", "levelCode": "L3", "academicYear": "2026-2027", "status": "DRAFT", "matricule": null, "reason": null}
+    },
+    "enrollment.submitted": {
+      "producer": "enrollment-service",
       "consumers": ["notification-service", "reporting-service"],
       "data": {"enrollmentId": "00000000-0000-0000-0000-00000000e001", "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "studentName": "Awa Ndiaye", "fieldId": "00000000-0000-0000-0000-00000000f001", "fieldName": "Informatique", "levelId": "00000000-0000-0000-0000-00000000d001", "levelCode": "L3", "academicYear": "2026-2027", "status": "SUBMITTED", "matricule": null, "reason": null}
     },
@@ -56,6 +61,11 @@
       "producer": "payment-service",
       "consumers": ["enrollment-service", "notification-service", "reporting-service"],
       "data": {"paymentId": "00000000-0000-0000-0000-00000000a001", "enrollmentId": "00000000-0000-0000-0000-00000000e001", "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "kind": "TRANCHE_1", "label": "1re tranche de la pension", "amount": 100000, "method": "MOBILE_MONEY", "reference": "PAY-7F3A9C21"}
+    },
+    "payment.overdue": {
+      "producer": "payment-service",
+      "consumers": ["notification-service", "reporting-service"],
+      "data": {"invoiceId": "00000000-0000-0000-0000-00000000a002", "enrollmentId": "00000000-0000-0000-0000-00000000e001", "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "kind": "TRANCHE_2", "label": "2e tranche de la pension", "amount": 100000, "dueDate": "2027-02-15"}
     },
     "grade.published": {
       "producer": "grade-service",
