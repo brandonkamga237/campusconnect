@@ -19,12 +19,12 @@
     },
     "course.created": {
       "producer": "course-service",
-      "consumers": ["grade-service", "attendance-service", "timetable-service", "reporting-service"],
+      "consumers": ["grade-service", "attendance-service", "timetable-service", "notification-service", "reporting-service"],
       "data": {"courseId": "00000000-0000-0000-0000-00000000c001", "code": "INF301", "title": "Architecture microservices", "credits": 6, "semester": 1, "fieldId": "00000000-0000-0000-0000-00000000f001", "fieldName": "Informatique", "levelId": "00000000-0000-0000-0000-00000000d001", "levelCode": "L3", "teacherId": "00000000-0000-0000-0000-0000000000b2", "teacherEmail": "lecturer@campusconnect.dev"}
     },
     "course.updated": {
       "producer": "course-service",
-      "consumers": ["grade-service", "attendance-service", "timetable-service", "reporting-service"],
+      "consumers": ["grade-service", "attendance-service", "timetable-service", "notification-service", "reporting-service"],
       "data": {"courseId": "00000000-0000-0000-0000-00000000c001", "code": "INF301", "title": "Architecture des microservices", "credits": 6, "semester": 1, "fieldId": "00000000-0000-0000-0000-00000000f001", "fieldName": "Informatique", "levelId": "00000000-0000-0000-0000-00000000d001", "levelCode": "L3", "teacherId": "00000000-0000-0000-0000-0000000000b2", "teacherEmail": "lecturer@campusconnect.dev"}
     },
     "enrollment.created": {
@@ -49,7 +49,7 @@
     },
     "enrollment.confirmed": {
       "producer": "enrollment-service",
-      "consumers": ["student-service", "grade-service", "attendance-service", "timetable-service", "notification-service", "reporting-service"],
+      "consumers": ["student-service", "payment-service", "grade-service", "attendance-service", "timetable-service", "notification-service", "reporting-service"],
       "data": {"enrollmentId": "00000000-0000-0000-0000-00000000e001", "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "studentName": "Awa Ndiaye", "fieldId": "00000000-0000-0000-0000-00000000f001", "fieldName": "Informatique", "levelId": "00000000-0000-0000-0000-00000000d001", "levelCode": "L3", "academicYear": "2026-2027", "status": "ENROLLED", "matricule": "2026-0001", "reason": null}
     },
     "enrollment.cancelled": {
@@ -65,7 +65,7 @@
     "payment.overdue": {
       "producer": "payment-service",
       "consumers": ["notification-service", "reporting-service"],
-      "data": {"invoiceId": "00000000-0000-0000-0000-00000000a002", "enrollmentId": "00000000-0000-0000-0000-00000000e001", "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "kind": "TRANCHE_2", "label": "2e tranche de la pension", "amount": 100000, "dueDate": "2027-02-15"}
+      "data": {"invoiceId": "00000000-0000-0000-0000-00000000a002", "enrollmentId": "00000000-0000-0000-0000-00000000e001", "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "studentName": "Awa Ndiaye", "kind": "TRANCHE_2", "label": "2e tranche de la pension", "amount": 100000, "dueDate": "2027-02-15"}
     },
     "grade.published": {
       "producer": "grade-service",
@@ -84,7 +84,7 @@
     },
     "timetable.session-cancelled": {
       "producer": "timetable-service",
-      "consumers": ["attendance-service", "reporting-service"],
+      "consumers": ["attendance-service", "notification-service", "reporting-service"],
       "data": {"courseId": "00000000-0000-0000-0000-00000000c001", "courseTitle": "Architecture microservices", "sessions": [{"sessionId": "00000000-0000-0000-0000-000000005001", "day": "2026-12-07"}]}
     }
   }

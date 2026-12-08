@@ -13,7 +13,7 @@
 
 # Candidature et inscription : règles de gestion
 
-Statut : **proposé**, à valider par le groupe avant le merge dans `develop`.
+Statut : **proposé** à la relecture du groupe (pull request vers `develop`). Les points laissés ouverts ont été tranchés : délai de grâce de 30 jours (section 4), réinscription sans frais d'étude ni justificatif (section 8).
 
 Ce document fixe le parcours d'une personne depuis le site jusqu'à son espace étudiant, puis ce que font l'enseignant et l'administration. Il remplace les règles précédentes là où elles diffèrent (résumé à la fin).
 
@@ -78,7 +78,8 @@ Pas d'entrée en doctorat. Les autres cas (transfert en L2, équivalences) ne so
 | 2e tranche | 100 000 FCFA | après la 1re, avant son échéance | aucun effet sur l'accès |
 
 - L'administration fixe les montants et les **dates d'échéance** des deux tranches. Une nouvelle échéance s'applique aussi aux tranches pas encore payées.
-- Une tranche non payée après son échéance est **en retard** : l'étudiant reçoit une notification (une seule fois par tranche) et l'administration voit un badge « En retard ». **Rien n'est bloqué.**
+- **Délai de grâce de 30 jours** : une tranche n'est due qu'à son échéance **et** au moins 30 jours après l'inscription confirmée. Un dossier validé mais pas encore inscrit n'est jamais en retard. Exemple : échéance le 15 novembre, inscription le 8 décembre → tranche due le 7 janvier.
+- Une tranche non payée après cette date est **en retard** : l'étudiant reçoit une notification (une seule fois par échéance) et l'administration voit un badge « En retard ». **Rien n'est bloqué.**
 - Après un refus, la personne peut redéposer un dossier la même année ; elle repaie les frais d'étude.
 
 ## 5. Administration

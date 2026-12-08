@@ -1,6 +1,7 @@
 // payment-service : les frais d'étude de dossier, d'inscription et la pension en deux tranches. La facture des frais
 // d'étude naît avec le dossier (enrollment.created), les autres quand l'administration le valide (enrollment.approved).
 // Chaque paiement (simulé) publie payment.succeeded ; une tranche impayée après son échéance publie payment.overdue.
+// Délai de grâce : une tranche n'est due qu'à son échéance ET au moins 30 jours après l'inscription confirmée.
 import { randomBytes } from 'node:crypto';
 
 import { auth, emit, HttpError, isCount, required } from 'campus-kit';
@@ -40,6 +41,8 @@ const schema = `
   ALTER TABLE bills ADD COLUMN IF NOT EXISTS due_date DATE;
   -- Rappel de retard déjà envoyé : un seul par échéance.
   ALTER TABLE bills ADD COLUMN IF NOT EXISTS reminded_at TIMESTAMPTZ;
+  -- Fin du délai de grâce, fixée quand l'inscription est confirmée (nulle avant).
+  ALTER TABLE bills ADD COLUMN IF NOT EXISTS grace_until DATE;
 `;
 
 const ONLINE = ['MOBILE_MONEY', 'CARD'];
@@ -47,8 +50,15 @@ const KINDS = ['DOSSIER', 'REGISTRATION', 'TRANCHE_1', 'TRANCHE_2'];
 /** Seules les tranches ont une échéance : les autres frais conditionnent une étape et se paient quand on veut. */
 const WITH_DUE_DATE = ['TRANCHE_1', 'TRANCHE_2'];
 
+export const GRACE_DAYS = 30;
+/**
+ * Échéance réelle d'une facture : celle fixée par l'administration, repoussée à la fin du délai de grâce.
+ * Tant que l'inscription n'est pas confirmée, le délai court encore à partir d'aujourd'hui : jamais de retard.
+ */
+// (GREATEST ignore les NULL : sans échéance fixée, il n'y a pas d'échéance du tout.)
+const DUE = `CASE WHEN due_date IS NOT NULL THEN GREATEST(due_date, COALESCE(grace_until, CURRENT_DATE + ${GRACE_DAYS})) END`;
 // Les dates en texte (AAAA-MM-JJ) : un DATE converti en Date JavaScript dépendrait du fuseau horaire.
-const BILL = `*, to_char(due_date, 'YYYY-MM-DD') AS due_day, COALESCE(status = 'PENDING' AND due_date < CURRENT_DATE, false) AS overdue`;
+const BILL = `*, to_char(${DUE}, 'YYYY-MM-DD') AS due_day, COALESCE(status = 'PENDING' AND ${DUE} < CURRENT_DATE, false) AS overdue`;
 // Les factures d'un même dossier ensemble, le dossier le plus récent d'abord, puis dans l'ordre des versements.
 const BY_FILE = 'min(created_at) OVER (PARTITION BY enrollment_id) DESC, enrollment_id, position';
 
@@ -138,11 +148,11 @@ export function remindOverdue(db) {
     // Le verrou de la ligne départage deux instances : la seconde ne retrouve plus reminded_at nul.
     const late = await query(
       `UPDATE bills SET reminded_at = now()
-       WHERE status = 'PENDING' AND due_date < CURRENT_DATE AND reminded_at IS NULL RETURNING ${BILL}`);
+       WHERE status = 'PENDING' AND ${DUE} < CURRENT_DATE AND reminded_at IS NULL RETURNING ${BILL}`);
     for (const b of late) {
       await emit(query, 'payment.overdue', {
         invoiceId: b.id, enrollmentId: b.enrollment_id, studentId: b.student_id, studentEmail: b.student_email,
-        kind: b.kind, label: b.label, amount: b.amount, dueDate: b.due_day,
+        studentName: b.student_name, kind: b.kind, label: b.label, amount: b.amount, dueDate: b.due_day,
       });
     }
     return late.length;
@@ -164,6 +174,11 @@ const handlers = {
   },
   'enrollment.approved': async (data, query) => {
     await billFor(query, data, ['REGISTRATION', 'TRANCHE_1', 'TRANCHE_2']);
+  },
+  // Le délai de grâce part du jour où l'étudiant entre sur le campus.
+  'enrollment.confirmed': async (data, query) => {
+    await query(`UPDATE bills SET grace_until = CURRENT_DATE + ${GRACE_DAYS} WHERE enrollment_id = $1 AND grace_until IS NULL`,
+      [data.enrollmentId]);
   },
   // Les frais d'étude de dossier ne sont jamais remboursés : le dossier a bien été étudié.
   'enrollment.cancelled': async (data, query) => {

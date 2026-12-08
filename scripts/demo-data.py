@@ -7,7 +7,7 @@ Une fois la démonstration chargée, le relancer ne change rien ; un chargement 
 
 Mot de passe de tous les comptes : Demo-Passw0rd!
   awa.ndiaye        étudiante inscrite en Génie logiciel L3 (2e tranche à payer avant son échéance)
-  mireille.abena    étudiante inscrite, 1re tranche en retard
+  mireille.abena    étudiante inscrite, 1re tranche à payer (aucun retard pendant 30 jours après l'inscription)
   junior.tchamba    dossier validé, doit payer ses frais d'inscription pour entrer sur le campus
   nadia.essomba     vient de créer son compte, aucun dossier
   franck.mvondo     dossier transmis (frais d'étude payés), à étudier par l'administration
@@ -205,10 +205,10 @@ def classroom(field, level):
 
 
 print("Frais et échéances…")
-# La 1re tranche est déjà échue (un étudiant en retard le montre), la 2e tombe plus tard dans l'année.
+# La 1re tranche tombe bientôt, la 2e plus tard dans l'année.
 fees = {f["kind"]: f["amount"] for f in ok("GET", "/api/payments/fees", admin)}
 ok("PUT", "/api/payments/fees", admin, {**fees, "dueDates": {
-    "TRANCHE_1": (date.today() - timedelta(days=20)).isoformat(),
+    "TRANCHE_1": (date.today() + timedelta(days=20)).isoformat(),
     "TRANCHE_2": (date.today() + timedelta(days=70)).isoformat()}})
 
 print("Matières et calendrier…")

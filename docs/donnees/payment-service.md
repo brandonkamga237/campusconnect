@@ -28,7 +28,7 @@ Les tarifs, les frais d'étude de chaque dossier et les trois versements de chaq
 | 1re tranche de la pension | 100 000 FCFA | avant son échéance |
 | 2e tranche de la pension | 100 000 FCFA | après la 1re, avant son échéance |
 
-L'administration peut changer les montants ; les versements déjà créés gardent le leur. Elle fixe aussi l'**échéance** des deux tranches (`fee_settings.due_date`), recopiée sur chaque facture (`bills.due_date`) et appliquée aux tranches impayées quand elle change. Une tranche impayée après son échéance est **en retard** : une tâche périodique publie `payment.overdue`, une seule fois par échéance (`bills.reminded_at`). La 2e tranche ne se paie qu'après la 1re.
+L'administration peut changer les montants ; les versements déjà créés gardent le leur. Elle fixe aussi l'**échéance** des deux tranches (`fee_settings.due_date`), recopiée sur chaque facture (`bills.due_date`) et appliquée aux tranches impayées quand elle change. Une tranche n'est due qu'à son échéance **et** 30 jours au moins après l'inscription confirmée (`bills.grace_until`, posé à la réception de `enrollment.confirmed`). Une tranche impayée après cette date est **en retard** : une tâche périodique publie `payment.overdue`, une seule fois par échéance (`bills.reminded_at`). La 2e tranche ne se paie qu'après la 1re.
 
 ## États
 
@@ -43,7 +43,7 @@ L'administration peut changer les montants ; les versements déjà créés garde
 
 ## Événements
 
-Publie `payment.succeeded`, `payment.overdue`. Écoute `enrollment.created` (brouillon : frais d'étude), `enrollment.approved`, `enrollment.cancelled`.
+Publie `payment.succeeded`, `payment.overdue`. Écoute `enrollment.created` (brouillon : frais d'étude), `enrollment.approved`, `enrollment.confirmed` (début du délai de grâce), `enrollment.cancelled`.
 
 <!-- nav-bas -->
 <div class="nav-md">

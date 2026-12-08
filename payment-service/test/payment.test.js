@@ -52,11 +52,24 @@ test('les tranches se paient dans l’ordre, une seule fois chacune', async () =
   events.forEach(assertContract);
 });
 
-test('une tranche échue est signalée une seule fois, puis de nouveau si l’échéance change', async () => {
+test('pas de retard avant l’inscription, puis 30 jours de grâce après', async () => {
   await setFees({ dueDates: { TRANCHE_1: day(-40), TRANCHE_2: day(-10) } });
+  assert.equal((await bill('TRANCHE_2')).overdue, false, 'dossier validé mais pas encore inscrit');
+  assert.equal(await remindOverdue(service.db), 0);
+
+  await service.deliver('enrollment.confirmed');
+  const fresh = await bill('TRANCHE_2');
+  assert.deepEqual([fresh.dueDate, fresh.overdue], [day(30), false]); // inscrit aujourd'hui : encore 30 jours
+  assert.equal(await remindOverdue(service.db), 0);
+});
+
+test('une tranche échue est signalée une seule fois, puis de nouveau si l’échéance change', async () => {
+  // Le délai de grâce est passé : l'inscription date de deux mois.
+  await service.db.query(`UPDATE bills SET grace_until = CURRENT_DATE - 30`);
   const late = await bill('TRANCHE_2');
   assert.deepEqual([late.dueDate, late.overdue], [day(-10), true]);
   assert.equal((await bill('TRANCHE_1')).overdue, false); // déjà payée
+  assert.equal((await bill('REGISTRATION')).dueDate, null); // pas d'échéance pour l'inscription
 
   assert.equal(await remindOverdue(service.db), 1);
   assert.equal(await remindOverdue(service.db), 0);

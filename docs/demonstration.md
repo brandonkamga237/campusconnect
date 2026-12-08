@@ -26,7 +26,7 @@ docker compose logs -f seed     # attendre « Démonstration prête »
 | `nadia.essomba` | visiteuse : elle vient de créer son compte | `Demo-Passw0rd!` |
 | `junior.tchamba` | dossier validé, doit payer ses frais d'inscription | `Demo-Passw0rd!` |
 | `awa.ndiaye` | étudiante en Génie logiciel L3, 2e tranche à payer avant son échéance | `Demo-Passw0rd!` |
-| `mireille.abena` | étudiante, 1re tranche en retard | `Demo-Passw0rd!` |
+| `mireille.abena` | étudiante, 1re tranche à payer | `Demo-Passw0rd!` |
 | `franck.mvondo`, `linda.ekani` | dossiers transmis (frais d'étude payés), à étudier | `Demo-Passw0rd!` |
 | `paul.mbarga` | enseignant, a cours chaque jour de semaine | `Demo-Passw0rd!` |
 | `admin` | administration | `Admin123!` |
@@ -43,7 +43,7 @@ Utiliser une fenêtre normale pour l'administration et une fenêtre privée pour
 | 2 | Nadia | **Déposer ma candidature** : nom, prénom, CNI, Bac et sa série, justificatif (PDF ou photo), filière souhaitée ; puis **Payer les frais d'étude** | un compte n'est pas encore un étudiant ; le niveau d'entrée se déduit du diplôme ; le dossier n'est transmis qu'une fois les frais d'étude payés |
 | 3 | Admin | **Dossiers de candidature** : **Ouvrir** celui de Nadia, lire le justificatif, valider | l'administration étudie tout le dossier au même endroit |
 | 4 | Nadia | **Payer les frais d'inscription** | l'espace étudiant s'ouvre tout seul, avec son matricule et toutes ses matières ; la pension se paie ensuite |
-| 4 bis | Admin | **Paiements**, filtre **En retard** : la 1re tranche de Mireille | les échéances se règlent dans **Montants et échéances** ; un retard déclenche un rappel |
+| 4 bis | Admin | **Paiements**, **Montants et échéances** : dates des deux tranches | une tranche n'est en retard qu'après son échéance et 30 jours après l'inscription ; le retard déclenche un rappel |
 | 5 | Paul | **Appel** : décocher un absent, enregistrer | l'appel suit le calendrier |
 | 6 | Paul | **Mes classes**, matière « Génie logiciel » : saisir la note de session normale (SN) d'Awa | la note finale se calcule seule |
 | 7 | Awa | **Mes résultats**, **Notifications** | l'information arrive d'elle-même |
