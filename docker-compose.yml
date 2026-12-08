@@ -74,7 +74,8 @@ services:
     ports: ["5672:5672", "15672:15672"]
     volumes: ["rabbitmq-data:/var/lib/rabbitmq"]
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      # Sous l'utilisateur du serveur : lancé en root avant lui, l'outil crée un .erlang.cookie illisible (eacces).
+      test: ["CMD", "su-exec", "rabbitmq", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
       interval: 10s
       timeout: 10s
       retries: 18
