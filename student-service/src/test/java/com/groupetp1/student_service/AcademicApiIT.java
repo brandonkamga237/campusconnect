@@ -42,7 +42,7 @@ import com.nimbusds.jwt.SignedJWT;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-class AcademicApiTest {
+class AcademicApiIT {
 
 	private static final AtomicInteger SEQ = new AtomicInteger();
 	private static final String LICENCE = "00000000-0000-0000-0000-000000000001";

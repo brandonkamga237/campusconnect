@@ -92,6 +92,32 @@ services:
       <<: *depends-base
       student-db: { condition: service_healthy }
 
+  # --- supervision : docker compose --profile monitoring up -d ---------------------------------
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: ["monitoring"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    ports: ["9090:9090"]
+    depends_on: [auth-service, student-service]
+
+  grafana:
+    image: grafana/grafana:12.2.0
+    profiles: ["monitoring"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports: ["3001:3000"]   # 3000 reste libre pour le front
+    depends_on: [prometheus]
+
 volumes:
   auth-db-data:
   student-db-data:
+  prometheus-data:
+  grafana-data:

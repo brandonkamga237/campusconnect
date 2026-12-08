@@ -44,7 +44,7 @@ def current_user(
     try:
         claims = decode_access_token(credentials.credentials)
     except jwt.InvalidTokenError:
-        raise ApiError(401, "TOKEN_INVALID", "The access token is invalid or expired", _UNAUTHORIZED)
+        raise ApiError(401, "TOKEN_INVALID", "The access token is invalid or expired", _UNAUTHORIZED) from None
     user = db.get(User, _uuid(claims["sub"]))
     if user is None or user.status != UserStatus.ACTIVE:
         raise ApiError(401, "TOKEN_INVALID", "The account no longer exists or is disabled", _UNAUTHORIZED)
@@ -55,7 +55,7 @@ def _uuid(value: str) -> uuid.UUID:
     try:
         return uuid.UUID(value)
     except ValueError:
-        raise ApiError(401, "TOKEN_INVALID", "The access token is invalid or expired", _UNAUTHORIZED)
+        raise ApiError(401, "TOKEN_INVALID", "The access token is invalid or expired", _UNAUTHORIZED) from None
 
 
 CurrentUser = Annotated[User, Depends(current_user)]
