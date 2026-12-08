@@ -9,6 +9,13 @@ import { CyclesPage } from './pages/academic/CyclesPage';
 import { FieldPage } from './pages/academic/FieldPage';
 import { PlanPage } from './pages/academic/PlanPage';
 import { DepartmentsPage, FacultiesPage, FieldsPage } from './pages/academic/catalogs';
+import { CoursesPage } from './pages/campus/CoursesPage';
+import { EnrollmentsPage } from './pages/campus/EnrollmentsPage';
+import { NotificationsPage } from './pages/campus/NotificationsPage';
+import { ReportsPage } from './pages/campus/ReportsPage';
+import { ResultsPage } from './pages/campus/ResultsPage';
+import { TeachingPage } from './pages/campus/TeachingPage';
+import { TimetablePage } from './pages/campus/TimetablePage';
 import { AuthLayout } from './pages/auth/AuthLayout';
 import { ForgotPasswordPage, ResetPasswordPage } from './pages/auth/PasswordPages';
 import { LoginPage } from './pages/auth/LoginPage';
@@ -37,8 +44,15 @@ export function App() {
           <Route path="/fields/:id" element={<FieldPage />} />
           <Route path="/cycles" element={<CyclesPage />} />
           <Route path="/account" element={<AccountPage />} />
+          <Route path="/courses" element={<CoursesPage />} />
+          <Route path="/enrollments" element={<EnrollmentsPage />} />
+          <Route path="/results" element={<ResultsPage />} />
+          <Route path="/teaching" element={<TeachingPage />} />
+          <Route path="/timetable" element={<TimetablePage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
           <Route element={<RequireRole role="ADMIN" />}>
             <Route path="/users" element={<UsersPage />} />
+            <Route path="/reports" element={<ReportsPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>
