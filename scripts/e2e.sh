@@ -38,7 +38,8 @@ wait_for() { # <nom> <url> <code attendu> <secondes> [jeton]
 
 if [ -z "${SKIP_UP:-}" ]; then
   echo "==> Démarrage de la pile"
-  docker compose up -d --build --wait --wait-timeout 900
+  # Le chargement de démonstration est joué à la fin, pour ne pas se mêler aux tests.
+  docker compose up -d --build --wait --wait-timeout 900 --scale seed=0
 fi
 
 echo "==> Attente des routes de la gateway (découverte Eureka)"
@@ -69,4 +70,6 @@ command -v newman >/dev/null || NEWMAN=(npx --yes newman@6)
   --timeout-request 20000 --color on
 echo "==> Parcours campus (événements entre les services)"
 python3 scripts/campus-flow.py
+echo "==> Données de démonstration (service seed)"
+docker compose run --rm --no-deps seed
 echo "Parcours complet réussi."

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Remplit une pile démarrée avec une université de démonstration crédible.
 
-    ./scripts/demo-data.py            # BASE_URL=http://localhost:3000 par défaut
+Lancé tout seul par le service « seed » de Docker Compose (SEED_DEMO=false pour une base vide).
+À la main : ./scripts/demo-data.py            # BASE_URL=http://localhost:3000 par défaut
+Une fois la démonstration chargée, le relancer ne change rien ; un chargement interrompu reprend.
 
 Mot de passe de tous les comptes : Demo-Passw0rd!
   awa.ndiaye        étudiante inscrite en Génie logiciel L3 (2e tranche à payer)
@@ -21,6 +23,9 @@ from datetime import date, timedelta
 BASE = os.getenv("BASE_URL", "http://localhost:3000")
 PASSWORD = "Demo-Passw0rd!"
 DOMAIN = "campusconnect.dev"
+if os.getenv("SEED_DEMO", "true").lower() == "false":
+    print("SEED_DEMO=false : aucune donnée de démonstration.")
+    sys.exit(0)
 
 LECTURERS = ["paul.mbarga", "sandrine.fotso", "alain.kamdem"]
 FACULTIES = {"FS": "Faculté des Sciences", "FSEG": "Faculté des Sciences économiques et de gestion"}
@@ -123,6 +128,13 @@ def ensure(path, code, body):
     return found[0] if found else ok("POST", path, admin, {"code": code, **body})
 
 
+def account(name, role):
+    """Le compte de démonstration, créé s'il n'existe pas encore."""
+    found = [u for u in ok("GET", f"/api/auth/users?q={email(name)}", admin)["content"] if u["email"] == email(name)]
+    body = {"email": email(name), "password": PASSWORD, "roles": [role]}
+    return (found[0] if found else ok("POST", "/api/auth/users", admin, body))["id"]
+
+
 def person(name):
     return " ".join(part.capitalize() for part in name.split("."))
 
@@ -130,19 +142,20 @@ def person(name):
 # Rien n'est créé tant que tous les services ne répondent pas : juste après un démarrage, la passerelle
 # met un moment à les découvrir.
 print("Attente des services…")
-until("auth-service", lambda: call("GET", "/api/auth/ping")[0] == 200, seconds=300)
+until("auth-service", lambda: call("GET", "/api/auth/ping")[0] == 200, seconds=900)
 admin = login(os.getenv("ADMIN_EMAIL", f"admin@{DOMAIN}"), os.getenv("ADMIN_PASSWORD", "Admin123!"))
 for path in ("/api/faculties", "/api/students", "/api/courses", "/api/enrollments/mine", "/api/payments/fees",
              "/api/notifications/mine", "/api/grades/mine", "/api/attendance/mine", "/api/timetable",
              "/api/reports/summary"):
     until(path, lambda: call("GET", path, admin)[0] == 200, seconds=300)
-if ok("GET", f"/api/auth/users?q={email('awa.ndiaye')}", admin)["content"]:
-    sys.exit("La démonstration est déjà chargée.")
+# Le dossier de linda.ekani est la toute dernière chose créée : s'il existe, tout a été chargé.
+if any(a["studentEmail"] == email("linda.ekani") for a in ok("GET", "/api/enrollments", admin)):
+    print("La démonstration est déjà chargée.")
+    sys.exit(0)
 
 print("Comptes…")
-ids = {}
-for name, role in [(n, "LECTURER") for n in LECTURERS] + [(n, "STUDENT") for n in STUDENTS]:
-    ids[name] = ok("POST", "/api/auth/users", admin, {"email": email(name), "password": PASSWORD, "roles": [role]})["id"]
+ids = {name: account(name, "LECTURER") for name in LECTURERS}
+ids.update({name: account(name, "STUDENT") for name in STUDENTS})
 
 print("Facultés, départements et filières…")
 faculties = {c: ensure("/api/faculties", c, {"name": n})["id"] for c, n in FACULTIES.items()}
@@ -164,8 +177,10 @@ def classroom(field, level):
 
 
 print("Matières et calendrier…")
-courses = {}
+courses = {c["code"]: c["id"] for c in ok("GET", "/api/courses", admin)}
 for code, title, field, level, semester, credit, teacher, description in COURSES:
+    if code in courses:
+        continue
     courses[code] = ok("POST", "/api/courses", admin, {
         "code": code, "title": title, "description": description, "semester": semester, "credits": credit,
         "teacherId": ids[teacher], "teacherEmail": email(teacher), **classroom(field, level)})["id"]
@@ -176,15 +191,21 @@ starts = min(date(year, 10, 5), today - timedelta(weeks=4))
 ends = max(date(year + 1, 1, 29), today + timedelta(weeks=8))
 if (ends - starts).days > 366:
     starts, ends = today - timedelta(weeks=4), today + timedelta(weeks=8)
+planned = {(s["courseId"], s["weekday"], s["startsAt"]) for s in ok("GET", "/api/timetable", admin)}
 for code, weekday, start, end, room in SLOTS:
+    if (courses[code], weekday, start) in planned:
+        continue
     slot = {"courseId": courses[code], "weekday": weekday, "startsAt": start, "endsAt": end, "room": room,
             "startsOn": starts.isoformat(), "endsOn": ends.isoformat()}
     until(f"créneau {code}", lambda: call("POST", "/api/timetable", admin, slot)[0] == 201)
 
 def apply(name):
-    """L'étudiant dépose son dossier avec la classe visée."""
+    """L'étudiant dépose son dossier avec la classe visée, s'il n'en a pas déjà un."""
     field, level = STUDENTS[name][:2]
     token = login(email(name))
+    for current in ok("GET", "/api/enrollments/mine", token):
+        if current["status"] not in ("REJECTED", "CANCELLED"):
+            return token, current
     phone = 690000000 + 1117 * list(STUDENTS).index(name)
     application = ok("POST", "/api/enrollments", token, {
         "fullName": person(name), "phone": str(phone), "lastDiploma": "Baccalauréat" if level == "L1" else "Licence 2",
@@ -198,10 +219,12 @@ for name, plan in STUDENTS.items():
         continue
     target, payments = plan[2:]
     token, application = apply(name)
-    ok("POST", f"/api/enrollments/{application['id']}/approve", admin, {})
-    bills = until("factures", lambda: {i["kind"]: i["id"] for i in ok("GET", "/api/payments/mine", token)} or None)
+    if application["status"] == "SUBMITTED":
+        ok("POST", f"/api/enrollments/{application['id']}/approve", admin, {})
+    bills = until("factures", lambda: {i["kind"]: i for i in ok("GET", "/api/payments/mine", token)} or None)
     for kind in payments:
-        ok("POST", f"/api/payments/{bills[kind]}/pay", token, {"method": "MOBILE_MONEY"})
+        if bills[kind]["status"] == "PENDING":
+            ok("POST", f"/api/payments/{bills[kind]['id']}/pay", token, {"method": "MOBILE_MONEY"})
     if target == "ENROLLED":
         until(f"inscription de {name}", lambda: ok("GET", "/api/enrollments/mine", token)[0]["status"] == "ENROLLED")
 
@@ -227,4 +250,4 @@ for name, plan in STUDENTS.items():
     if plan and plan[2] == "SUBMITTED":
         apply(name)
 
-print(f"Démonstration prête sur {BASE} (mot de passe des comptes : {PASSWORD}).")
+print(f"Démonstration prête sur {os.getenv('PUBLIC_URL', BASE)} (mot de passe des comptes : {PASSWORD}).")
