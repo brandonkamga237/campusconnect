@@ -6,3 +6,10 @@ spring:
     url: ${STUDENT_DB_URL:jdbc:postgresql://localhost:5433/student_db}
     username: ${STUDENT_DB_USER:student_user}
     password: ${STUDENT_DB_PASSWORD:student}
+
+# La configuration commune n'expose que health et info, et elle prime sur celle du service.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus

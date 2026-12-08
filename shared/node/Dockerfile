@@ -14,5 +14,5 @@ ARG SERVICE
 COPY ${SERVICE}/src ${SERVICE}/src
 ENV SERVICE=${SERVICE}
 USER node
-HEALTHCHECK --interval=15s --timeout=3s --retries=10 CMD wget -qO /dev/null http://127.0.0.1:$SERVER_PORT/actuator/health || exit 1
+HEALTHCHECK --interval=15s --timeout=5s --start-period=180s --retries=10 CMD wget -qO /dev/null http://127.0.0.1:$SERVER_PORT/actuator/health || exit 1
 CMD ["sh", "-c", "exec node $SERVICE/src/index.js"]
