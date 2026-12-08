@@ -26,6 +26,9 @@ services:
       CONFIG_SERVER_URL: http://config-server:8888
       EUREKA_URL: http://discovery-server:8761/eureka
       JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me-at-least-32-bytes!!}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-campus}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-campus}
     depends_on: &depends-base
       config-server: { condition: service_healthy }
       discovery-server: { condition: service_healthy }
@@ -57,6 +60,21 @@ services:
       interval: 5s
       retries: 12
 
+  # Courtier d'événements : toute la communication entre services passe par lui.
+  # Interface web : http://localhost:15672 (campus / campus)
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment: &rabbit-credentials
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-campus}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-campus}
+    ports: ["5672:5672", "15672:15672"]
+    volumes: ["rabbitmq-data:/var/lib/rabbitmq"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 18
+
   # SMTP de dev : capture tous les emails (vérification, mot de passe oublié).
   # Interface web : http://localhost:8025
   mailpit:
@@ -79,6 +97,7 @@ services:
     depends_on:
       <<: *depends-base
       auth-db: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
       mailpit: { condition: service_started }
 
   student-service:
@@ -91,6 +110,7 @@ services:
     depends_on:
       <<: *depends-base
       student-db: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
 
   # --- supervision : docker compose --profile monitoring up -d ---------------------------------
   prometheus:
@@ -119,5 +139,6 @@ services:
 volumes:
   auth-db-data:
   student-db-data:
+  rabbitmq-data:
   prometheus-data:
   grafana-data:
