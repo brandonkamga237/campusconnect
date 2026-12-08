@@ -27,6 +27,8 @@ docker compose up -d --build        # premier lancement : plusieurs minutes
 
 Compte administrateur : `admin@campusconnect.dev` / `Admin123!`.
 
+Un port déjà utilisé sur votre machine ? Copiez `.env.example` vers `.env` et changez la valeur.
+
 Remplir l'application avec un parcours complet (enseignant, étudiant, cours, paiement, note…) et vérifier que tout communique :
 
 ```bash
