@@ -1,5 +1,5 @@
 import { Route, Routes, useLocation } from 'react-router';
-import { RequireAuth, RequireEnrolled, RequireRole } from './auth/guards';
+import { RequireAuth, RequireEnrolled, RequireRole, RequireStaff } from './auth/guards';
 import { useAuth } from './auth/useAuth';
 import { AccountPage } from './pages/AccountPage';
 import { AppLayout } from './pages/AppLayout';
@@ -14,6 +14,8 @@ import { DepartmentsPage, FacultiesPage, FieldsPage } from './pages/academic/cat
 import { CoursesPage } from './pages/campus/CoursesPage';
 import { EnrollmentsPage } from './pages/campus/EnrollmentsPage';
 import { NotificationsPage } from './pages/campus/NotificationsPage';
+import { PaymentsPage } from './pages/campus/PaymentsPage';
+import { RollCallPage } from './pages/campus/RollCallPage';
 import { ReportsPage } from './pages/campus/ReportsPage';
 import { ResultsPage } from './pages/campus/ResultsPage';
 import { TeachingPage } from './pages/campus/TeachingPage';
@@ -53,16 +55,20 @@ export function App() {
           <Route path="/fields/:id" element={<FieldPage />} />
           <Route path="/cycles" element={<CyclesPage />} />
           <Route path="/account" element={<AccountPage />} />
-          <Route path="/courses" element={<CoursesPage />} />
-          <Route path="/enrollments" element={<EnrollmentsPage />} />
-          <Route path="/teaching" element={<TeachingPage />} />
+          <Route path="/payments" element={<PaymentsPage />} />
           <Route element={<RequireEnrolled />}>
+            <Route path="/courses" element={<CoursesPage />} />
             <Route path="/results" element={<ResultsPage />} />
             <Route path="/timetable" element={<TimetablePage />} />
           </Route>
           <Route path="/notifications" element={<NotificationsPage />} />
+          <Route element={<RequireStaff />}>
+            <Route path="/rollcall" element={<RollCallPage />} />
+            <Route path="/teaching" element={<TeachingPage />} />
+          </Route>
           <Route element={<RequireRole role="ADMIN" />}>
             <Route path="/users" element={<UsersPage />} />
+            <Route path="/enrollments" element={<EnrollmentsPage />} />
             <Route path="/reports" element={<ReportsPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />

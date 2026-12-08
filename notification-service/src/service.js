@@ -17,16 +17,21 @@ const schema = `
 
 const view = (n) => ({ id: n.id, title: n.title, message: n.message, read: n.read, createdAt: n.created_at });
 
+const classe = (d) => `${d.fieldName} ${d.levelCode}`;
+const fcfa = (amount) => `${amount.toLocaleString('fr-FR')} FCFA`;
+const ASSESSMENTS = { CC: 'Contrôle continu', EXAM: 'Examen' };
+
 // type d'événement -> [titre, message, envoyer aussi un email]
 const MESSAGES = {
   'user.registered': () => ['Bienvenue sur CampusConnect', 'Votre compte a été créé.', false],
-  'enrollment.created': (d) => ['Inscription enregistrée', d.fee > 0
-    ? `Réglez ${d.fee} FCFA pour confirmer votre inscription à « ${d.courseTitle} ».`
-    : `Votre inscription à « ${d.courseTitle} » est enregistrée.`, false],
-  'enrollment.confirmed': (d) => ['Inscription confirmée', `Vous suivez désormais « ${d.courseTitle} ».`, true],
-  'enrollment.cancelled': (d) => ['Inscription annulée', `Votre inscription à « ${d.courseTitle} » est annulée.`, true],
-  'payment.succeeded': (d) => ['Paiement reçu', `${d.amount} FCFA pour « ${d.courseTitle} ». Référence ${d.reference}.`, true],
-  'grade.published': (d) => ['Nouvelle note', `${d.score}/20 en « ${d.courseTitle} ».`, true],
+  'enrollment.created': (d) => ['Dossier reçu', `Votre demande d’inscription en ${classe(d)} est à l’étude.`, false],
+  'enrollment.approved': (d) => ['Dossier validé',
+    `Réglez les frais d’inscription et la 1re tranche pour entrer en ${classe(d)}.`, true],
+  'enrollment.rejected': (d) => ['Dossier refusé', `Votre demande en ${classe(d)} n’est pas retenue : ${d.reason}.`, true],
+  'enrollment.confirmed': (d) => ['Inscription confirmée', `Vous êtes inscrit en ${classe(d)} pour ${d.academicYear}.`, true],
+  'enrollment.cancelled': (d) => ['Inscription annulée', `Votre inscription en ${classe(d)} est annulée.`, true],
+  'payment.succeeded': (d) => ['Paiement reçu', `${d.label} : ${fcfa(d.amount)}. Référence ${d.reference}.`, true],
+  'grade.published': (d) => ['Nouvelle note', `${ASSESSMENTS[d.assessment]} : ${d.score}/20 en « ${d.courseTitle} ».`, true],
   'attendance.absence-recorded': (d) => ['Absence signalée', `Absence le ${d.day} en « ${d.courseTitle} ».`, true],
 };
 

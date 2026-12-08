@@ -1,119 +1,152 @@
-// enrollment-service : inscrire un étudiant à un cours en respectant la capacité.
-// Consomme course.* (copie locale des cours) et payment.succeeded ; publie enrollment.created / confirmed / cancelled.
-// Il n'appelle jamais course-service : si celui-ci tombe, les inscriptions continuent.
-import { auth, emit, HttpError, isUuid, randomUUID, required } from 'campus-kit';
+// enrollment-service : l'inscription annuelle. Une personne qui a un compte dépose un dossier (filière et niveau),
+// l'administration le valide, puis le paiement des frais d'inscription et de la 1re tranche l'inscrit.
+// Publie enrollment.created / approved / rejected / confirmed / cancelled ; consomme payment.succeeded.
+import { auth, emit, HttpError, isText, isUuid, randomUUID, required } from 'campus-kit';
 
 const schema = `
-  CREATE TABLE IF NOT EXISTS courses (
-    id         UUID PRIMARY KEY,
-    code       TEXT NOT NULL,
-    title      TEXT NOT NULL,
-    capacity   INT  NOT NULL,
-    fee        INT  NOT NULL,
-    teacher_id UUID,
-    status     TEXT NOT NULL
+  CREATE TABLE IF NOT EXISTS applications (
+    id                UUID PRIMARY KEY,
+    student_id        UUID NOT NULL,
+    student_email     TEXT NOT NULL,
+    full_name         TEXT NOT NULL,
+    phone             TEXT NOT NULL,
+    last_diploma      TEXT NOT NULL,
+    field_id          UUID NOT NULL,
+    field_name        TEXT NOT NULL,
+    level_id          UUID NOT NULL,
+    level_code        TEXT NOT NULL,
+    academic_year     TEXT NOT NULL,
+    status            TEXT NOT NULL DEFAULT 'SUBMITTED'
+                      CHECK (status IN ('SUBMITTED', 'APPROVED', 'ENROLLED', 'REJECTED', 'CANCELLED')),
+    reason            TEXT,
+    registration_paid BOOLEAN NOT NULL DEFAULT false,
+    tranche1_paid     BOOLEAN NOT NULL DEFAULT false,
+    created_at        TIMESTAMPTZ NOT NULL DEFAULT now()
   );
-  CREATE TABLE IF NOT EXISTS enrollments (
-    id            UUID PRIMARY KEY,
-    student_id    UUID NOT NULL,
-    student_email TEXT NOT NULL,
-    course_id     UUID NOT NULL REFERENCES courses (id),
-    status        TEXT NOT NULL CHECK (status IN ('PENDING_PAYMENT', 'CONFIRMED', 'CANCELLED')),
-    created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
-  );
-  CREATE UNIQUE INDEX IF NOT EXISTS ux_active_enrollment
-    ON enrollments (student_id, course_id) WHERE status <> 'CANCELLED';
+  -- Un seul dossier en cours par personne et par année.
+  CREATE UNIQUE INDEX IF NOT EXISTS ux_open_application
+    ON applications (student_id, academic_year) WHERE status NOT IN ('REJECTED', 'CANCELLED');
 `;
 
-const SELECT = `SELECT e.*, c.code, c.title, c.fee, c.teacher_id FROM enrollments e JOIN courses c ON c.id = e.course_id`;
+/** L'année universitaire commence en août. */
+export function academicYear(now = new Date()) {
+  const start = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
+  return `${start}-${start + 1}`;
+}
 
-const view = (e) => ({
-  id: e.id, studentId: e.student_id, studentEmail: e.student_email, courseId: e.course_id,
-  courseCode: e.code, courseTitle: e.title, fee: e.fee, status: e.status, createdAt: e.created_at,
+const view = (a) => ({
+  id: a.id, studentId: a.student_id, studentEmail: a.student_email, fullName: a.full_name, phone: a.phone,
+  lastDiploma: a.last_diploma, fieldId: a.field_id, fieldName: a.field_name, levelId: a.level_id,
+  levelCode: a.level_code, academicYear: a.academic_year, status: a.status, reason: a.reason, createdAt: a.created_at,
 });
 
-async function publish(query, type, id) {
-  const [e] = await query(`${SELECT} WHERE e.id = $1`, [id]);
+async function publish(query, type, a) {
   await emit(query, type, {
-    enrollmentId: e.id, studentId: e.student_id, studentEmail: e.student_email, courseId: e.course_id,
-    courseCode: e.code, courseTitle: e.title, teacherId: e.teacher_id, fee: e.fee, status: e.status,
+    enrollmentId: a.id, studentId: a.student_id, studentEmail: a.student_email, studentName: a.full_name,
+    fieldId: a.field_id, fieldName: a.field_name, levelId: a.level_id, levelCode: a.level_code,
+    academicYear: a.academic_year, status: a.status, reason: a.reason,
   });
-  return e;
+}
+
+/** Décision de l'administration sur un dossier en attente. */
+async function decide(db, id, work) {
+  return db.tx(async (query) => {
+    const [a] = await query('SELECT * FROM applications WHERE id = $1 FOR UPDATE', [id]);
+    if (!a) throw new HttpError(404, 'ENROLLMENT_NOT_FOUND', 'Application not found');
+    if (a.status !== 'SUBMITTED') throw new HttpError(409, 'ALREADY_DECIDED', 'This application was already processed');
+    return work(query, a);
+  });
 }
 
 function routes(app, db) {
   app.post('/api/enrollments', auth('STUDENT'), async (req, res) => {
-    const courseId = required(req.body, 'courseId', isUuid, 'a UUID');
-    const enrollment = await db.tx(async (query) => {
-      // FOR UPDATE : deux étudiants ne peuvent pas prendre la dernière place en même temps.
-      const [course] = await query('SELECT * FROM courses WHERE id = $1 FOR UPDATE', [courseId]);
-      if (!course) throw new HttpError(404, 'COURSE_NOT_FOUND', 'Course not found');
-      if (course.status !== 'OPEN') throw new HttpError(409, 'COURSE_CLOSED', 'Enrollment is closed for this course');
-      const [{ taken, already }] = await query(
-        `SELECT count(*)::int AS taken, count(*) FILTER (WHERE student_id = $2)::int AS already
-         FROM enrollments WHERE course_id = $1 AND status <> 'CANCELLED'`, [courseId, req.user.id]);
-      if (already) throw new HttpError(409, 'ALREADY_ENROLLED', 'You are already enrolled in this course');
-      if (taken >= course.capacity) throw new HttpError(409, 'COURSE_FULL', 'No seat left in this course');
-
-      const id = randomUUID();
-      await query('INSERT INTO enrollments (id, student_id, student_email, course_id, status) VALUES ($1, $2, $3, $4, $5)',
-        [id, req.user.id, req.user.email, courseId, course.fee > 0 ? 'PENDING_PAYMENT' : 'CONFIRMED']);
-      const created = await publish(query, 'enrollment.created', id);
-      if (course.fee === 0) await publish(query, 'enrollment.confirmed', id); // cours gratuit : rien à payer
-      return created;
+    const text = (field) => required(req.body, field, isText, 'a non-empty string').trim();
+    const values = [
+      text('fullName'), text('phone'), text('lastDiploma'),
+      required(req.body, 'fieldId', isUuid, 'a UUID'), text('fieldName'),
+      required(req.body, 'levelId', isUuid, 'a UUID'), text('levelCode'),
+    ];
+    const created = await db.tx(async (query) => {
+      const open = await query(
+        `SELECT 1 FROM applications WHERE student_id = $1 AND academic_year = $2 AND status NOT IN ('REJECTED', 'CANCELLED')`,
+        [req.user.id, academicYear()]);
+      if (open.length) throw new HttpError(409, 'ALREADY_APPLIED', 'You already have an application for this year');
+      const [a] = await query(
+        `INSERT INTO applications (full_name, phone, last_diploma, field_id, field_name, level_id, level_code,
+                                   id, student_id, student_email, academic_year)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
+        [...values, randomUUID(), req.user.id, req.user.email, academicYear()]);
+      await publish(query, 'enrollment.created', a);
+      return a;
     });
-    res.status(201).json(view(enrollment));
+    res.status(201).json(view(created));
   });
 
   app.get('/api/enrollments/mine', auth(), async (req, res) => {
-    const rows = await db.query(`${SELECT} WHERE e.student_id = $1 ORDER BY e.created_at DESC`, [req.user.id]);
+    const rows = await db.query('SELECT * FROM applications WHERE student_id = $1 ORDER BY created_at DESC', [req.user.id]);
     res.json(rows.map(view));
   });
 
-  app.get('/api/enrollments/seats', auth(), async (_req, res) => {
+  app.get('/api/enrollments', auth('ADMIN'), async (req, res) => {
     const rows = await db.query(
-      `SELECT course_id, count(*)::int AS taken FROM enrollments WHERE status <> 'CANCELLED' GROUP BY course_id`);
-    res.json(rows.map((r) => ({ courseId: r.course_id, taken: r.taken })));
+      `SELECT * FROM applications WHERE ($1::text IS NULL OR status = $1) ORDER BY created_at DESC LIMIT 500`,
+      [req.query.status || null]);
+    res.json(rows.map(view));
   });
 
-  app.get('/api/enrollments', auth('ADMIN', 'LECTURER'), async (req, res) => {
-    const courseId = req.query.courseId;
-    const own = req.user.roles.includes('ADMIN') ? null : req.user.id;
-    const rows = await db.query(
-      `${SELECT} WHERE ($1::uuid IS NULL OR e.course_id = $1) AND ($2::uuid IS NULL OR c.teacher_id = $2)
-       ORDER BY e.created_at DESC LIMIT 500`, [courseId || null, own]);
-    res.json(rows.map(view));
+  app.post('/api/enrollments/:id/approve', auth('ADMIN'), async (req, res) => {
+    const approved = await decide(db, req.params.id, async (query, a) => {
+      // Les libellés de la classe viennent du référentiel consulté par l'administration, pas du candidat.
+      const [updated] = await query(
+        `UPDATE applications SET status = 'APPROVED', field_name = $2, level_code = $3 WHERE id = $1 RETURNING *`,
+        [a.id, req.body?.fieldName || a.field_name, req.body?.levelCode || a.level_code]);
+      await publish(query, 'enrollment.approved', updated);
+      return updated;
+    });
+    res.json(view(approved));
+  });
+
+  app.post('/api/enrollments/:id/reject', auth('ADMIN'), async (req, res) => {
+    const reason = required(req.body, 'reason', isText, 'a non-empty string').trim();
+    const rejected = await decide(db, req.params.id, async (query, a) => {
+      const [updated] = await query(
+        `UPDATE applications SET status = 'REJECTED', reason = $2 WHERE id = $1 RETURNING *`, [a.id, reason]);
+      await publish(query, 'enrollment.rejected', updated);
+      return updated;
+    });
+    res.json(view(rejected));
   });
 
   app.delete('/api/enrollments/:id', auth(), async (req, res) => {
+    const admin = req.user.roles.includes('ADMIN');
     await db.tx(async (query) => {
-      const [e] = await query('SELECT * FROM enrollments WHERE id = $1 FOR UPDATE', [req.params.id]);
-      const allowed = e && (e.student_id === req.user.id || req.user.roles.includes('ADMIN'));
-      if (!allowed) throw new HttpError(404, 'ENROLLMENT_NOT_FOUND', 'Enrollment not found');
-      if (e.status === 'CANCELLED') return;
-      await query(`UPDATE enrollments SET status = 'CANCELLED' WHERE id = $1`, [e.id]);
-      await publish(query, 'enrollment.cancelled', e.id);
+      const [a] = await query('SELECT * FROM applications WHERE id = $1 FOR UPDATE', [req.params.id]);
+      if (!a || (a.student_id !== req.user.id && !admin)) {
+        throw new HttpError(404, 'ENROLLMENT_NOT_FOUND', 'Application not found');
+      }
+      if (a.status === 'CANCELLED' || a.status === 'REJECTED') return;
+      if (a.status === 'ENROLLED' && !admin) {
+        throw new HttpError(409, 'ENROLLED_CANNOT_WITHDRAW', 'Only the administration can cancel an enrollment');
+      }
+      const [updated] = await query(`UPDATE applications SET status = 'CANCELLED' WHERE id = $1 RETURNING *`, [a.id]);
+      await publish(query, 'enrollment.cancelled', updated);
     });
     res.status(204).end();
   });
 }
 
-async function saveCourse(data, query) {
-  await query(
-    `INSERT INTO courses (id, code, title, capacity, fee, teacher_id, status) VALUES ($1, $2, $3, $4, $5, $6, $7)
-     ON CONFLICT (id) DO UPDATE SET code = $2, title = $3, capacity = $4, fee = $5, teacher_id = $6, status = $7`,
-    [data.courseId, data.code, data.title, data.capacity, data.fee, data.teacherId, data.status]);
-}
+const PAID_COLUMN = { REGISTRATION: 'registration_paid', TRANCHE_1: 'tranche1_paid' };
 
 const handlers = {
-  'course.created': saveCourse,
-  'course.updated': saveCourse,
   'payment.succeeded': async (data, query) => {
-    // Une inscription annulée entre-temps reste annulée.
-    const [confirmed] = await query(
-      `UPDATE enrollments SET status = 'CONFIRMED' WHERE id = $1 AND status = 'PENDING_PAYMENT' RETURNING id`,
-      [data.enrollmentId]);
-    if (confirmed) await publish(query, 'enrollment.confirmed', confirmed.id);
+    const column = PAID_COLUMN[data.kind];
+    if (!column) return; // la 2e tranche ne change rien à l'accès
+    await query(`UPDATE applications SET ${column} = true WHERE id = $1`, [data.enrollmentId]);
+    // Inscrit dès que les deux sont réglés. Un dossier annulé entre-temps reste annulé.
+    const [enrolled] = await query(
+      `UPDATE applications SET status = 'ENROLLED'
+       WHERE id = $1 AND status = 'APPROVED' AND registration_paid AND tranche1_paid RETURNING *`, [data.enrollmentId]);
+    if (enrolled) await publish(query, 'enrollment.confirmed', enrolled);
   },
 };
 

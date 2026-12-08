@@ -43,9 +43,9 @@ Sur un campus, les démarches sont souvent éparpillées : un guichet pour s'ins
 
 **CampusConnect** réunit tout cela dans une seule application :
 
-- **l'étudiant** choisit ses cours, règle ses frais, consulte son emploi du temps, ses notes et ses présences, et il est prévenu de ce qui le concerne ;
-- **l'enseignant** retrouve ses classes, fait l'appel et publie les notes ;
-- **l'administration** organise les facultés et les cours, suit les inscriptions et les paiements, et garde une vue d'ensemble.
+- **l'étudiant** dépose son dossier, règle son inscription et sa pension, reçoit toutes les matières de sa classe, consulte son emploi du temps, ses notes et ses présences, et il est prévenu de ce qui le concerne ;
+- **l'enseignant** retrouve ses classes, fait l'appel sur les séances prévues et publie les notes de contrôle continu et d'examen ;
+- **l'administration** valide les dossiers, organise les filières, les matières et le calendrier, suit les paiements et garde une vue d'ensemble.
 
 C'est un projet open source, construit en équipe.
 
@@ -55,19 +55,19 @@ C'est un projet open source, construit en équipe.
 
 ### Un espace pour chacun
 
-Créer un compte ne suffit pas pour entrer sur le campus : l'espace étudiant s'ouvre dès qu'une inscription à un cours est confirmée. Les enseignants, eux, ne s'inscrivent pas : l'administration crée leur compte.
+Créer un compte ne suffit pas pour entrer sur le campus. Le visiteur dépose un dossier, l'administration le valide, et l'espace étudiant s'ouvre dès que les frais d'inscription et la première tranche de la pension sont réglés. Les enseignants, eux, ne s'inscrivent pas : l'administration crée leur compte.
 
 <img src="docs/images/espaces.png" alt="Les espaces candidat, étudiant, enseignant et administration" width="100%"/>
 
-| **Candidat** : son inscription, étape par étape | **Étudiant** : sa journée sur le campus |
+| **Visiteur** : son inscription, étape par étape | **Étudiant** : sa journée sur le campus |
 |:---:|:---:|
-| <img src="docs/images/ecrans/espace-candidat.png" alt="Espace candidat" width="100%"/> | <img src="docs/images/ecrans/espace-etudiant.png" alt="Espace étudiant" width="100%"/> |
+| <img src="docs/images/ecrans/espace-visiteur.png" alt="Espace visiteur" width="100%"/> | <img src="docs/images/ecrans/espace-etudiant.png" alt="Espace étudiant" width="100%"/> |
 | **Enseignant** : ses cours et ses classes | **Administration** : tout le campus d'un coup d'œil |
 | <img src="docs/images/ecrans/espace-enseignant.png" alt="Espace enseignant" width="100%"/> | <img src="docs/images/ecrans/espace-administration.png" alt="Espace administration" width="100%"/> |
 
-| Choisir ses cours | Suivre sa semaine | Consulter ses résultats |
+| Ses matières | Suivre sa semaine | Consulter ses résultats |
 |:---:|:---:|:---:|
-| <img src="docs/images/ecrans/catalogue.png" alt="Catalogue des cours" width="100%"/> | <img src="docs/images/ecrans/emploi-du-temps.png" alt="Emploi du temps" width="100%"/> | <img src="docs/images/ecrans/resultats.png" alt="Résultats" width="100%"/> |
+| <img src="docs/images/ecrans/matieres.png" alt="Les matières de la classe" width="100%"/> | <img src="docs/images/ecrans/emploi-du-temps.png" alt="Emploi du temps" width="100%"/> | <img src="docs/images/ecrans/resultats.png" alt="Résultats" width="100%"/> |
 
 ## Fonctionnalités
 
@@ -75,11 +75,11 @@ Créer un compte ne suffit pas pour entrer sur le campus : l'espace étudiant s'
 |:---:|---|---|
 | <img src="docs/images/icones/shield-check.svg" width="28" alt=""/> | **Compte personnel** | inscription, vérification par email, connexion par mot de passe ou par le visage |
 | <img src="docs/images/icones/landmark.svg" width="28" alt=""/> | **Organisation des études** | facultés, départements, filières, cycles et niveaux |
-| <img src="docs/images/icones/library.svg" width="28" alt=""/> | **Catalogue des cours** | enseignant, nombre de places, frais |
-| <img src="docs/images/icones/clipboard-check.svg" width="28" alt=""/> | **Inscriptions** | places limitées, confirmation automatique après paiement |
-| <img src="docs/images/icones/credit-card.svg" width="28" alt=""/> | **Paiements** | factures, Mobile Money et carte (paiement simulé) |
-| <img src="docs/images/icones/trophy.svg" width="28" alt=""/> | **Notes et présences** | publiées par l'enseignant, visibles par l'étudiant |
-| <img src="docs/images/icones/calendar-days.svg" width="28" alt=""/> | **Emploi du temps** | séances de la semaine, sans conflit de salle |
+| <img src="docs/images/icones/library.svg" width="28" alt=""/> | **Matières** | par filière et niveau, avec crédits, semestre et enseignant |
+| <img src="docs/images/icones/clipboard-check.svg" width="28" alt=""/> | **Inscriptions** | dossier annuel validé par l'administration, confirmé après paiement |
+| <img src="docs/images/icones/credit-card.svg" width="28" alt=""/> | **Paiements** | inscription et pension en deux tranches, Mobile Money et carte (paiement simulé) |
+| <img src="docs/images/icones/trophy.svg" width="28" alt=""/> | **Notes et présences** | contrôle continu 30 %, examen 70 %, appel sur les séances du calendrier |
+| <img src="docs/images/icones/calendar-days.svg" width="28" alt=""/> | **Emploi du temps** | calendrier de séances datées, sans conflit de salle, de classe ni d'enseignant |
 | <img src="docs/images/icones/bell.svg" width="28" alt=""/> | **Notifications** | dans l'application et par email |
 | <img src="docs/images/icones/chart-column.svg" width="28" alt=""/> | **Tableau de bord** | les chiffres clés du campus |
 

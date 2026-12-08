@@ -1,5 +1,5 @@
-"""grade-service : saisir et consulter les notes (sur 20).
-Consomme enrollment.* et course.updated (qui suit quoi, qui enseigne) ; publie grade.published."""
+"""grade-service : contrôle continu (30 %) et examen (70 %), sur 20. La note finale existe quand les deux sont saisis.
+Consomme enrollment.* et course.* (qui est dans quelle classe, qui enseigne quoi) ; publie grade.published."""
 from typing import Annotated
 
 from campus_kit import ApiError, Base, CurrentUser, Db, Service, User, emit, require, roster
@@ -8,19 +8,32 @@ from pydantic import BaseModel, Field
 from sqlalchemy import Float, String, select
 from sqlalchemy.orm import Mapped, mapped_column
 
+CA_WEIGHT, EXAM_WEIGHT = 0.3, 0.7
 
-class Grade(Base):
-    __tablename__ = "grades"
+
+class Mark(Base):
+    __tablename__ = "marks"
     student_id: Mapped[str] = mapped_column(String(36), primary_key=True)
     course_id: Mapped[str] = mapped_column(String(36), primary_key=True)
-    course_title: Mapped[str] = mapped_column(String(200))
-    score: Mapped[float] = mapped_column(Float)
+    ca: Mapped[float | None] = mapped_column(Float)
+    exam: Mapped[float | None] = mapped_column(Float)
 
 
-class GradeInput(BaseModel):
+def final_score(mark: Mark | None) -> float | None:
+    if mark is None or mark.ca is None or mark.exam is None:
+        return None
+    return round(CA_WEIGHT * mark.ca + EXAM_WEIGHT * mark.exam, 2)
+
+
+def scores(mark: Mark | None) -> dict:
+    return {"ca": mark.ca if mark else None, "exam": mark.exam if mark else None, "final": final_score(mark)}
+
+
+class MarkInput(BaseModel):
     courseId: str
     studentId: str
-    score: float = Field(ge=0, le=20)
+    ca: float | None = Field(default=None, ge=0, le=20)
+    exam: float | None = Field(default=None, ge=0, le=20)
 
 
 router = APIRouter(prefix="/api/grades", tags=["Notes"])
@@ -28,35 +41,48 @@ Teacher = Annotated[User, Depends(require("ADMIN", "LECTURER"))]
 
 
 @router.put("")
-def publish_grade(body: GradeInput, db: Db, user: Teacher):
-    students = {s.student_id: s for s in roster.students_of(db, body.courseId, user)}
-    enrolled = students.get(body.studentId)
-    if enrolled is None:
-        raise ApiError(404, "STUDENT_NOT_ENROLLED", "This student is not enrolled in this course")
-    db.merge(Grade(student_id=body.studentId, course_id=body.courseId, course_title=enrolled.course_title,
-                   score=body.score))
-    emit(db, "grade.published", {"studentId": body.studentId, "studentEmail": enrolled.student_email,
-                                 "courseId": body.courseId, "courseTitle": enrolled.course_title,
-                                 "score": body.score})
+def publish_marks(body: MarkInput, db: Db, user: Teacher):
+    if body.ca is None and body.exam is None:
+        raise ApiError(400, "VALIDATION_ERROR", "ca or exam is required")
+    subject = roster.subject_for(db, body.courseId, user)
+    student = next((m for m in roster.members_of(db, subject) if m.student_id == body.studentId), None)
+    if student is None:
+        raise ApiError(404, "STUDENT_NOT_ENROLLED", "This student is not in this class")
+    mark = db.get(Mark, (body.studentId, body.courseId))
+    if mark is None:
+        mark = Mark(student_id=body.studentId, course_id=body.courseId)
+        db.add(mark)
+    changed = []
+    for attribute, assessment, score in (("ca", "CC", body.ca), ("exam", "EXAM", body.exam)):
+        if score is not None and getattr(mark, attribute) != score:
+            setattr(mark, attribute, score)
+            changed.append((assessment, score))
+    # Un événement par note réellement modifiée : réenregistrer la feuille ne prévient personne.
+    for assessment, score in changed:
+        emit(db, "grade.published", {
+            "studentId": student.student_id, "studentEmail": student.student_email, "courseId": subject.course_id,
+            "courseTitle": subject.title, "assessment": assessment, "score": score, "final": final_score(mark)})
     db.commit()
-    return {"studentId": body.studentId, "score": body.score}
+    return {"studentId": body.studentId, **scores(mark)}
 
 
 @router.get("/mine")
-def my_grades(db: Db, user: CurrentUser):
-    rows = db.scalars(select(Grade).where(Grade.student_id == user.id).order_by(Grade.course_title))
-    return [{"courseId": g.course_id, "courseTitle": g.course_title, "score": g.score} for g in rows]
+def my_marks(db: Db, user: CurrentUser):
+    """Le relevé de l'étudiant : toutes les matières de sa classe, notées ou non."""
+    marks = {m.course_id: m for m in db.scalars(select(Mark).where(Mark.student_id == user.id))}
+    return [{"courseId": s.course_id, "code": s.code, "title": s.title, "credits": s.credits, "semester": s.semester,
+             **scores(marks.get(s.course_id))} for s in roster.subjects_of(db, user.id)]
 
 
 @router.get("/courses/{course_id}")
-def course_grades(course_id: str, db: Db, user: Teacher):
-    scores = {g.student_id: g.score for g in db.scalars(select(Grade).where(Grade.course_id == course_id))}
-    return [{"studentId": s.student_id, "studentEmail": s.student_email, "score": scores.get(s.student_id)}
-            for s in roster.students_of(db, course_id, user)]
+def course_marks(course_id: str, db: Db, user: Teacher):
+    subject = roster.subject_for(db, course_id, user)
+    marks = {m.student_id: m for m in db.scalars(select(Mark).where(Mark.course_id == course_id))}
+    return [{**roster.person(m), **scores(marks.get(m.student_id))} for m in roster.members_of(db, subject)]
 
 
 def build(database_url: str | None = None) -> Service:
-    return Service("grade-service", 8087, [router], roster.handlers_renaming(Grade), database_url)
+    return Service("grade-service", 8087, [router], roster.HANDLERS, database_url)
 
 
 if __name__ == "__main__":

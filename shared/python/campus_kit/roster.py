@@ -1,56 +1,89 @@
-"""Qui suit quel cours : copie locale construite à partir des événements enrollment.* et course.*.
-Utilisée par les notes, les présences et l'emploi du temps, chacun dans sa propre base."""
-from sqlalchemy import String, select, update
+"""Qui est dans quelle classe, et quelles matières elle suit : copie locale construite à partir des événements.
+Une classe est une filière et un niveau. Utilisée par les notes, les présences et l'emploi du temps,
+chacun dans sa propre base. La jointure se fait à la lecture : l'ordre d'arrivée des événements n'importe pas."""
+from sqlalchemy import Integer, String, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from . import ApiError, Base, User
 
 
-class Enrolled(Base):
-    __tablename__ = "roster"
+class Member(Base):
+    """Un étudiant inscrit et sa classe."""
+
+    __tablename__ = "members"
     student_id: Mapped[str] = mapped_column(String(36), primary_key=True)
-    course_id: Mapped[str] = mapped_column(String(36), primary_key=True)
     student_email: Mapped[str] = mapped_column(String(254))
-    course_title: Mapped[str] = mapped_column(String(200))
+    student_name: Mapped[str] = mapped_column(String(200))
+    field_id: Mapped[str] = mapped_column(String(36))
+    level_id: Mapped[str] = mapped_column(String(36))
+
+
+class Subject(Base):
+    """Une matière d'une classe."""
+
+    __tablename__ = "subjects"
+    course_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    code: Mapped[str] = mapped_column(String(40))
+    title: Mapped[str] = mapped_column(String(200))
+    credits: Mapped[int] = mapped_column(Integer)
+    semester: Mapped[int] = mapped_column(Integer)
+    field_id: Mapped[str] = mapped_column(String(36))
+    field_name: Mapped[str] = mapped_column(String(200))
+    level_id: Mapped[str] = mapped_column(String(36))
+    level_code: Mapped[str] = mapped_column(String(40))
     teacher_id: Mapped[str | None] = mapped_column(String(36))
 
 
 def _confirmed(db: Session, data: dict, _event: dict) -> None:
-    db.merge(Enrolled(student_id=data["studentId"], course_id=data["courseId"], student_email=data["studentEmail"],
-                      course_title=data["courseTitle"], teacher_id=data["teacherId"]))
+    db.merge(Member(student_id=data["studentId"], student_email=data["studentEmail"],
+                    student_name=data["studentName"], field_id=data["fieldId"], level_id=data["levelId"]))
 
 
 def _cancelled(db: Session, data: dict, _event: dict) -> None:
-    row = db.get(Enrolled, (data["studentId"], data["courseId"]))
-    if row:
-        db.delete(row)
+    member = db.get(Member, data["studentId"])
+    if member and (member.field_id, member.level_id) == (data["fieldId"], data["levelId"]):
+        db.delete(member)
 
 
-def _course_updated(db: Session, data: dict, _event: dict) -> None:
-    db.execute(update(Enrolled).where(Enrolled.course_id == data["courseId"])
-               .values(course_title=data["title"], teacher_id=data["teacherId"]))
+def _subject(db: Session, data: dict, _event: dict) -> None:
+    db.merge(Subject(course_id=data["courseId"], code=data["code"], title=data["title"], credits=data["credits"],
+                     semester=data["semester"], field_id=data["fieldId"], field_name=data["fieldName"],
+                     level_id=data["levelId"], level_code=data["levelCode"], teacher_id=data["teacherId"]))
 
 
 HANDLERS = {
     "enrollment.confirmed": _confirmed,
     "enrollment.cancelled": _cancelled,
-    "course.updated": _course_updated,
+    "course.created": _subject,
+    "course.updated": _subject,
 }
 
 
-def handlers_renaming(model) -> dict:
-    """HANDLERS, plus le nouveau titre du cours dans les lignes déjà saisies de `model`."""
-    def course_updated(db: Session, data: dict, event: dict) -> None:
-        _course_updated(db, data, event)
-        db.execute(update(model).where(model.course_id == data["courseId"]).values(course_title=data["title"]))
+def subject_for(db: Session, course_id: str, user: User) -> Subject:
+    """La matière, pour un administrateur ou pour son enseignant."""
+    subject = db.get(Subject, course_id)
+    if subject is None:
+        raise ApiError(404, "COURSE_NOT_FOUND", "Subject not found")
+    if not user.is_admin and subject.teacher_id != user.id:
+        raise ApiError(403, "FORBIDDEN", "You do not teach this subject")
+    return subject
 
-    return {**HANDLERS, "course.updated": course_updated}
+
+def members_of(db: Session, subject: Subject) -> list[Member]:
+    query = (select(Member).where(Member.field_id == subject.field_id, Member.level_id == subject.level_id)
+             .order_by(Member.student_name))
+    return list(db.scalars(query))
 
 
-def students_of(db: Session, course_id: str, user: User) -> list[Enrolled]:
-    """Les inscrits d'un cours, pour un administrateur ou l'enseignant du cours."""
-    rows = list(db.scalars(select(Enrolled).where(Enrolled.course_id == course_id).order_by(Enrolled.student_email)))
-    # Un cours sans inscrit renvoie une liste vide : il n'y a rien à protéger ni à modifier.
-    if rows and not user.is_admin and not any(r.teacher_id == user.id for r in rows):
-        raise ApiError(403, "FORBIDDEN", "You do not teach this course")
-    return rows
+def subjects_of(db: Session, student_id: str) -> list[Subject]:
+    """Toutes les matières de la classe d'un étudiant (aucune s'il n'est pas inscrit)."""
+    member = db.get(Member, student_id)
+    if member is None:
+        return []
+    query = (select(Subject).where(Subject.field_id == member.field_id, Subject.level_id == member.level_id)
+             .order_by(Subject.semester, Subject.code))
+    return list(db.scalars(query))
+
+
+def person(member: Member) -> dict:
+    return {"studentId": member.student_id, "studentEmail": member.student_email, "studentName": member.student_name}
