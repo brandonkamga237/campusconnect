@@ -7,7 +7,8 @@
     "build": "vitepress build .",
     "preview": "vitepress preview .",
     "diagrammes": "node outils/generer.mjs",
-    "navigation": "node outils/navigation.mjs"
+    "navigation": "node outils/navigation.mjs",
+    "captures": "node outils/captures.mjs"
   },
   "devDependencies": {
     "lucide-static": "^1.89.0",
