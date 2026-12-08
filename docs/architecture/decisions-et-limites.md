@@ -38,6 +38,7 @@
 | Une inscription annulée ne supprime pas notes et présences déjà saisies | elles restent visibles par l'étudiant |
 | SMS et WhatsApp | non branchés : notifications dans l'application et email |
 | Application mobile | comptes et référentiel seulement |
+| La distinction candidat / étudiant est faite par l'interface | les services contrôlent les rôles et la propriété des données, pas l'existence d'une inscription confirmée |
 
 <!-- nav-bas -->
 <div class="nav-md">

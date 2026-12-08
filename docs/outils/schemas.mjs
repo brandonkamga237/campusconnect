@@ -64,6 +64,28 @@ function parcours() {
   return toile(1590, 560, 'Le parcours d’un cours', 'De sa publication jusqu’au suivi des résultats.', s);
 }
 
+// Qui voit quoi : le candidat, l'étudiant, l'enseignant et l'administration.
+function espaces() {
+  const bloc = (x, y, { titre, nom, ton, lignes }) => {
+    const [clair, fort] = TONS[ton];
+    return rect(x, y, 340, 176, { ombre: true })
+      + rect(x + 20, y + 20, 48, 48, { fond: clair, bord: 'none', rayon: 12 }) + icone(nom, x + 31, y + 31, 26, fort)
+      + texte(x + 82, y + 51, titre, { taille: 21, poids: 800 })
+      + lignes.map((l, i) => texte(x + 22, y + 104 + i * 26, l, { taille: 16, couleur: C.doux })).join('');
+  };
+  let s = zone(48, 124, 1404, 244, 'Les étudiants s’inscrivent eux-mêmes');
+  s += bloc(78, 170, { titre: 'Visiteur', nom: 'globe', ton: 'gris', lignes: ['découvre la plateforme', 'crée son compte'] });
+  s += bloc(580, 170, { titre: 'Candidat', nom: 'user-plus', ton: 'ambre', lignes: ['choisit ses cours', 'règle ses frais', 'emploi du temps et notes fermés'] });
+  s += bloc(1082, 170, { titre: 'Étudiant', nom: 'graduation-cap', ton: 'vert', lignes: ['emploi du temps', 'notes et présences', 'le campus est ouvert'] });
+  s += fleche([[418, 258], [574, 258]]) + etiquette(496, 232, 'compte créé');
+  s += fleche([[920, 258], [1076, 258]]) + etiquette(998, 232, 'cours confirmé');
+  s += zone(48, 392, 1404, 244, 'Le personnel est créé par l’administration', 'bleu');
+  s += bloc(78, 438, { titre: 'Administration', nom: 'shield-check', ton: 'violet', lignes: ['comptes, cours, horaires', 'inscriptions et paiements', 'supervision de tout le campus'] });
+  s += bloc(580, 438, { titre: 'Enseignant', nom: 'presentation', ton: 'bleu', lignes: ['ses cours et ses classes', 'appel et notes', 'son emploi du temps'] });
+  s += fleche([[418, 526], [574, 526]]) + etiquette(496, 500, 'ouvre le compte');
+  return toile(1500, 668, 'Un espace pour chacun', 'Ce que chaque personne voit, et comment elle y accède.', s);
+}
+
 function composants() {
   let s = carte(60, 372, 250, 90, { titre: 'API Gateway', sous: 'requêtes HTTP', nom: 'shield-check', plein: true });
   s += zone(400, 130, 780, 570, 'Un service Express ou FastAPI', 'gris');
@@ -158,7 +180,7 @@ function branches() {
 
 const E = 'event';
 export default {
-  architecture: architecture(), contexte: contexte(), parcours: parcours(), composants: composants(), evenements: evenements(), identifiants: identifiants(), ci: ci(), branches: branches(),
+  architecture: architecture(), contexte: contexte(), parcours: parcours(), espaces: espaces(), composants: composants(), evenements: evenements(), identifiants: identifiants(), ci: ci(), branches: branches(),
   'composants-auth': couches('auth-service', 'Des routes aux données.',
     [['Routes', 'auth · me · users', 'route', 'bleu']],
     [['Services', 'comptes et visages', 'puzzle', 'vert']],
