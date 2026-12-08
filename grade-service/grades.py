@@ -56,7 +56,7 @@ def course_grades(course_id: str, db: Db, user: Teacher):
 
 
 def build(database_url: str | None = None) -> Service:
-    return Service("grade-service", 8087, [router], roster.HANDLERS, database_url)
+    return Service("grade-service", 8087, [router], roster.handlers_renaming(Grade), database_url)
 
 
 if __name__ == "__main__":

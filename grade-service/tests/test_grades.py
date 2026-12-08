@@ -47,3 +47,13 @@ def test_a_course_without_students_is_an_empty_sheet_not_an_error():
     response = app.http.get(f"/api/grades/courses/{DATA['courseId']}", headers=bearer(TEACHER))
 
     assert (response.status_code, response.json()) == (200, [])
+
+
+def test_renaming_a_course_also_renames_the_grades_already_published():
+    app = Harness(build(database_url()))
+    app.deliver("enrollment.confirmed")
+    grade(app, TEACHER, 14)
+
+    app.deliver("course.updated", courseId=DATA["courseId"], title="Nouveau titre", teacherId=DATA["teacherId"])
+
+    assert app.http.get("/api/grades/mine", headers=bearer(STUDENT)).json()[0]["courseTitle"] == "Nouveau titre"
