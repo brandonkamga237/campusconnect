@@ -13,21 +13,38 @@
 
 CampusConnect gère la vie d'un campus : les comptes, l'organisation des études, les cours et tout ce qui arrive à un étudiant entre son inscription et ses résultats.
 
-## En images
+## Un espace pour chacun
 
-| Connexion | Cours | Inscriptions | Rapports |
-|:---:|:---:|:---:|:---:|
-| ![Connexion](./images/ecrans/ecran-connexion.png) | ![Cours](./images/ecrans/ecran-cours.png) | ![Inscriptions](./images/ecrans/ecran-inscriptions.png) | ![Rapports](./images/ecrans/ecran-rapports.png) |
+![Les espaces candidat, étudiant, enseignant et administration](./images/espaces.png)
 
-## Les trois rôles
+| Espace | Qui | Ce qu'on y trouve |
+|---|---|---|
+| **Candidat** | compte créé, aucune inscription confirmée | les étapes de son inscription, le catalogue, les frais, les formations, les notifications |
+| **Étudiant** | au moins une inscription confirmée | emploi du temps, résultats, présences, en plus du catalogue et des frais |
+| **Enseignant** | compte créé par l'administration | ses cours, l'appel et les notes, son emploi du temps |
+| **Administration** | compte créé par l'administration | comptes, organisation des études, cours, horaires, inscriptions et supervision du campus |
 
-| Rôle | Peut faire |
-|---|---|
-| **Étudiant** (`STUDENT`) | créer son compte, s'inscrire à un cours, payer, consulter notes, présences, emploi du temps et notifications |
-| **Enseignant** (`LECTURER`) | voir ses cours, saisir les notes, faire l'appel, suivre la performance de ses cours |
-| **Administrateur** (`ADMIN`) | gérer comptes, référentiel, cours et emploi du temps, suivre inscriptions, paiements et rapports |
+Le passage de candidat à étudiant est automatique : dès que le paiement est confirmé, l'espace s'ouvre sans se reconnecter. Le premier administrateur est créé au démarrage.
 
-Un étudiant s'inscrit lui-même. Les comptes enseignants et administrateurs sont créés par un administrateur. Le premier administrateur est créé au démarrage.
+### La page d'accueil
+
+![La page d'accueil](./images/ecrans/vitrine.png)
+
+### Candidat
+
+![Espace candidat](./images/ecrans/espace-candidat.png)
+
+### Étudiant
+
+![Espace étudiant](./images/ecrans/espace-etudiant.png)
+
+### Enseignant
+
+![Espace enseignant](./images/ecrans/espace-enseignant.png)
+
+### Administration
+
+![Espace administration](./images/ecrans/espace-administration.png)
 
 ## Le parcours principal
 

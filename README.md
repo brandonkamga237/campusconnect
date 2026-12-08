@@ -51,11 +51,23 @@ C'est un projet open source, construit en équipe.
 
 ## Aperçu
 
-| Connexion, par mot de passe ou par le visage | Le catalogue des cours |
+<img src="docs/images/ecrans/vitrine.png" alt="La page d’accueil de CampusConnect" width="100%"/>
+
+### Un espace pour chacun
+
+Créer un compte ne suffit pas pour entrer sur le campus : l'espace étudiant s'ouvre dès qu'une inscription à un cours est confirmée. Les enseignants, eux, ne s'inscrivent pas : l'administration crée leur compte.
+
+<img src="docs/images/espaces.png" alt="Les espaces candidat, étudiant, enseignant et administration" width="100%"/>
+
+| **Candidat** : son inscription, étape par étape | **Étudiant** : sa journée sur le campus |
 |:---:|:---:|
-| <img src="docs/images/ecrans/ecran-connexion.png" alt="Écran de connexion" width="100%"/> | <img src="docs/images/ecrans/ecran-cours.png" alt="Catalogue des cours" width="100%"/> |
-| **Les inscriptions d'un étudiant** | **Le tableau de bord de l'administration** |
-| <img src="docs/images/ecrans/ecran-inscriptions.png" alt="Inscriptions d'un étudiant" width="100%"/> | <img src="docs/images/ecrans/ecran-rapports.png" alt="Rapports" width="100%"/> |
+| <img src="docs/images/ecrans/espace-candidat.png" alt="Espace candidat" width="100%"/> | <img src="docs/images/ecrans/espace-etudiant.png" alt="Espace étudiant" width="100%"/> |
+| **Enseignant** : ses cours et ses classes | **Administration** : tout le campus d'un coup d'œil |
+| <img src="docs/images/ecrans/espace-enseignant.png" alt="Espace enseignant" width="100%"/> | <img src="docs/images/ecrans/espace-administration.png" alt="Espace administration" width="100%"/> |
+
+| Choisir ses cours | Suivre sa semaine | Consulter ses résultats |
+|:---:|:---:|:---:|
+| <img src="docs/images/ecrans/catalogue.png" alt="Catalogue des cours" width="100%"/> | <img src="docs/images/ecrans/emploi-du-temps.png" alt="Emploi du temps" width="100%"/> | <img src="docs/images/ecrans/resultats.png" alt="Résultats" width="100%"/> |
 
 ## Fonctionnalités
 
@@ -85,9 +97,23 @@ cd campusconnect
 docker compose up -d --build
 ```
 
+Quand tous les services sont prêts (quelques minutes, `docker compose ps`), remplissez le campus avec des cours, des séances et des personnes :
+
+```bash
+python3 scripts/demo-data.py
+```
+
+| Se connecter en tant que | Email (`@campusconnect.dev`) | Mot de passe |
+|---|---|---|
+| Administration | `admin` | `Admin123!` |
+| Enseignant | `paul.mbarga` | `Demo-Passw0rd!` |
+| Étudiant | `awa.ndiaye` | `Demo-Passw0rd!` |
+| Candidat qui doit payer | `junior.tchamba` | `Demo-Passw0rd!` |
+| Candidat qui vient d'arriver | `nadia.essomba` | `Demo-Passw0rd!` |
+
 | Adresse | Contenu | Identifiants |
 |---|---|---|
-| http://localhost:3000 | l'application | `admin@campusconnect.dev` / `Admin123!` |
+| http://localhost:3000 | l'application | tableau ci-dessus |
 | http://localhost:8025 | les emails envoyés | |
 | http://localhost:15672 | le bus d'événements | `campus` / `campus` |
 

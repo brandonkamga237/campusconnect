@@ -34,7 +34,6 @@ export default defineConfig({
     returnToTopLabel: 'Haut de page',
     sidebarMenuLabel: 'Menu',
     search: { provider: 'local', options: { translations: { button: { buttonText: 'Rechercher', buttonAriaLabel: 'Rechercher' }, modal: { noResultsText: 'Aucun résultat', resetButtonTitle: 'Effacer', footer: { selectText: 'ouvrir', navigateText: 'naviguer', closeText: 'fermer' } } } } },
-    socialLinks: [{ icon: 'github', link: DEPOT }],
     nav: [
       { text: 'Présentation', link: '/presentation' },
       { text: 'Installation', link: '/installation/README' },

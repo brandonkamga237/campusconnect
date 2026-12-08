@@ -6,7 +6,7 @@ hero:
   tagline: S'inscrire à un cours, payer ses frais, suivre ses séances et consulter ses résultats, sans faire la queue.
   image:
     src: /apercu.png
-    alt: Le tableau de bord de CampusConnect
+    alt: L'espace étudiant de CampusConnect
   actions:
     - theme: brand
       text: Découvrir le projet
@@ -14,9 +14,6 @@ hero:
     - theme: alt
       text: Installer
       link: /installation/README
-    - theme: alt
-      text: Voir sur GitHub
-      link: https://github.com/brandonkamga237/campusconnect
 features:
   - icon: { src: /icones/clipboard-check.svg, width: 32, height: 32 }
     title: S'inscrire en ligne
@@ -37,5 +34,7 @@ features:
     title: Piloter le campus
     details: Inscriptions, encaissements et résultats réunis dans un tableau de bord.
 ---
+
+![Un espace pour chacun](./images/espaces.png)
 
 ![Le parcours d'un cours](./images/parcours.png)
