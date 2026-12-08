@@ -44,6 +44,8 @@ fi
 echo "==> Attente des routes de la gateway (découverte Eureka)"
 wait_for "auth via la gateway"    "http://localhost:8080/api/auth/ping" 200 180
 wait_for "student via la gateway" "http://localhost:8080/api/faculties"  401 180
+# Les métriques passent par la configuration centralisée : seul un test sur la pile réelle le vérifie.
+wait_for "métriques de student"   "http://localhost:8083/actuator/prometheus" 200 60
 
 folders=()
 while IFS= read -r name; do folders+=(--folder "$name"); done < <(
