@@ -27,6 +27,8 @@ git switch develop && git switch -c feature/mon-sujet
 git switch develop && git merge --no-ff feature/mon-sujet
 ```
 
+Depuis un fork : pousser la branche sur votre fork, puis ouvrir une pull request vers `develop`.
+
 ## Commits
 
 Petits, en français, au format `type(portée): résumé` (`feat`, `fix`, `test`, `docs`, `build`, `ci`, `chore`). Pas de ligne `Co-authored-by` (refusée par le hook).
