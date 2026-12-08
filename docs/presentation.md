@@ -26,9 +26,13 @@ CampusConnect gère la vie d'un campus : les comptes, l'organisation des études
 
 Le passage de visiteur à étudiant est automatique : dès que les paiements sont confirmés, l'espace s'ouvre sans se reconnecter. Le premier administrateur est créé au démarrage.
 
-### La page d'accueil
+### Le site de l'université
 
-![La page d'accueil](./images/ecrans/vitrine.png)
+La page publique présente l'établissement : formations, raisons de le choisir, vie de campus et admission. La plateforme n'y est qu'un accès, « Mon espace ».
+
+![Le site de l'université](./images/ecrans/vitrine.png)
+
+Le nom, les filières et les crédits des photos se modifient dans [`university.ts`](../frontend/src/university.ts) ; les photos sont dans `frontend/public/campus/`.
 
 ### Visiteur
 
