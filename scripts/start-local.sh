@@ -92,7 +92,7 @@ done
 # --- infrastructure (Docker) -----------------------------------------------------------------
 step "Infrastructure Docker : ${INFRA[*]}"
 docker compose up -d --wait "${INFRA[@]}"
-green "    PostgreSQL : 5432, 5433, 5434 · RabbitMQ : http://localhost:15672 · mailpit : http://localhost:8025"
+green "    PostgreSQL : ${AUTH_DB_PORT:-5432}, ${STUDENT_DB_PORT:-5433}, ${CAMPUS_DB_PORT:-5434} · RabbitMQ : http://localhost:15672 · mailpit : http://localhost:8025"
 
 # --- services de base ------------------------------------------------------------------------
 start_java config-server 8888
@@ -108,8 +108,9 @@ if [ ! -x "$AUTH_DIR/.venv/bin/python" ]; then
 fi
 (cd "$AUTH_DIR" && .venv/bin/python scripts/download_models.py models >/dev/null)
 
-export AUTH_DB_URL="postgresql+psycopg://auth_user:${AUTH_DB_PASSWORD:-auth}@localhost:5432/auth_db"
-export MAIL_HOST=localhost MAIL_PORT=1026
+export AUTH_DB_URL="postgresql+psycopg://auth_user:${AUTH_DB_PASSWORD:-auth}@localhost:${AUTH_DB_PORT:-5432}/auth_db"
+export STUDENT_DB_URL="jdbc:postgresql://localhost:${STUDENT_DB_PORT:-5433}/student_db"
+export MAIL_HOST=localhost MAIL_PORT="${MAILPIT_SMTP_PORT:-1026}"
 export FACE_MODEL_DIR=models INSTANCE_HOST=127.0.0.1
 export ADMIN_EMAIL="${ADMIN_EMAIL:-admin@campusconnect.dev}" ADMIN_PASSWORD="${ADMIN_PASSWORD:-Admin123!}"
 
@@ -126,7 +127,7 @@ start_java student-service 8083
 for entry in course:8082 enrollment:8084 payment:8085 notification:8086; do
   name="${entry%%:*}-service" port="${entry#*:}"
   step "$name (port $port)"
-  start "$name" "$ROOT/$name" node src/index.js
+  start "$name" "$ROOT/$name" env DATABASE_URL="postgresql://campus:${CAMPUS_DB_PASSWORD:-campus}@localhost:${CAMPUS_DB_PORT:-5434}/${name%-service}_db" node src/index.js
   wait_http "$name" "http://localhost:$port/actuator/health" 60 "$LAST_PID"
 done
 
@@ -137,7 +138,8 @@ for entry in grade:grades:8087 attendance:attendance:8088 timetable:timetable:80
   IFS=: read -r short module port <<<"$entry"
   name="$short-service"
   step "$name (port $port)"
-  start "$name" "$ROOT/$name" env PYTHONPATH="$ROOT/shared/python" "$ROOT/.venv/bin/python" "$module.py"
+  start "$name" "$ROOT/$name" env PYTHONPATH="$ROOT/shared/python" \
+    DATABASE_URL="postgresql+psycopg://campus:${CAMPUS_DB_PASSWORD:-campus}@localhost:${CAMPUS_DB_PORT:-5434}/${short}_db" "$ROOT/.venv/bin/python" "$module.py"
   wait_http "$name" "http://localhost:$port/actuator/health" 90 "$LAST_PID"
 done
 
