@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Lance CampusConnect en local, sans conteneuriser les microservices :
-#   - Docker uniquement pour l'infrastructure : auth-db, student-db (PostgreSQL) et mailpit (SMTP de dev)
-#   - services Java avec ./mvnw spring-boot:run, auth-service avec Python (venv)
+#   - Docker uniquement pour l'infrastructure : les bases PostgreSQL, RabbitMQ et mailpit (SMTP de dev)
+#   - services Java avec ./mvnw spring-boot:run, services Python (venv) et Express (Node 22+)
 #
 # Usage : ./scripts/start-local.sh        (Ctrl+C arrête tout)
 # Logs  : .logs/<service>.log
@@ -15,7 +15,8 @@ cd "$ROOT"
 # Variables partagées (JWT_SECRET, mots de passe…) : fichier .env à la racine s'il existe.
 if [ -f .env ]; then set -a; . ./.env; set +a; fi
 
-INFRA=(auth-db student-db mailpit)
+INFRA=(auth-db student-db campus-db rabbitmq mailpit)
+export RABBITMQ_USER="${RABBITMQ_USER:-campus}" RABBITMQ_PASSWORD="${RABBITMQ_PASSWORD:-campus}"
 PIDS=()
 
 green() { printf '\033[32m%s\033[0m\n' "$*"; }
@@ -81,15 +82,17 @@ start_java() {
 }
 
 # --- prérequis -------------------------------------------------------------------------------
-for cmd in docker curl java python3 setsid ss; do require "$cmd"; done
-for p in 8888:config-server 8761:discovery-server 8081:auth-service 8083:student-service 8080:api-gateway; do
+for cmd in docker curl java python3 node npm setsid ss; do require "$cmd"; done
+for p in 8888:config-server 8761:discovery-server 8081:auth-service 8083:student-service 8080:api-gateway \
+         8082:course-service 8084:enrollment-service 8085:payment-service 8086:notification-service \
+         8087:grade-service 8088:attendance-service 8089:timetable-service 8090:reporting-service; do
   check_port_free "${p%%:*}" "${p#*:}"
 done
 
 # --- infrastructure (Docker) -----------------------------------------------------------------
 step "Infrastructure Docker : ${INFRA[*]}"
 docker compose up -d --wait "${INFRA[@]}"
-green "    auth-db : localhost:5432 · student-db : localhost:5433 · mailpit : http://localhost:8025 (SMTP localhost:1026)"
+green "    PostgreSQL : ${AUTH_DB_PORT:-5432}, ${STUDENT_DB_PORT:-5433}, ${CAMPUS_DB_PORT:-5434} · RabbitMQ : http://localhost:15672 · mailpit : http://localhost:8025"
 
 # --- services de base ------------------------------------------------------------------------
 start_java config-server 8888
@@ -105,8 +108,9 @@ if [ ! -x "$AUTH_DIR/.venv/bin/python" ]; then
 fi
 (cd "$AUTH_DIR" && .venv/bin/python scripts/download_models.py models >/dev/null)
 
-export AUTH_DB_URL="postgresql+psycopg://auth_user:${AUTH_DB_PASSWORD:-auth}@localhost:5432/auth_db"
-export MAIL_HOST=localhost MAIL_PORT=1026
+export AUTH_DB_URL="postgresql+psycopg://auth_user:${AUTH_DB_PASSWORD:-auth}@localhost:${AUTH_DB_PORT:-5432}/auth_db"
+export STUDENT_DB_URL="jdbc:postgresql://localhost:${STUDENT_DB_PORT:-5433}/student_db"
+export MAIL_HOST=localhost MAIL_PORT="${MAILPIT_SMTP_PORT:-1026}"
 export FACE_MODEL_DIR=models INSTANCE_HOST=127.0.0.1
 export ADMIN_EMAIL="${ADMIN_EMAIL:-admin@campusconnect.dev}" ADMIN_PASSWORD="${ADMIN_PASSWORD:-Admin123!}"
 
@@ -117,6 +121,27 @@ wait_http auth-service "http://localhost:8081/actuator/health" 120 "$LAST_PID"
 
 # --- student-service (Java) -----------------------------------------------------------------
 start_java student-service 8083
+
+# --- services Express ------------------------------------------------------------------------
+[ -d "$ROOT/node_modules" ] || npm ci --no-audit --no-fund
+for entry in course:8082 enrollment:8084 payment:8085 notification:8086; do
+  name="${entry%%:*}-service" port="${entry#*:}"
+  step "$name (port $port)"
+  start "$name" "$ROOT/$name" env DATABASE_URL="postgresql://campus:${CAMPUS_DB_PASSWORD:-campus}@localhost:${CAMPUS_DB_PORT:-5434}/${name%-service}_db" node src/index.js
+  wait_http "$name" "http://localhost:$port/actuator/health" 60 "$LAST_PID"
+done
+
+# --- services FastAPI ------------------------------------------------------------------------
+if [ ! -x "$ROOT/.venv/bin/python" ]; then python3 -m venv "$ROOT/.venv"; fi
+"$ROOT/.venv/bin/pip" install -q -r "$ROOT/shared/python/requirements.txt"
+for entry in grade:grades:8087 attendance:attendance:8088 timetable:timetable:8089 reporting:reporting:8090; do
+  IFS=: read -r short module port <<<"$entry"
+  name="$short-service"
+  step "$name (port $port)"
+  start "$name" "$ROOT/$name" env PYTHONPATH="$ROOT/shared/python" \
+    DATABASE_URL="postgresql+psycopg://campus:${CAMPUS_DB_PASSWORD:-campus}@localhost:${CAMPUS_DB_PORT:-5434}/${short}_db" "$ROOT/.venv/bin/python" "$module.py"
+  wait_http "$name" "http://localhost:$port/actuator/health" 90 "$LAST_PID"
+done
 
 # --- point d'entrée --------------------------------------------------------------------------
 start_java api-gateway 8080
@@ -130,6 +155,8 @@ cat <<EOF
     Auth (Swagger) http://localhost:8081/docs
     Student        http://localhost:8083   (ex. GET /api/academic-cycles avec un JWT)
     Mailpit        http://localhost:8025
+    RabbitMQ       http://localhost:15672   (${RABBITMQ_USER} / ${RABBITMQ_PASSWORD})
+    Interface web  cd frontend && npm install && npm run dev  ->  http://localhost:3000
     Admin          ${ADMIN_EMAIL} / ${ADMIN_PASSWORD}
     Logs           .logs/
 Ctrl+C pour tout arrêter.

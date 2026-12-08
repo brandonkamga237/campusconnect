@@ -4,8 +4,8 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, File, Form, Response, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
 
+from app import events, mailer
 from app import face as face_mod
-from app import mailer
 from app.deps import Client, DbSession
 from app.routers.uploads import read_image
 from app.schemas import (
@@ -28,12 +28,14 @@ def register(body: RegisterRequest, db: DbSession, background: BackgroundTasks):
     """Crée un compte STUDENT et envoie l'email de vérification."""
     user, token = auth_service.register(db, body.email, body.password)
     background.add_task(mailer.send_mail, *mailer.verification_email(user.email, token))
+    background.add_task(events.publish, events.user_event(events.USER_REGISTERED, user))
     return user
 
 
 @router.post("/verify-email", status_code=status.HTTP_204_NO_CONTENT)
-def verify_email(body: TokenRequest, db: DbSession):
-    auth_service.verify_email(db, body.token)
+def verify_email(body: TokenRequest, db: DbSession, background: BackgroundTasks):
+    user = auth_service.verify_email(db, body.token)
+    background.add_task(events.publish, events.user_event(events.USER_EMAIL_VERIFIED, user))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

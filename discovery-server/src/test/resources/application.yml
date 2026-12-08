@@ -1,0 +1,11 @@
+# Tests : l'annuaire démarre seul, sans config-server (remplace src/main/resources/application.yml).
+spring:
+  application:
+    name: discovery-server
+  cloud:
+    config:
+      enabled: false
+eureka:
+  client:
+    register-with-eureka: false
+    fetch-registry: false

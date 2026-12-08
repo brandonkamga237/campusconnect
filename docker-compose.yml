@@ -1,17 +1,20 @@
 services:
   config-server:
-    build: ./config-server
+    build: { context: ./config-server, network: "${BUILD_NETWORK:-default}" }
     ports: ["8888:8888"]
+    environment:
+      JAVA_TOOL_OPTIONS: &jvm "-Xms64m -Xmx256m -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError"
     healthcheck:
       test: ["CMD", "curl", "-fs", "http://localhost:8888/actuator/health"]
       interval: 10s
       retries: 12
 
   discovery-server:
-    build: ./discovery-server
+    build: { context: ./discovery-server, network: "${BUILD_NETWORK:-default}" }
     ports: ["8761:8761"]
     environment:
       CONFIG_SERVER_URL: http://config-server:8888
+      JAVA_TOOL_OPTIONS: *jvm
     depends_on:
       config-server: { condition: service_healthy }
     healthcheck:
@@ -20,12 +23,16 @@ services:
       retries: 12
 
   api-gateway:
-    build: ./api-gateway
+    build: { context: ./api-gateway, network: "${BUILD_NETWORK:-default}" }
     ports: ["8080:8080"]
     environment: &common-env
+      JAVA_TOOL_OPTIONS: *jvm
       CONFIG_SERVER_URL: http://config-server:8888
       EUREKA_URL: http://discovery-server:8761/eureka
       JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me-at-least-32-bytes!!}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-campus}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-campus}
     depends_on: &depends-base
       config-server: { condition: service_healthy }
       discovery-server: { condition: service_healthy }
@@ -38,7 +45,7 @@ services:
       POSTGRES_USER: auth_user
       POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD:-auth}
     volumes: ["auth-db-data:/var/lib/postgresql/data"]
-    ports: ["5432:5432"]
+    ports: ["${AUTH_DB_PORT:-5432}:5432"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U auth_user -d auth_db"]
       interval: 5s
@@ -51,11 +58,27 @@ services:
       POSTGRES_USER: student_user
       POSTGRES_PASSWORD: ${STUDENT_DB_PASSWORD:-student}
     volumes: ["student-db-data:/var/lib/postgresql/data"]
-    ports: ["5433:5432"]
+    ports: ["${STUDENT_DB_PORT:-5433}:5432"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U student_user -d student_db"]
       interval: 5s
       retries: 12
+
+  # Courtier d'événements : toute la communication entre services passe par lui.
+  # Interface web : http://localhost:15672 (campus / campus)
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment: &rabbit-credentials
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-campus}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-campus}
+    ports: ["5672:5672", "15672:15672"]
+    volumes: ["rabbitmq-data:/var/lib/rabbitmq"]
+    healthcheck:
+      # Sous l'utilisateur du serveur : lancé en root avant lui, l'outil crée un .erlang.cookie illisible (eacces).
+      test: ["CMD", "su-exec", "rabbitmq", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 18
 
   # SMTP de dev : capture tous les emails (vérification, mot de passe oublié).
   # Interface web : http://localhost:8025
@@ -63,10 +86,10 @@ services:
     image: axllent/mailpit:v1.33.1
     ports:
       - "8025:8025"   # interface web
-      - "1026:1025"   # SMTP, pour un service lancé hors Docker (1025 souvent déjà pris)
+      - "${MAILPIT_SMTP_PORT:-1026}:1025"   # SMTP, pour un service lancé hors Docker (1025 souvent déjà pris)
 
   auth-service:
-    build: ./authservice
+    build: { context: ./authservice, network: "${BUILD_NETWORK:-default}" }
     ports: ["8081:8081"]
     environment:
       <<: *common-env
@@ -79,10 +102,11 @@ services:
     depends_on:
       <<: *depends-base
       auth-db: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
       mailpit: { condition: service_started }
 
   student-service:
-    build: ./student-service
+    build: { context: ./student-service, network: "${BUILD_NETWORK:-default}" }
     ports: ["8083:8083"]
     environment:
       <<: *common-env
@@ -91,7 +115,144 @@ services:
     depends_on:
       <<: *depends-base
       student-db: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  # --- services métier légers (Express et FastAPI) -----------------------------------------------
+  campus-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: campus
+      POSTGRES_PASSWORD: ${CAMPUS_DB_PASSWORD:-campus}
+    volumes:
+      - campus-db-data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports: ["${CAMPUS_DB_PORT:-5434}:5432"]
+    healthcheck:
+      # -h 127.0.0.1 : le serveur temporaire d'initialisation n'écoute pas en TCP, on attend le vrai.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U campus -d reporting_db"]
+      interval: 5s
+      retries: 20
+
+  course-service:
+    restart: unless-stopped
+    build: { network: "${BUILD_NETWORK:-default}", context: ., dockerfile: shared/node/Dockerfile, args: { SERVICE: course-service } }
+    ports: ["8082:8082"]
+    environment:
+      <<: *common-env
+      SERVER_PORT: "8082"
+      DATABASE_URL: postgresql://campus:${CAMPUS_DB_PASSWORD:-campus}@campus-db:5432/course_db
+    depends_on: &service-deps
+      config-server: { condition: service_healthy }
+      discovery-server: { condition: service_healthy }
+      campus-db: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  enrollment-service:
+    restart: unless-stopped
+    build: { network: "${BUILD_NETWORK:-default}", context: ., dockerfile: shared/node/Dockerfile, args: { SERVICE: enrollment-service } }
+    ports: ["8084:8084"]
+    environment:
+      <<: *common-env
+      SERVER_PORT: "8084"
+      DATABASE_URL: postgresql://campus:${CAMPUS_DB_PASSWORD:-campus}@campus-db:5432/enrollment_db
+    depends_on: *service-deps
+
+  payment-service:
+    restart: unless-stopped
+    build: { network: "${BUILD_NETWORK:-default}", context: ., dockerfile: shared/node/Dockerfile, args: { SERVICE: payment-service } }
+    ports: ["8085:8085"]
+    environment:
+      <<: *common-env
+      SERVER_PORT: "8085"
+      DATABASE_URL: postgresql://campus:${CAMPUS_DB_PASSWORD:-campus}@campus-db:5432/payment_db
+    depends_on: *service-deps
+
+  notification-service:
+    restart: unless-stopped
+    build: { network: "${BUILD_NETWORK:-default}", context: ., dockerfile: shared/node/Dockerfile, args: { SERVICE: notification-service } }
+    ports: ["8086:8086"]
+    environment:
+      <<: *common-env
+      SERVER_PORT: "8086"
+      DATABASE_URL: postgresql://campus:${CAMPUS_DB_PASSWORD:-campus}@campus-db:5432/notification_db
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+    depends_on: *service-deps
+
+  grade-service:
+    restart: unless-stopped
+    build: { network: "${BUILD_NETWORK:-default}", context: ., dockerfile: shared/python/Dockerfile, args: { SERVICE: grade-service, MODULE: grades } }
+    ports: ["8087:8087"]
+    environment:
+      <<: *common-env
+      SERVER_PORT: "8087"
+      DATABASE_URL: postgresql+psycopg://campus:${CAMPUS_DB_PASSWORD:-campus}@campus-db:5432/grade_db
+    depends_on: *service-deps
+
+  attendance-service:
+    restart: unless-stopped
+    build: { network: "${BUILD_NETWORK:-default}", context: ., dockerfile: shared/python/Dockerfile, args: { SERVICE: attendance-service, MODULE: attendance } }
+    ports: ["8088:8088"]
+    environment:
+      <<: *common-env
+      SERVER_PORT: "8088"
+      DATABASE_URL: postgresql+psycopg://campus:${CAMPUS_DB_PASSWORD:-campus}@campus-db:5432/attendance_db
+    depends_on: *service-deps
+
+  timetable-service:
+    restart: unless-stopped
+    build: { network: "${BUILD_NETWORK:-default}", context: ., dockerfile: shared/python/Dockerfile, args: { SERVICE: timetable-service, MODULE: timetable } }
+    ports: ["8089:8089"]
+    environment:
+      <<: *common-env
+      SERVER_PORT: "8089"
+      DATABASE_URL: postgresql+psycopg://campus:${CAMPUS_DB_PASSWORD:-campus}@campus-db:5432/timetable_db
+    depends_on: *service-deps
+
+  reporting-service:
+    restart: unless-stopped
+    build: { network: "${BUILD_NETWORK:-default}", context: ., dockerfile: shared/python/Dockerfile, args: { SERVICE: reporting-service, MODULE: reporting } }
+    ports: ["8090:8090"]
+    environment:
+      <<: *common-env
+      SERVER_PORT: "8090"
+      DATABASE_URL: postgresql+psycopg://campus:${CAMPUS_DB_PASSWORD:-campus}@campus-db:5432/reporting_db
+    depends_on: *service-deps
+
+  # Interface web : http://localhost:3000 (nginx sert le build et relaie /api à la gateway)
+  frontend:
+    build: { context: ./frontend, network: "${BUILD_NETWORK:-default}" }
+    ports: ["3000:80"]
+    depends_on: [api-gateway]
+
+  # --- supervision : docker compose --profile monitoring up -d ---------------------------------
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: ["monitoring"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    ports: ["9090:9090"]
+    depends_on: [auth-service, student-service]
+
+  grafana:
+    image: grafana/grafana:12.2.0
+    profiles: ["monitoring"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports: ["3001:3000"]   # 3000 reste libre pour le front
+    depends_on: [prometheus]
 
 volumes:
   auth-db-data:
   student-db-data:
+  rabbitmq-data:
+  campus-db-data:
+  prometheus-data:
+  grafana-data:

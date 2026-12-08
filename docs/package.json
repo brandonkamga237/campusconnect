@@ -1,0 +1,19 @@
+{
+  "name": "campusconnect-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev .",
+    "build": "vitepress build .",
+    "preview": "vitepress preview .",
+    "diagrammes": "node outils/generer.mjs",
+    "navigation": "node outils/navigation.mjs",
+    "captures": "node outils/captures.mjs"
+  },
+  "devDependencies": {
+    "lucide-static": "^1.89.0",
+    "medium-zoom": "^1.1.2",
+    "puppeteer-core": "^26.0.0",
+    "vitepress": "^1.6.4"
+  }
+}

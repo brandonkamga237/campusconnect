@@ -58,3 +58,20 @@ Thumbs.db
 
 ### Logs du lancement local ###
 .logs/
+
+### Contrats générés (jetons d'exemple émis par auth-service pour student-service) ###
+contracts/generated/
+
+### Rapports de tests (e2e, charge) ###
+reports/
+
+### Services Express et FastAPI ###
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+### Site de documentation ###
+docs/.vitepress/dist/
+docs/.vitepress/cache/

@@ -1,39 +1,17 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+[← Accueil](../README.md) &nbsp;·&nbsp; [Documentation](../docs/README.md) &nbsp;·&nbsp; [Architecture](../docs/architecture/README.md) &nbsp;·&nbsp; [API](../docs/api.md)
+
+</div>
+<!-- /nav-haut -->
+
 # attendance-service
 
-Enregistre et suit les présences aux cours.
+FastAPI · port 8088 · appel et assiduité. Publie `attendance.absence-recorded` ; écoute `enrollment.*` et `course.updated`.
 
-| | |
-|---|---|
-| Langage | Java 17 / Spring Boot |
-| Port | `8082` |
-| Santé | `GET http://localhost:8082/actuator/health` |
-| Test | `GET http://localhost:8082/api/attendance/ping` |
-
-## Lancer sans Docker
-
-Prérequis : JDK 17+.
+Contrat des événements : [`contracts/events.contract.json`](../contracts/events.contract.json).
 
 ```bash
-cd attendance-service
-./mvnw spring-boot:run
+cd attendance-service && ../.venv/bin/pytest -q
 ```
-
-## Lancer avec Docker
-
-```bash
-cd attendance-service
-docker build -t campusconnect/attendance-service .
-docker run --rm -p 8082:8082 campusconnect/attendance-service
-```
-
-## Dépendances au démarrage
-
-Démarrer avant : `config-server` (port) puis `discovery-server` (enregistrement).
-Les deux sont optionnels : le service démarre quand même.
-
-| Variable | Défaut |
-|---|---|
-| `CONFIG_SERVER_URL` | `http://localhost:8888` |
-| `EUREKA_URL` | `http://localhost:8761/eureka` |
-
-En Docker seul, préférer le `docker-compose.yml` de la racine pour que le service joigne config-server et Eureka.

@@ -1,105 +1,178 @@
-# CampusConnect
+<div align="center">
 
-Projet de TP en microservices.
+<img src="docs/images/banniere.png" alt="CampusConnect — toute la vie du campus au même endroit" width="100%"/>
 
-## Cloner le projet
+<br/><br/>
+
+[![Étoiles](https://img.shields.io/github/stars/brandonkamga237/campusconnect?style=for-the-badge&logo=github&label=%C3%89toiles&color=0f6b57)](https://github.com/brandonkamga237/campusconnect/stargazers)
+[![Forks](https://img.shields.io/github/forks/brandonkamga237/campusconnect?style=for-the-badge&logo=github&label=Forks&color=0f6b57)](https://github.com/brandonkamga237/campusconnect/forks)
+[![Issues](https://img.shields.io/github/issues/brandonkamga237/campusconnect?style=for-the-badge&label=Issues&color=0f6b57)](https://github.com/brandonkamga237/campusconnect/issues)
+[![CI](https://img.shields.io/badge/CI-GitHub_Actions-0f6b57?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/brandonkamga237/campusconnect/actions)
+
+<img src="docs/images/icones/star.svg" width="18" alt=""/> **Le projet vous plaît ? Laissez-lui une étoile, cela nous encourage beaucoup.**
+
+[**Documentation**](docs/README.md) &nbsp;·&nbsp; [**Installation**](docs/installation/README.md) &nbsp;·&nbsp; [**Signaler un bug**](https://github.com/brandonkamga237/campusconnect/issues/new) &nbsp;·&nbsp; [**Proposer une idée**](https://github.com/brandonkamga237/campusconnect/issues/new)
+
+</div>
+
+<div align="center">
+
+| [Présentation](docs/presentation.md) | [Installation](docs/installation/README.md) | [Architecture](docs/architecture/README.md) | [Données](docs/donnees/README.md) | [API](docs/api.md) | [Démonstration](docs/demonstration.md) | [Tests](docs/tests-et-ci.md) | [Contribuer](docs/contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+</div>
+
+---
+
+## Sommaire
+
+- [À propos](#à-propos)
+- [Aperçu](#aperçu)
+- [Fonctionnalités](#fonctionnalités)
+- [Comment ça marche](#comment-ça-marche)
+- [Démarrage rapide](#démarrage-rapide)
+- [Architecture](#architecture)
+- [Technologies](#technologies)
+- [Documentation](#documentation)
+- [Contribuer](#contribuer)
+- [Équipe](#équipe)
+
+## À propos
+
+Sur un campus, les démarches sont souvent éparpillées : un guichet pour s'inscrire, un autre pour payer, des listes affichées pour les horaires, et des résultats que l'on attend longtemps.
+
+**CampusConnect** réunit tout cela dans une seule application :
+
+- **l'étudiant** choisit ses cours, règle ses frais, consulte son emploi du temps, ses notes et ses présences, et il est prévenu de ce qui le concerne ;
+- **l'enseignant** retrouve ses classes, fait l'appel et publie les notes ;
+- **l'administration** organise les facultés et les cours, suit les inscriptions et les paiements, et garde une vue d'ensemble.
+
+C'est un projet open source, construit en équipe.
+
+## Aperçu
+
+<img src="docs/images/ecrans/vitrine.png" alt="La page d’accueil de CampusConnect" width="100%"/>
+
+### Un espace pour chacun
+
+Créer un compte ne suffit pas pour entrer sur le campus : l'espace étudiant s'ouvre dès qu'une inscription à un cours est confirmée. Les enseignants, eux, ne s'inscrivent pas : l'administration crée leur compte.
+
+<img src="docs/images/espaces.png" alt="Les espaces candidat, étudiant, enseignant et administration" width="100%"/>
+
+| **Candidat** : son inscription, étape par étape | **Étudiant** : sa journée sur le campus |
+|:---:|:---:|
+| <img src="docs/images/ecrans/espace-candidat.png" alt="Espace candidat" width="100%"/> | <img src="docs/images/ecrans/espace-etudiant.png" alt="Espace étudiant" width="100%"/> |
+| **Enseignant** : ses cours et ses classes | **Administration** : tout le campus d'un coup d'œil |
+| <img src="docs/images/ecrans/espace-enseignant.png" alt="Espace enseignant" width="100%"/> | <img src="docs/images/ecrans/espace-administration.png" alt="Espace administration" width="100%"/> |
+
+| Choisir ses cours | Suivre sa semaine | Consulter ses résultats |
+|:---:|:---:|:---:|
+| <img src="docs/images/ecrans/catalogue.png" alt="Catalogue des cours" width="100%"/> | <img src="docs/images/ecrans/emploi-du-temps.png" alt="Emploi du temps" width="100%"/> | <img src="docs/images/ecrans/resultats.png" alt="Résultats" width="100%"/> |
+
+## Fonctionnalités
+
+| | Fonctionnalité | Ce qu'elle apporte |
+|:---:|---|---|
+| <img src="docs/images/icones/shield-check.svg" width="28" alt=""/> | **Compte personnel** | inscription, vérification par email, connexion par mot de passe ou par le visage |
+| <img src="docs/images/icones/landmark.svg" width="28" alt=""/> | **Organisation des études** | facultés, départements, filières, cycles et niveaux |
+| <img src="docs/images/icones/library.svg" width="28" alt=""/> | **Catalogue des cours** | enseignant, nombre de places, frais |
+| <img src="docs/images/icones/clipboard-check.svg" width="28" alt=""/> | **Inscriptions** | places limitées, confirmation automatique après paiement |
+| <img src="docs/images/icones/credit-card.svg" width="28" alt=""/> | **Paiements** | factures, Mobile Money et carte (paiement simulé) |
+| <img src="docs/images/icones/trophy.svg" width="28" alt=""/> | **Notes et présences** | publiées par l'enseignant, visibles par l'étudiant |
+| <img src="docs/images/icones/calendar-days.svg" width="28" alt=""/> | **Emploi du temps** | séances de la semaine, sans conflit de salle |
+| <img src="docs/images/icones/bell.svg" width="28" alt=""/> | **Notifications** | dans l'application et par email |
+| <img src="docs/images/icones/chart-column.svg" width="28" alt=""/> | **Tableau de bord** | les chiffres clés du campus |
+
+## Comment ça marche
+
+<img src="docs/images/parcours.png" alt="Le parcours d'un cours, de sa publication aux résultats" width="100%"/>
+
+## Démarrage rapide
+
+Il vous faut Docker avec Docker Compose et environ 4 Go de mémoire libre.
 
 ```bash
-git clone git@github.com:brandonkamga237/campusconnect.git
+git clone https://github.com/brandonkamga237/campusconnect.git
 cd campusconnect
-git config core.hooksPath .githooks   # active le hook qui refuse les "Co-authored-by"
+docker compose up -d --build
 ```
 
-## Lancer en local (développement)
-
-Prérequis : Docker, JDK 17+, Python 3.12+.
+Quand tous les services sont prêts (quelques minutes, `docker compose ps`), remplissez le campus avec des cours, des séances et des personnes :
 
 ```bash
-./scripts/start-local.sh   # Ctrl+C arrête tout
+python3 scripts/demo-data.py
 ```
 
-Seules les bases (`auth-db`, `student-db`) et Mailpit tournent dans Docker. Les services Java se lancent avec `./mvnw spring-boot:run` et auth-service avec Python, dans l'ordre : config-server, discovery-server, auth-service, student-service, api-gateway. Le script attend que chaque service soit prêt avant de lancer le suivant ; les logs sont dans `.logs/`.
+| Se connecter en tant que | Email (`@campusconnect.dev`) | Mot de passe |
+|---|---|---|
+| Administration | `admin` | `Admin123!` |
+| Enseignant | `paul.mbarga` | `Demo-Passw0rd!` |
+| Étudiant | `awa.ndiaye` | `Demo-Passw0rd!` |
+| Candidat qui doit payer | `junior.tchamba` | `Demo-Passw0rd!` |
+| Candidat qui vient d'arriver | `nadia.essomba` | `Demo-Passw0rd!` |
 
-## Documentation des API et tests Postman
+| Adresse | Contenu | Identifiants |
+|---|---|---|
+| http://localhost:3000 | l'application | tableau ci-dessus |
+| http://localhost:8025 | les emails envoyés | |
+| http://localhost:15672 | le bus d'événements | `campus` / `campus` |
 
-| Service | Swagger |
-|---|---|
-| auth-service | http://localhost:8081/docs |
-| student-service | http://localhost:8083/swagger-ui.html |
+Autres méthodes et aide : [installation](docs/installation/README.md) · [dépannage](docs/installation/depannage.md).
 
-Dans Swagger, obtenir un jeton avec `POST /api/auth/login` (sur auth-service), puis le coller via le bouton « Authorize ».
+## Architecture
 
-Collection Postman : [`CampusConnect.postman_collection.json`](CampusConnect.postman_collection.json), à importer dans Postman (Import > fichier). Elle passe par la gateway (`http://localhost:8080`) et se joue dans l'ordre des dossiers, par exemple avec « Run collection » :
+L'application est découpée en services indépendants, un par métier. Ils s'informent par événements : si l'un s'arrête, les autres continuent.
 
-- les jetons et identifiants créés sont enregistrés automatiquement dans les variables de la collection ;
-- les jetons envoyés par email (vérification, mot de passe oublié) sont lus automatiquement dans Mailpit ;
-- le dossier « 2 · Auth – reconnaissance faciale » demande de choisir une photo pour le champ `image` de chaque requête (le décocher pour une exécution sans photo) ;
-- le dernier dossier supprime tout ce que la collection a créé.
+<img src="docs/images/architecture.png" alt="Architecture de CampusConnect" width="100%"/>
 
-## Lancer avec Docker Compose
+<details>
+<summary><b>Exemple : de l'inscription à la place confirmée</b></summary>
+<br/>
+<img src="docs/images/inscription.png" alt="Séquence d'une inscription" width="100%"/>
+</details>
 
-Prérequis : Docker et Docker Compose.
+## Technologies
+
+<div align="center">
+
+<img src="https://skillicons.dev/icons?i=java,spring,python,fastapi,nodejs,express,react,ts,rabbitmq,postgres,docker,prometheus,grafana,githubactions&perline=7" alt="Java, Spring, Python, FastAPI, Node.js, Express, React, TypeScript, RabbitMQ, PostgreSQL, Docker, Prometheus, Grafana, GitHub Actions"/>
+
+</div>
+
+## Documentation
+
+| | Rubrique | Contenu |
+|:---:|---|---|
+| <img src="docs/images/icones/book-open.svg" width="24" alt=""/> | [Présentation](docs/presentation.md) | rôles, parcours et vocabulaire |
+| <img src="docs/images/icones/download.svg" width="24" alt=""/> | [Installation](docs/installation/README.md) | Docker, développement local, mobile, supervision |
+| <img src="docs/images/icones/blocks.svg" width="24" alt=""/> | [Architecture](docs/architecture/README.md) | composants, événements, sécurité, limites connues |
+| <img src="docs/images/icones/database.svg" width="24" alt=""/> | [Données](docs/donnees/README.md) | le modèle de chaque service |
+| <img src="docs/images/icones/plug.svg" width="24" alt=""/> | [API](docs/api.md) | toutes les routes |
+| <img src="docs/images/icones/play.svg" width="24" alt=""/> | [Démonstration](docs/demonstration.md) | un scénario pas à pas |
+| <img src="docs/images/icones/flask-conical.svg" width="24" alt=""/> | [Tests et CI](docs/tests-et-ci.md) | lancer et comprendre les tests |
+
+La documentation existe aussi sous forme de site, avec recherche et mode sombre :
 
 ```bash
-docker compose up -d --build   # build + démarrage
-docker compose ps              # état des conteneurs
-docker compose logs -f <service>
-docker compose down            # arrêt
+cd docs && npm install && npm run dev
 ```
 
-Services disponibles dans le compose :
+## Contribuer
 
-| Service | Dossier | Langage | Port |
-|---|---|---|---|
-| `config-server` | `config-server/` | Java | 8888 |
-| `discovery-server` | `discovery-server/` | Java | 8761 |
-| `api-gateway` | `api-gateway/` | Java | 8080 |
-| `auth-service` | `authservice/` | Python | 8081 |
-| `student-service` | `student-service/` | Java | 8083 |
-| `auth-db` | — | PostgreSQL 17 (base de auth-service) | 5432 |
-| `student-db` | — | PostgreSQL 17 (base de student-service) | 5433 |
-| `mailpit` | — | SMTP de dev | 8025 (interface web), 1026 (SMTP) |
+Les contributions sont les bienvenues.
 
-`config-server` et `discovery-server` démarrent en premier ; les autres attendent qu'ils soient prêts.
+1. Forkez le dépôt.
+2. Créez votre branche depuis `develop` : `git switch -c feature/mon-idee`.
+3. Commitez : `git commit -m "feat(cours): ma nouveauté"`.
+4. Poussez la branche et ouvrez une pull request vers `develop`.
 
-Chaque service a son propre conteneur PostgreSQL (`auth-db` pour auth-service, `student-db` pour student-service). La base et l'utilisateur sont créés au premier démarrage à partir des variables `POSTGRES_*` du compose ; `docker compose down -v` repart de zéro (et efface les données).
+Les règles sont détaillées dans le [guide de contribution](docs/contribuer.md).
 
-Tous les emails envoyés par les services (vérification, mot de passe oublié) sont capturés par Mailpit : http://localhost:8025
+## Équipe
 
-Compte administrateur créé au premier démarrage : `admin@campusconnect.dev` / `Admin123!` (variables `ADMIN_EMAIL` / `ADMIN_PASSWORD`).
+<div align="center">
 
-Vérifier que tout tourne :
+| [<img src="https://github.com/brandonkamga237.png" width="80" alt=""/><br/>brandonkamga237](https://github.com/brandonkamga237) | [<img src="https://github.com/juniorpointeu.png" width="80" alt=""/><br/>juniorpointeu](https://github.com/juniorpointeu) | [<img src="https://github.com/confort12.png" width="80" alt=""/><br/>confort12](https://github.com/confort12) | [<img src="https://github.com/laura-dev97.png" width="80" alt=""/><br/>laura-dev97](https://github.com/laura-dev97) | [<img src="https://github.com/florinda-237-bits.png" width="80" alt=""/><br/>florinda-237-bits](https://github.com/florinda-237-bits) |
+|:---:|:---:|:---:|:---:|:---:|
 
-| Test | Résultat attendu |
-|---|---|
-| http://localhost:8761 | `API-GATEWAY`, `AUTH-SERVICE`, `STUDENT-SERVICE` listés |
-| `curl localhost:8080/api/auth/ping` | `{"service":"auth-service","status":"UP"}` (via la gateway) |
-| `curl -i localhost:8080/api/auth/me` | `401` : JWT requis |
-| `curl -i localhost:8080/api/faculties` | `401` : JWT requis par la gateway |
-
-Le secret JWT se change avec la variable `JWT_SECRET` (fichier `.env` à la racine ou export avant `docker compose up`).
-
-Pour lancer un service seul, avec ou sans Docker : voir le `README.md` de son dossier.
-
-## Services de base
-
-| Service | Rôle |
-|---|---|
-| `config-server` | Centralise la configuration de tous les services |
-| `discovery-server` | Annuaire : enregistre et retrouve les services |
-| `api-gateway` | Point d'entrée unique, routage, vérification du JWT |
-
-## Services métier
-
-| Service | Rôle |
-|---|---|
-| `auth-service` | Inscription, connexion par email/mot de passe ou reconnaissance faciale, gestion des rôles (Student, Lecturer, Admin) |
-| `student-service` | Référentiel académique : facultés, départements, filières, cycles et niveaux d'études |
-| `course-service` | Créer un cours, assigner un enseignant, lister les cours, suivre les performances par cours |
-| `enrollment-service` | Inscrire un étudiant à un cours, vérifier la capacité |
-| `payment-service` | Payer les frais de scolarité, consulter le statut du paiement |
-| `notification-service` | Envoyer un email, un SMS ou un WhatsApp après une inscription ou un paiement |
-| `grade-service` | Saisir et consulter les notes des étudiants |
-| `attendance-service` | Enregistrer et suivre les présences aux cours |
-| `timetable-service` | Gérer les emplois du temps |
-| `reporting-service` | Produire des rapports et des statistiques |
+</div>

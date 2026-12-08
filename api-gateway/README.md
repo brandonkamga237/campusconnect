@@ -1,3 +1,11 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+[← Accueil](../README.md) &nbsp;·&nbsp; [Documentation](../docs/README.md) &nbsp;·&nbsp; [Architecture](../docs/architecture/README.md) &nbsp;·&nbsp; [API](../docs/api.md)
+
+</div>
+<!-- /nav-haut -->
+
 # api-gateway
 
 Point d'entrée unique : routage vers les services et vérification du JWT.
