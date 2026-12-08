@@ -10,15 +10,91 @@ cd campusconnect
 git config core.hooksPath .githooks   # active le hook qui refuse les "Co-authored-by"
 ```
 
-## Lancer en local (développement)
+## Démarrer toute l'application
 
-Prérequis : Docker, JDK 17+, Python 3.12+.
+Prérequis : Docker et Docker Compose (environ 4 Go de mémoire libre).
 
 ```bash
-./scripts/start-local.sh   # Ctrl+C arrête tout
+docker compose up -d --build        # premier lancement : plusieurs minutes
 ```
 
-Seules les bases (`auth-db`, `student-db`) et Mailpit tournent dans Docker. Les services Java se lancent avec `./mvnw spring-boot:run` et auth-service avec Python, dans l'ordre : config-server, discovery-server, auth-service, student-service, api-gateway. Le script attend que chaque service soit prêt avant de lancer le suivant ; les logs sont dans `.logs/`.
+| Adresse | Contenu |
+|---|---|
+| http://localhost:3000 | **l'application web** |
+| http://localhost:15672 | RabbitMQ (`campus` / `campus`) : exchanges, files, messages |
+| http://localhost:8025 | Mailpit : tous les emails envoyés |
+| http://localhost:8761 | Eureka : les services enregistrés |
+
+Compte administrateur : `admin@campusconnect.dev` / `Admin123!`.
+
+Remplir l'application avec un parcours complet (enseignant, étudiant, cours, paiement, note…) et vérifier que tout communique :
+
+```bash
+./scripts/campus-flow.py
+```
+
+Supervision : `docker compose --profile monitoring up -d`, puis Prometheus sur http://localhost:9090 et Grafana sur http://localhost:3001 (`admin` / `admin`).
+
+## Architecture
+
+| Service | Technologie | Port | Rôle | Publie | Écoute |
+|---|---|---|---|---|---|
+| config-server | Spring Boot | 8888 | configuration centralisée | | |
+| discovery-server | Spring Boot (Eureka) | 8761 | annuaire des services | | |
+| api-gateway | Spring Cloud Gateway | 8080 | point d'entrée, vérification du JWT | | |
+| auth-service | FastAPI | 8081 | comptes, connexion (mot de passe ou visage), rôles | `user.*` | |
+| student-service | Spring Boot | 8083 | référentiel académique, liste des étudiants | | `user.*` |
+| course-service | Express | 8082 | cours, enseignant, performance | `course.*` | `grade.published` |
+| enrollment-service | Express | 8084 | inscriptions et capacité | `enrollment.*` | `course.*`, `payment.succeeded` |
+| payment-service | Express | 8085 | frais (paiement simulé) | `payment.succeeded` | `enrollment.created`, `enrollment.cancelled` |
+| notification-service | Express | 8086 | notifications et emails | | inscriptions, paiements, notes, absences |
+| grade-service | FastAPI | 8087 | notes | `grade.published` | `enrollment.*`, `course.updated` |
+| attendance-service | FastAPI | 8088 | appel et assiduité | `attendance.absence-recorded` | `enrollment.*`, `course.updated` |
+| timetable-service | FastAPI | 8089 | emploi du temps sans conflit | `timetable.session-scheduled` | `course.*`, `enrollment.*` |
+| reporting-service | FastAPI | 8090 | tableau de bord | | tous les événements |
+
+### Communication par événements (RabbitMQ)
+
+Les services métier ne s'appellent jamais directement : ils publient sur l'exchange topic `campusconnect.events` et gardent chacun une copie de ce dont ils ont besoin. Un service arrêté rattrape son retard au redémarrage.
+
+```
+enrollment.created ──> payment-service (facture)
+        paiement ──> payment.succeeded ──> enrollment-service (confirme)
+enrollment.confirmed ──> notes, présences, emploi du temps, notification, rapports
+```
+
+- **Boîte d'envoi** (services Express et FastAPI) : l'événement est écrit dans la même transaction que la donnée, puis publié. Une panne de RabbitMQ le retarde sans le perdre.
+- **Idempotence** : chaque consommateur ignore un message déjà traité.
+- **Dead-letter** : après trois échecs, le message part dans `<service>.events.dlq` (student-service : `student-service.user-events.dlq`).
+- **Contrats** : [`contracts/`](contracts/) fixe le contenu de chaque événement ; les tests des producteurs et des consommateurs s'y réfèrent.
+- Limite connue : auth-service publie sans boîte d'envoi ; un événement `user.*` émis pendant une panne de RabbitMQ est perdu (journalisé et compté).
+
+Les services Express partagent [`shared/node/`](shared/node/), les services FastAPI [`shared/python/`](shared/python/) : chaque service ne contient que son métier. Les 8 services métier ont chacun leur base dans un même serveur PostgreSQL.
+
+## Tests
+
+```bash
+npm ci && npm test                      # services Express (PostgreSQL embarqué, sans Docker)
+python3 -m venv .venv && .venv/bin/pip install -r shared/python/requirements-dev.txt
+for s in grade attendance timetable reporting; do (cd $s-service && ../.venv/bin/pytest -q); done
+(cd student-service && ./mvnw verify)   # Docker requis (PostgreSQL et RabbitMQ réels)
+(cd authservice && .venv/bin/pytest -q)
+./scripts/e2e.sh                        # toute la pile, de bout en bout
+```
+
+La CI (`.github/workflows/ci.yml`) rejoue tout cela sur `main` et `develop`.
+
+## Branches
+
+`main` (versions stables) ← `develop` (intégration) ← `feature/*` (une branche par évolution).
+
+## Développer sans conteneuriser les services
+
+```bash
+./scripts/start-local.sh   # Ctrl+C arrête tout ; logs dans .logs/
+```
+
+Seules les bases, RabbitMQ et Mailpit tournent dans Docker. Interface : `cd frontend && npm install && npm run dev`.
 
 ## Documentation des API et tests Postman
 
@@ -26,6 +102,7 @@ Seules les bases (`auth-db`, `student-db`) et Mailpit tournent dans Docker. Les 
 |---|---|
 | auth-service | http://localhost:8081/docs |
 | student-service | http://localhost:8083/swagger-ui.html |
+| grade, attendance, timetable, reporting | http://localhost:8087/docs, `8088`, `8089`, `8090` |
 
 Dans Swagger, obtenir un jeton avec `POST /api/auth/login` (sur auth-service), puis le coller via le bouton « Authorize ».
 
@@ -35,71 +112,3 @@ Collection Postman : [`CampusConnect.postman_collection.json`](CampusConnect.pos
 - les jetons envoyés par email (vérification, mot de passe oublié) sont lus automatiquement dans Mailpit ;
 - le dossier « 2 · Auth – reconnaissance faciale » demande de choisir une photo pour le champ `image` de chaque requête (le décocher pour une exécution sans photo) ;
 - le dernier dossier supprime tout ce que la collection a créé.
-
-## Lancer avec Docker Compose
-
-Prérequis : Docker et Docker Compose.
-
-```bash
-docker compose up -d --build   # build + démarrage
-docker compose ps              # état des conteneurs
-docker compose logs -f <service>
-docker compose down            # arrêt
-```
-
-Services disponibles dans le compose :
-
-| Service | Dossier | Langage | Port |
-|---|---|---|---|
-| `config-server` | `config-server/` | Java | 8888 |
-| `discovery-server` | `discovery-server/` | Java | 8761 |
-| `api-gateway` | `api-gateway/` | Java | 8080 |
-| `auth-service` | `authservice/` | Python | 8081 |
-| `student-service` | `student-service/` | Java | 8083 |
-| `auth-db` | — | PostgreSQL 17 (base de auth-service) | 5432 |
-| `student-db` | — | PostgreSQL 17 (base de student-service) | 5433 |
-| `mailpit` | — | SMTP de dev | 8025 (interface web), 1026 (SMTP) |
-
-`config-server` et `discovery-server` démarrent en premier ; les autres attendent qu'ils soient prêts.
-
-Chaque service a son propre conteneur PostgreSQL (`auth-db` pour auth-service, `student-db` pour student-service). La base et l'utilisateur sont créés au premier démarrage à partir des variables `POSTGRES_*` du compose ; `docker compose down -v` repart de zéro (et efface les données).
-
-Tous les emails envoyés par les services (vérification, mot de passe oublié) sont capturés par Mailpit : http://localhost:8025
-
-Compte administrateur créé au premier démarrage : `admin@campusconnect.dev` / `Admin123!` (variables `ADMIN_EMAIL` / `ADMIN_PASSWORD`).
-
-Vérifier que tout tourne :
-
-| Test | Résultat attendu |
-|---|---|
-| http://localhost:8761 | `API-GATEWAY`, `AUTH-SERVICE`, `STUDENT-SERVICE` listés |
-| `curl localhost:8080/api/auth/ping` | `{"service":"auth-service","status":"UP"}` (via la gateway) |
-| `curl -i localhost:8080/api/auth/me` | `401` : JWT requis |
-| `curl -i localhost:8080/api/faculties` | `401` : JWT requis par la gateway |
-
-Le secret JWT se change avec la variable `JWT_SECRET` (fichier `.env` à la racine ou export avant `docker compose up`).
-
-Pour lancer un service seul, avec ou sans Docker : voir le `README.md` de son dossier.
-
-## Services de base
-
-| Service | Rôle |
-|---|---|
-| `config-server` | Centralise la configuration de tous les services |
-| `discovery-server` | Annuaire : enregistre et retrouve les services |
-| `api-gateway` | Point d'entrée unique, routage, vérification du JWT |
-
-## Services métier
-
-| Service | Rôle |
-|---|---|
-| `auth-service` | Inscription, connexion par email/mot de passe ou reconnaissance faciale, gestion des rôles (Student, Lecturer, Admin) |
-| `student-service` | Référentiel académique : facultés, départements, filières, cycles et niveaux d'études |
-| `course-service` | Créer un cours, assigner un enseignant, lister les cours, suivre les performances par cours |
-| `enrollment-service` | Inscrire un étudiant à un cours, vérifier la capacité |
-| `payment-service` | Payer les frais de scolarité, consulter le statut du paiement |
-| `notification-service` | Envoyer un email, un SMS ou un WhatsApp après une inscription ou un paiement |
-| `grade-service` | Saisir et consulter les notes des étudiants |
-| `attendance-service` | Enregistrer et suivre les présences aux cours |
-| `timetable-service` | Gérer les emplois du temps |
-| `reporting-service` | Produire des rapports et des statistiques |
