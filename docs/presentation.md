@@ -19,20 +19,20 @@ CampusConnect gère la vie d'un campus : les comptes, l'organisation des études
 
 | Espace | Qui | Ce qu'on y trouve |
 |---|---|---|
-| **Candidat** | compte créé, aucune inscription confirmée | les étapes de son inscription, le catalogue, les frais, les formations, les notifications |
-| **Étudiant** | au moins une inscription confirmée | emploi du temps, résultats, présences, en plus du catalogue et des frais |
-| **Enseignant** | compte créé par l'administration | ses cours, l'appel et les notes, son emploi du temps |
-| **Administration** | compte créé par l'administration | comptes, organisation des études, cours, horaires, inscriptions et supervision du campus |
+| **Visiteur** | compte créé, pas encore inscrit | son dossier d'inscription étape par étape, les frais, les formations, les notifications |
+| **Étudiant** | dossier validé, inscription et 1re tranche réglées | les matières de sa classe, emploi du temps, résultats, présences, frais |
+| **Enseignant** | compte créé par l'administration | ses classes, l'appel, les notes et le suivi de chaque étudiant, son emploi du temps |
+| **Administration** | compte créé par l'administration | comptes, organisation des études, matières, calendrier, dossiers, paiements et supervision du campus |
 
-Le passage de candidat à étudiant est automatique : dès que le paiement est confirmé, l'espace s'ouvre sans se reconnecter. Le premier administrateur est créé au démarrage.
+Le passage de visiteur à étudiant est automatique : dès que les paiements sont confirmés, l'espace s'ouvre sans se reconnecter. Le premier administrateur est créé au démarrage.
 
 ### La page d'accueil
 
 ![La page d'accueil](./images/ecrans/vitrine.png)
 
-### Candidat
+### Visiteur
 
-![Espace candidat](./images/ecrans/espace-candidat.png)
+![Espace visiteur](./images/ecrans/espace-visiteur.png)
 
 ### Étudiant
 
@@ -50,7 +50,7 @@ Le passage de candidat à étudiant est automatique : dès que le paiement est c
 
 ![Le parcours d'un cours](./images/parcours.png)
 
-Un cours gratuit saute le paiement : l'inscription est confirmée immédiatement.
+Les frais d'inscription et la première tranche (100 000 FCFA) ouvrent l'accès ; la seconde tranche (100 000 FCFA) se règle plus tard dans l'année. L'étudiant ne choisit pas ses matières : il reçoit toutes celles de sa filière et de son niveau.
 
 ## Fonctionnalités par domaine
 
@@ -58,12 +58,12 @@ Un cours gratuit saute le paiement : l'inscription est confirmée immédiatement
 |---|---|---|
 | Comptes | inscription, email de vérification, connexion par mot de passe ou visage, mot de passe oublié, rôles | auth |
 | Référentiel | facultés, départements, filières, cycles, niveaux, liste des étudiants | student |
-| Cours | catalogue, enseignant, capacité, frais, performance | course |
-| Inscriptions | contrôle des places, annulation | enrollment |
-| Paiements | factures, paiement **simulé** (Mobile Money, carte) | payment |
-| Notes | note sur 20 par cours | grade |
-| Présences | appel par date, taux d'assiduité | attendance |
-| Emploi du temps | séances hebdomadaires, refus des conflits | timetable |
+| Matières | filière, niveau, semestre, crédits, enseignant, performance | course |
+| Inscriptions | dossier annuel, validation ou refus, annulation | enrollment |
+| Paiements | inscription et deux tranches, paiement **simulé** (Mobile Money, carte, espèces au guichet) | payment |
+| Notes | contrôle continu (30 %) et examen (70 %) sur 20 | grade |
+| Présences | appel sur les séances prévues, assiduité par étudiant | attendance |
+| Emploi du temps | créneaux hebdomadaires qui génèrent les séances datées, refus des conflits | timetable |
 | Notifications | dans l'application et par email | notification |
 | Rapports | chiffres clés et journal des événements | reporting |
 
