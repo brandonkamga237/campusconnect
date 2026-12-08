@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Parcours complet du campus sur la pile démarrée, à travers l'interface (nginx -> gateway) :
-compte -> cours -> inscription -> paiement -> confirmation -> notes -> présences -> emploi du temps
+compte -> classe et matière -> dossier -> validation -> paiement -> inscription -> notes -> calendrier -> appel
 -> notifications -> rapports. Chaque « attend » prouve qu'un événement RabbitMQ est bien arrivé.
 
 Usage : ./scripts/campus-flow.py           (variables : BASE_URL, MAILPIT_URL, ADMIN_EMAIL, ADMIN_PASSWORD)
-Les comptes et le cours créés restent en base : pratique pour une démonstration."""
+Les comptes, la filière et la matière de test restent en base : à éviter juste avant une démonstration."""
 import json
 import os
 import re
@@ -13,6 +13,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import date, timedelta
 
 BASE = os.getenv("BASE_URL", "http://localhost:3000")
 MAILPIT = os.getenv("MAILPIT_URL", "http://localhost:8025")
@@ -94,56 +95,61 @@ ok("POST", "/api/auth/register", body={"email": student_email, "password": PASSW
 token = wait("email de vérification reçu", lambda: verification_token(student_email))
 ok("POST", "/api/auth/verify-email", body={"token": token})
 student = login(student_email)
-wait("student-service connaît l'étudiant (user.*)", lambda: only(
+wait("student-service connaît le compte (user.*)", lambda: only(
     ok("GET", f"/api/students?q={student_email}", admin)["content"], emailVerified=True))
 
-course = ok("POST", "/api/courses", admin, {
-    "code": f"INF{RUN}", "title": f"Microservices {RUN}", "capacity": 30, "fee": 25000,
-    "teacherId": lecturer_id, "teacherEmail": lecturer_email})
-cid = course["id"]
+faculty = ok("POST", "/api/faculties", admin, {"code": f"F{RUN}", "name": f"Faculté test {RUN}"})
+department = ok("POST", "/api/departments", admin,
+                {"code": f"D{RUN}", "name": f"Département test {RUN}", "facultyId": faculty["id"]})
+field = ok("POST", "/api/fields", admin,
+           {"code": f"P{RUN}", "name": f"Filière test {RUN}", "departmentId": department["id"]})
+level = only(ok("GET", "/api/study-levels", admin), code="L1")
+classroom = {"fieldId": field["id"], "fieldName": field["name"], "levelId": level["id"], "levelCode": level["code"]}
+cid = ok("POST", "/api/courses", admin, {
+    "code": f"INF{RUN}", "title": f"Microservices {RUN}", "credits": 6, "semester": 1,
+    "teacherId": lecturer_id, "teacherEmail": lecturer_email, **classroom})["id"]
 
-
-def enroll():
-    status, data = call("POST", "/api/enrollments", student, {"courseId": cid})
-    return data if status == 201 else None
-
-
-enrollment = wait("inscription possible (course.created reçu)", enroll)
-invoice = wait("facture créée (enrollment.created)", lambda: only(
-    ok("GET", "/api/payments/mine", student), enrollmentId=enrollment["id"], status="PENDING"))
-ok("POST", f"/api/payments/{invoice['id']}/pay", student, {"method": "MOBILE_MONEY"})
+application = ok("POST", "/api/enrollments", student, {
+    "fullName": f"Étudiant {RUN}", "phone": "690000000", "lastDiploma": "Baccalauréat", **classroom})
+ok("POST", f"/api/enrollments/{application['id']}/approve", admin, {})
+bills = wait("factures créées (enrollment.approved)", lambda: {
+    i["kind"]: i for i in ok("GET", "/api/payments/mine", student)} or None)
+for kind in ("REGISTRATION", "TRANCHE_1"):
+    ok("POST", f"/api/payments/{bills[kind]['id']}/pay", student, {"method": "MOBILE_MONEY"})
 wait("inscription confirmée (payment.succeeded)", lambda: only(
-    ok("GET", "/api/enrollments/mine", student), id=enrollment["id"], status="CONFIRMED"))
+    ok("GET", "/api/enrollments/mine", student), id=application["id"], status="ENROLLED"))
 
-sheet = wait("grade-service connaît l'inscrit (enrollment.confirmed)", lambda: (
+sheet = wait("grade-service connaît la classe (enrollment.confirmed)", lambda: (
     lambda r: r[1] if r[0] == 200 and r[1] else None)(call("GET", f"/api/grades/courses/{cid}", lecturer)))
 student_id = sheet[0]["studentId"]
-ok("PUT", "/api/grades", lecturer, {"courseId": cid, "studentId": student_id, "score": 15.5})
-wait("performance du cours à jour (grade.published)", lambda: ok(
-    "GET", f"/api/courses/{cid}/performance", lecturer)["average"] == 15.5)
+ok("PUT", "/api/grades", lecturer, {"courseId": cid, "studentId": student_id, "ca": 12, "exam": 16})
+wait("résultats de la matière à jour (grade.published)", lambda: ok(
+    "GET", f"/api/courses/{cid}/performance", lecturer)["average"] == 14.8)
 
-day = time.strftime("%Y-%m-%d")
-wait("attendance-service connaît l'inscrit", lambda: call("GET", f"/api/attendance/courses/{cid}?day={day}", lecturer)[1])
-ok("PUT", "/api/attendance", lecturer,
-   {"courseId": cid, "day": day, "records": [{"studentId": student_id, "present": False}]})
+today = date.today()
+minute = int(RUN) % 50  # horaire de nuit et salle propres à chaque exécution
 
 
 def schedule():
-    # un horaire de nuit propre à chaque exécution évite les conflits avec les parcours précédents
-    minute = int(RUN) % 50
     status, data = call("POST", "/api/timetable", admin, {
-        "courseId": cid, "weekday": int(RUN) % 7, "startsAt": f"05:{minute:02d}", "endsAt": f"05:{minute + 9:02d}",
-        "room": f"R{RUN}"})
+        "courseId": cid, "weekday": today.weekday(), "startsAt": f"05:{minute:02d}", "endsAt": f"05:{minute + 9:02d}",
+        "room": f"R{RUN}", "startsOn": (today - timedelta(weeks=1)).isoformat(),
+        "endsOn": (today + timedelta(weeks=2)).isoformat()})
     return data if status == 201 else None
 
 
-wait("séance planifiée", schedule)
-wait("l'étudiant voit sa séance", lambda: only(ok("GET", "/api/timetable/mine", student), courseId=cid))
+wait("créneau planifié, séances créées", schedule)
+meeting = wait("le calendrier des présences est à jour (timetable.session-scheduled)", lambda: only(
+    ok("GET", f"/api/attendance/sessions?start={today}&end={today}", lecturer), courseId=cid))
+ok("PUT", f"/api/attendance/sessions/{meeting['sessionId']}", lecturer,
+   {"records": [{"studentId": student_id, "present": False}]})
+wait("l'étudiant voit sa séance", lambda: only(
+    ok("GET", f"/api/timetable/sessions?start={today}&end={today}", student), courseId=cid))
 
-expected = {"Inscription enregistrée", "Paiement reçu", "Inscription confirmée", "Nouvelle note", "Absence signalée"}
+expected = {"Dossier reçu", "Dossier validé", "Paiement reçu", "Inscription confirmée", "Nouvelle note", "Absence signalée"}
 wait("notifications reçues", lambda: expected <= {n["title"] for n in ok("GET", "/api/notifications/mine", student)})
 report = wait("rapports à jour", lambda: (lambda r: r if only(
-    r["byCourse"], courseId=cid, confirmed=1, revenue=25000, average=15.5, absences=1) else None)(
+    r["byClass"], name=f"{field['name']} · L1", students=1, revenue=150000, average=14.8, absences=1) else None)(
     ok("GET", "/api/reports/summary", admin)))
-print(f"Parcours réussi : {report['students']} étudiant(s), {report['courses']} cours, "
+print(f"Parcours réussi : {report['students']} inscrit(s), {report['courses']} matière(s), "
       f"{report['revenue']} FCFA encaissés.")

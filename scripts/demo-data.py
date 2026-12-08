@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Remplit une pile démarrée avec un campus de démonstration crédible.
+"""Remplit une pile démarrée avec une université de démonstration crédible.
 
     ./scripts/demo-data.py            # BASE_URL=http://localhost:3000 par défaut
 
 Mot de passe de tous les comptes : Demo-Passw0rd!
-  awa.ndiaye        étudiante inscrite (emploi du temps, notes, présences)
-  junior.tchamba    candidat qui a choisi un cours et doit payer
-  nadia.essomba     candidate qui vient de créer son compte
+  awa.ndiaye        étudiante inscrite en Génie logiciel L3 (2e tranche à payer)
+  junior.tchamba    dossier validé, doit payer pour entrer sur le campus
+  nadia.essomba     vient de créer son compte, aucun dossier
+  franck.mvondo     dossier déposé, à valider par l'administration
   paul.mbarga       enseignant
 """
 import json
@@ -22,30 +23,52 @@ PASSWORD = "Demo-Passw0rd!"
 DOMAIN = "campusconnect.dev"
 
 LECTURERS = ["paul.mbarga", "sandrine.fotso", "alain.kamdem"]
-STUDENTS = ["awa.ndiaye", "junior.tchamba", "nadia.essomba", "eric.nkoulou", "mireille.abena", "serge.manga",
-            "grace.ewane", "yannick.djomo", "clarisse.ngono", "boris.talla"]
-COURSES = [  # code, intitulé, places, frais, enseignant, description
-    ("INF301", "Architecture des systèmes distribués", 30, 25000, "paul.mbarga", "Concevoir des applications faites de services qui coopèrent."),
-    ("INF214", "Bases de données", 40, 20000, "sandrine.fotso", "Modéliser, interroger et protéger les données."),
-    ("INF202", "Algorithmique avancée", 20, 15000, "paul.mbarga", "Graphes, programmation dynamique et complexité."),
-    ("MAT205", "Probabilités et statistiques", 60, 0, "alain.kamdem", "Décrire l'incertain et raisonner sur des données."),
-    ("MGT110", "Gestion de projet", 25, 10000, "sandrine.fotso", "Planifier, répartir et livrer un travail d'équipe."),
-]
-SESSIONS = [  # cours, jour (0 = lundi), début, fin, salle
-    ("INF301", 0, "08:00", "10:00", "Amphi A"), ("INF301", 3, "14:00", "16:00", "Labo 2"),
-    ("INF214", 1, "10:15", "12:15", "Salle B12"), ("INF214", 4, "08:00", "10:00", "Labo 1"),
-    ("INF202", 2, "08:00", "10:00", "Salle C03"), ("MAT205", 1, "14:00", "16:00", "Amphi B"),
-    ("MGT110", 3, "10:15", "12:15", "Salle A05"),
-]
-ENROLLMENTS = {  # étudiant : cours confirmés
-    "awa.ndiaye": ["INF301", "INF214", "MAT205"], "eric.nkoulou": ["INF301", "INF214", "INF202"],
-    "mireille.abena": ["INF301", "INF202", "MGT110"], "serge.manga": ["INF301", "MAT205", "INF202"],
-    "grace.ewane": ["INF214", "MGT110", "INF202"], "yannick.djomo": ["INF301", "INF214", "MAT205"],
-    "clarisse.ngono": ["INF214", "MAT205", "MGT110"], "boris.talla": ["INF301", "INF202"],
+FACULTIES = {"FS": "Faculté des Sciences", "FSEG": "Faculté des Sciences économiques et de gestion"}
+DEPARTMENTS = {"INFO": ("FS", "Informatique"), "GEST": ("FSEG", "Gestion")}
+FIELDS = {  # code : département, nom, cycles proposés
+    "GL": ("INFO", "Génie logiciel", ["LICENCE", "MASTER"]),
+    "RT": ("INFO", "Réseaux et télécommunications", ["LICENCE"]),
+    "GES": ("GEST", "Gestion des entreprises", ["LICENCE"]),
 }
-GRADES = {"INF301": {"awa.ndiaye": 16.5, "eric.nkoulou": 13, "mireille.abena": 14.5, "serge.manga": 9},
-          "INF214": {"awa.ndiaye": 14, "eric.nkoulou": 11.5, "grace.ewane": 17},
-          "MAT205": {"awa.ndiaye": 12.5, "serge.manga": 15}}
+COURSES = [  # code, intitulé, filière, niveau, semestre, crédits, enseignant, description
+    ("INF301", "Architecture des systèmes distribués", "GL", "L3", 1, 6, "paul.mbarga", "Concevoir des applications faites de services qui coopèrent."),
+    ("INF302", "Bases de données avancées", "GL", "L3", 1, 5, "sandrine.fotso", "Modéliser, interroger et protéger les données."),
+    ("INF303", "Génie logiciel", "GL", "L3", 1, 5, "paul.mbarga", "Du besoin à la livraison, en équipe."),
+    ("MAT301", "Probabilités et statistiques", "GL", "L3", 1, 4, "alain.kamdem", "Décrire l'incertain et raisonner sur des données."),
+    ("MGT301", "Gestion de projet", "GL", "L3", 1, 3, "sandrine.fotso", "Planifier, répartir et suivre un travail."),
+    ("INF351", "Sécurité des applications", "GL", "L3", 2, 5, "paul.mbarga", "Protéger les comptes et les données."),
+    ("INF352", "Projet de fin de cycle", "GL", "L3", 2, 10, "sandrine.fotso", "Un produit complet, présenté devant un jury."),
+    ("INF101", "Algorithmique", "GL", "L1", 1, 6, "paul.mbarga", "Raisonner avant de programmer."),
+    ("MAT101", "Mathématiques discrètes", "GL", "L1", 1, 5, "alain.kamdem", "Logique, ensembles et graphes."),
+    ("GES101", "Comptabilité générale", "GES", "L1", 1, 5, "sandrine.fotso", "Lire et tenir les comptes."),
+    ("ECO101", "Microéconomie", "GES", "L1", 1, 4, "alain.kamdem", "Choix, prix et marchés."),
+]
+SLOTS = [  # matière, jour (0 = lundi), début, fin, salle
+    ("INF301", 0, "08:00", "10:00", "Amphi A"), ("MAT301", 0, "10:15", "12:15", "Amphi B"),
+    ("INF303", 1, "08:00", "10:00", "Salle B12"), ("INF302", 1, "10:15", "12:15", "Salle B12"),
+    ("INF301", 2, "08:00", "10:00", "Labo 2"),
+    ("INF303", 3, "08:00", "10:00", "Labo 1"), ("MGT301", 3, "10:15", "12:15", "Salle A05"),
+    ("INF302", 4, "08:00", "10:00", "Labo 1"), ("INF301", 4, "10:15", "12:15", "Amphi A"),
+    ("INF101", 1, "14:00", "16:00", "Amphi A"), ("MAT101", 2, "10:15", "12:15", "Salle C03"),
+    ("GES101", 0, "14:00", "16:00", "Salle D01"), ("ECO101", 3, "14:00", "16:00", "Salle D01"),
+]
+# étudiant : (filière, niveau, état visé, versements déjà faits)
+ENTRY, FULL = ["REGISTRATION", "TRANCHE_1"], ["REGISTRATION", "TRANCHE_1", "TRANCHE_2"]
+STUDENTS = {
+    "awa.ndiaye": ("GL", "L3", "ENROLLED", ENTRY), "eric.nkoulou": ("GL", "L3", "ENROLLED", FULL),
+    "mireille.abena": ("GL", "L3", "ENROLLED", ENTRY), "serge.manga": ("GL", "L3", "ENROLLED", ENTRY),
+    "grace.ewane": ("GL", "L3", "ENROLLED", FULL), "yannick.djomo": ("GL", "L1", "ENROLLED", ENTRY),
+    "clarisse.ngono": ("GL", "L1", "ENROLLED", FULL), "boris.talla": ("GES", "L1", "ENROLLED", ENTRY),
+    "junior.tchamba": ("GL", "L3", "APPROVED", []), "franck.mvondo": ("GL", "L3", "SUBMITTED", []),
+    "linda.ekani": ("GES", "L1", "SUBMITTED", []), "nadia.essomba": None,
+}
+# matière : {étudiant : (contrôle continu, examen ou None)}
+MARKS = {
+    "INF301": {"awa.ndiaye": (15, 17), "eric.nkoulou": (12, 13), "mireille.abena": (14, 15), "serge.manga": (8, 9), "grace.ewane": (16, 18)},
+    "INF302": {"awa.ndiaye": (13, 14), "eric.nkoulou": (11, 12), "mireille.abena": (10, 13), "serge.manga": (12, 8), "grace.ewane": (17, 16)},
+    "INF303": {"awa.ndiaye": (16, None), "eric.nkoulou": (13, None), "grace.ewane": (15, None)},
+    "MAT301": {"awa.ndiaye": (12.5, None), "serge.manga": (15, None)},
+}
 
 
 def email(name):
@@ -91,6 +114,16 @@ def login(address, password=PASSWORD):
     return ok("POST", "/api/auth/login", body={"email": address, "password": password})["accessToken"]
 
 
+def ensure(path, code, body):
+    """Crée l'élément du référentiel, ou retrouve celui qui porte déjà ce code."""
+    found = [i for i in ok("GET", f"{path}?q={code}&size=100", admin)["content"] if i["code"] == code]
+    return found[0] if found else ok("POST", path, admin, {"code": code, **body})
+
+
+def person(name):
+    return " ".join(part.capitalize() for part in name.split("."))
+
+
 admin = login(os.getenv("ADMIN_EMAIL", f"admin@{DOMAIN}"), os.getenv("ADMIN_PASSWORD", "Admin123!"))
 if ok("GET", f"/api/auth/users?q={email('awa.ndiaye')}", admin)["content"]:
     sys.exit("La démonstration est déjà chargée.")
@@ -100,46 +133,78 @@ ids = {}
 for name, role in [(n, "LECTURER") for n in LECTURERS] + [(n, "STUDENT") for n in STUDENTS]:
     ids[name] = ok("POST", "/api/auth/users", admin, {"email": email(name), "password": PASSWORD, "roles": [role]})["id"]
 
-print("Cours et emploi du temps…")
+print("Facultés, départements et filières…")
+faculties = {c: ensure("/api/faculties", c, {"name": n})["id"] for c, n in FACULTIES.items()}
+departments = {c: ensure("/api/departments", c, {"name": n, "facultyId": faculties[f]})["id"]
+               for c, (f, n) in DEPARTMENTS.items()}
+cycles = {c["code"]: c["id"] for c in ok("GET", "/api/academic-cycles", admin)}
+levels = {lv["code"]: lv["id"] for lv in ok("GET", "/api/study-levels", admin)}
+fields = {}
+for code, (department, name, offered) in FIELDS.items():
+    fields[code] = ensure("/api/fields", code, {"name": name, "departmentId": departments[department]})["id"]
+    for cycle in offered:
+        status, data = call("POST", f"/api/fields/{fields[code]}/cycles", admin, {"academicCycleId": cycles[cycle]})
+        if status not in (201, 409):
+            sys.exit(f"ÉCHEC cycle {cycle} de {code} : {status} {data}")
+
+
+def classroom(field, level):
+    return {"fieldId": fields[field], "fieldName": FIELDS[field][1], "levelId": levels[level], "levelCode": level}
+
+
+print("Matières et calendrier…")
 courses = {}
-for code, title, capacity, fee, teacher, description in COURSES:
+for code, title, field, level, semester, credit, teacher, description in COURSES:
     courses[code] = ok("POST", "/api/courses", admin, {
-        "code": code, "title": title, "capacity": capacity, "fee": fee, "description": description,
-        "teacherId": ids[teacher], "teacherEmail": email(teacher)})["id"]
-for code, weekday, start, end, room in SESSIONS:
-    slot = {"courseId": courses[code], "weekday": weekday, "startsAt": start, "endsAt": end, "room": room}
-    until(f"séance {code}", lambda: call("POST", "/api/timetable", admin, slot)[0] == 201)
+        "code": code, "title": title, "description": description, "semester": semester, "credits": credit,
+        "teacherId": ids[teacher], "teacherEmail": email(teacher), **classroom(field, level)})["id"]
+today = date.today()
+year = today.year if today.month >= 8 else today.year - 1
+# La période couvre le 1er semestre et, quelle que soit la date, les semaines autour d'aujourd'hui.
+starts = min(date(year, 10, 5), today - timedelta(weeks=4))
+ends = max(date(year + 1, 1, 29), today + timedelta(weeks=8))
+if (ends - starts).days > 366:
+    starts, ends = today - timedelta(weeks=4), today + timedelta(weeks=8)
+for code, weekday, start, end, room in SLOTS:
+    slot = {"courseId": courses[code], "weekday": weekday, "startsAt": start, "endsAt": end, "room": room,
+            "startsOn": starts.isoformat(), "endsOn": ends.isoformat()}
+    until(f"créneau {code}", lambda: call("POST", "/api/timetable", admin, slot)[0] == 201)
 
-print("Inscriptions et paiements…")
-
-
-def enroll(token, code):
-    return until(f"inscription {code}", lambda: (lambda r: r[1] if r[0] == 201 else None)(
-        call("POST", "/api/enrollments", token, {"courseId": courses[code]})))
-
-
-for name, codes in ENROLLMENTS.items():
+print("Dossiers d'inscription et paiements…")
+phone = 690000000
+for name, plan in STUDENTS.items():
+    if plan is None:
+        continue
+    field, level, target, payments = plan
     token = login(email(name))
-    for code in codes:
-        enrollment = enroll(token, code)
-        if enrollment["status"] != "CONFIRMED":
-            invoice = until("facture", lambda: next((i for i in ok("GET", "/api/payments/mine", token)
-                                                     if i["enrollmentId"] == enrollment["id"]), None))
-            ok("POST", f"/api/payments/{invoice['id']}/pay", token, {"method": "MOBILE_MONEY"})
-enroll(login(email("junior.tchamba")), "INF214")  # laissée en attente de paiement
+    phone += 1117
+    application = ok("POST", "/api/enrollments", token, {
+        "fullName": person(name), "phone": str(phone), "lastDiploma": "Baccalauréat" if level == "L1" else "Licence 2",
+        **classroom(field, level)})
+    if target == "SUBMITTED":
+        continue
+    ok("POST", f"/api/enrollments/{application['id']}/approve", admin, {})
+    bills = until("factures", lambda: {i["kind"]: i["id"] for i in ok("GET", "/api/payments/mine", token)} or None)
+    for kind in payments:
+        ok("POST", f"/api/payments/{bills[kind]}/pay", token, {"method": "MOBILE_MONEY"})
+    if target == "ENROLLED":
+        until(f"inscription de {name}", lambda: ok("GET", "/api/enrollments/mine", token)[0]["status"] == "ENROLLED")
 
 print("Notes et présences…")
-for code, grades in GRADES.items():
-    for name, score in grades.items():
-        body = {"courseId": courses[code], "studentId": ids[name], "score": score}
-        until(f"note {code}", lambda: call("PUT", "/api/grades", admin, body)[0] < 300)
-for code in ("INF301", "INF214"):
-    for weeks in (3, 2, 1):
-        day = (date.today() - timedelta(weeks=weeks)).isoformat()
-        sheet = until(f"appel {code}", lambda: call("GET", f"/api/attendance/courses/{courses[code]}?day={day}", admin)[1])
-        records = [{"studentId": s["studentId"],
-                    "present": not (weeks == 2 and s["studentEmail"] == email("awa.ndiaye") and code == "INF214")}
-                   for s in sheet]
-        ok("PUT", "/api/attendance", admin, {"courseId": courses[code], "day": day, "records": records})
+for code, marks in MARKS.items():
+    for name, (ca, exam) in marks.items():
+        body = {"courseId": courses[code], "studentId": ids[name], "ca": ca, **({"exam": exam} if exam is not None else {})}
+        until(f"note {code} de {name}", lambda: call("PUT", "/api/grades", admin, body)[0] == 200)
+
+# L'appel des trois dernières semaines ; les séances du jour restent à faire pendant la démonstration.
+since, yesterday = today - timedelta(weeks=3), today - timedelta(days=1)
+meetings = until("séances connues du service des présences", lambda: call(
+    "GET", f"/api/attendance/sessions?start={since}&end={yesterday}", admin)[1])
+for index, meeting in enumerate(meetings):
+    sheet = ok("GET", f"/api/attendance/sessions/{meeting['sessionId']}", admin)
+    records = [{"studentId": s["studentId"],
+                "present": not (index % 4 == 1 and s["studentEmail"] in (email("awa.ndiaye"), email("serge.manga")))}
+               for s in sheet["students"]]
+    ok("PUT", f"/api/attendance/sessions/{meeting['sessionId']}", admin, {"records": records})
 
 print(f"Démonstration prête sur {BASE} (mot de passe des comptes : {PASSWORD}).")
