@@ -105,7 +105,7 @@ export const enrollmentsApi = {
   mine: () => request<Application[]>('/api/enrollments/mine'),
   all: () => request<Application[]>('/api/enrollments'),
   apply: (body: ApplicationInput) => request<Application>('/api/enrollments', { method: 'POST', body }),
-  approve: (id: string, body: { fieldName: string; levelCode: string }) =>
+  approve: (id: string, body: { fieldName: string; levelCode: string; levelId?: string }) =>
     request<Application>(`/api/enrollments/${id}/approve`, { method: 'POST', body }),
   reject: (id: string, reason: string) =>
     request<Application>(`/api/enrollments/${id}/reject`, { method: 'POST', body: { reason } }),

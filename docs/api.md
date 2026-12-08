@@ -57,7 +57,7 @@ Détail des corps : [README d'auth-service](../authservice/README.md).
 | `GET /api/enrollments/mine` | connecté | |
 | `GET /api/enrollments?status=` | ADMIN | sans `status` : tous sauf les brouillons |
 | `GET /api/enrollments/{id}/document` | propriétaire, ADMIN | renvoie le justificatif (fichier) |
-| `POST /api/enrollments/{id}/approve` | ADMIN | `fieldName?, levelCode?` |
+| `POST /api/enrollments/{id}/approve` | ADMIN | `fieldName?, levelCode?`, `levelId?` (niveau accordé par équivalence, avec `levelCode`) |
 | `POST /api/enrollments/{id}/reject` | ADMIN | `reason` |
 | `DELETE /api/enrollments/{id}` | propriétaire avant l'inscription, ADMIN | |
 

@@ -66,7 +66,7 @@ stateDiagram-v2
 | Licence | M1 |
 | Master | M2 |
 
-Pas d'entrée en doctorat. Les autres cas (transfert en L2, équivalences) ne sont pas couverts.
+Pas d'entrée en doctorat. **Admission par équivalence** : en validant le dossier, l'administration peut accorder un autre niveau que celui du diplôme (transfert d'une autre université, L1 déjà validée…).
 
 ## 4. Frais
 

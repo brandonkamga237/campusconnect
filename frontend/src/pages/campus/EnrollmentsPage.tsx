@@ -2,7 +2,8 @@ import { Check, Download, FileText, FolderOpen, X } from 'lucide-react';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { fieldsApi, levelsApi } from '../../api/academic';
 import { enrollmentsApi, type Application, type ApplicationStatus } from '../../api/campus';
-import { Alert, Button, ConfirmModal, EmptyState, ErrorAlert, Loading, Modal, PageHeader, TextField, useToast } from '../../ui';
+import type { StudyLevel } from '../../api/types';
+import { Alert, Button, ConfirmModal, EmptyState, ErrorAlert, Loading, Modal, PageHeader, SelectField, TextField, useToast } from '../../ui';
 import { formatDate, formatDateTime } from '../../ui/format';
 import { useAction, useQuery, useTitle } from '../../ui/hooks';
 import { Table, Tag, useRefresh } from './shared';
@@ -37,6 +38,7 @@ export function EnrollmentsPage() {
       // Les libellés viennent du référentiel, pas de ce que le candidat a envoyé.
       fields: new Map(fields.map((f) => [f.id, f.name])),
       levels: new Map(levels.map((l) => [l.id, l.code])),
+      levelList: levels,
     };
   });
   useRefresh(reload, 5000);
@@ -82,7 +84,7 @@ export function EnrollmentsPage() {
         </Table>
       )}
       {opened && data && (
-        <DossierModal application={opened} {...classOf(opened)} onClose={() => setOpened(null)} onChanged={reload} />
+        <DossierModal application={opened} {...classOf(opened)} levels={data.levelList} onClose={() => setOpened(null)} onChanged={reload} />
       )}
     </>
   );
@@ -119,19 +121,24 @@ function DocumentPreview({ application }: { application: Application }) {
 }
 
 interface DossierProps {
-  application: Application; fieldName?: string; levelCode?: string; onClose: () => void; onChanged: () => void;
+  application: Application; fieldName?: string; levelCode?: string; levels: StudyLevel[]; onClose: () => void; onChanged: () => void;
 }
 
 /** Le dossier complet : identité, diplôme et justificatif, classe demandée ; et la décision. */
-function DossierModal({ application: a, fieldName, levelCode, onClose, onChanged }: DossierProps) {
+function DossierModal({ application: a, fieldName, levelCode, levels, onClose, onChanged }: DossierProps) {
   const [rejecting, setRejecting] = useState(false);
+  // Par défaut, le niveau demandé (donné par le diplôme) ; un autre niveau = admission par équivalence.
+  const [granted, setGranted] = useState(a.levelId);
+  const grantedLevel = levels.find((l) => l.id === granted);
   const [cancelling, setCancelling] = useState(false);
   const action = useAction();
   const toast = useToast();
   const name = a.lastName ? `${a.lastName.toUpperCase()} ${a.firstName}` : a.fullName;
 
   const approve = () => action.run(async () => {
-    await enrollmentsApi.approve(a.id, { fieldName: fieldName ?? a.fieldName, levelCode: levelCode ?? a.levelCode });
+    await enrollmentsApi.approve(a.id, granted !== a.levelId && grantedLevel
+      ? { fieldName: fieldName ?? a.fieldName, levelCode: grantedLevel.code, levelId: grantedLevel.id }
+      : { fieldName: fieldName ?? a.fieldName, levelCode: levelCode ?? a.levelCode });
     toast(`Dossier de ${a.fullName} validé : ses frais d’inscription sont à payer.`);
     onChanged();
     onClose();
@@ -169,12 +176,18 @@ function DossierModal({ application: a, fieldName, levelCode, onClose, onChanged
             <dl>
               <div><dt>Dernier diplôme</dt><dd>{a.lastDiploma}</dd></div>
               <div><dt>Filière souhaitée</dt><dd>{fieldName ?? <em>Filière inconnue</em>}</dd></div>
-              <div><dt>Niveau</dt><dd>{levelCode ?? '?'}</dd></div>
+              <div><dt>Niveau demandé</dt><dd>{levelCode ?? '?'}</dd></div>
               <div><dt>Année</dt><dd>{a.academicYear}</dd></div>
               <div><dt>Déposé le</dt><dd>{formatDateTime(a.createdAt)}</dd></div>
             </dl>
           </section>
         </div>
+        {a.status === 'SUBMITTED' && (
+          <SelectField label="Niveau accordé" value={granted} onChange={(e) => setGranted(e.target.value)}
+            hint={granted === a.levelId ? 'Le niveau donné par le diplôme.' : 'Admission par équivalence : le dossier entre à ce niveau.'}>
+            {levels.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+          </SelectField>
+        )}
         <section className="dossier-document">
           <h3>Justificatif du diplôme</h3>
           <DocumentPreview application={a} />

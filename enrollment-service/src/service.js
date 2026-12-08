@@ -220,11 +220,16 @@ function routes(app, db) {
   });
 
   app.post('/api/enrollments/:id/approve', auth('ADMIN'), async (req, res) => {
+    // L'administration peut accorder un autre niveau que celui du diplôme : admission par équivalence (transfert…).
+    const levelId = req.body?.levelId ?? null;
+    if (levelId !== null && !isUuid(levelId)) throw new HttpError(400, 'VALIDATION_ERROR', 'levelId: a UUID');
+    if (levelId !== null && !isText(req.body?.levelCode)) throw new HttpError(400, 'VALIDATION_ERROR', 'levelCode: required with levelId');
     const approved = await decide(db, req.params.id, async (query, a) => {
       // Les libellés de la classe viennent du référentiel consulté par l'administration, pas du candidat.
       const [updated] = await query(
-        `UPDATE applications SET status = 'APPROVED', field_name = $2, level_code = $3 WHERE id = $1 RETURNING *`,
-        [a.id, req.body?.fieldName || a.field_name, req.body?.levelCode || a.level_code]);
+        `UPDATE applications SET status = 'APPROVED', field_name = $2, level_code = $3, level_id = COALESCE($4, level_id)
+         WHERE id = $1 RETURNING *`,
+        [a.id, req.body?.fieldName || a.field_name, req.body?.levelCode || a.level_code, levelId]);
       await publish(query, 'enrollment.approved', updated);
       return updated;
     });

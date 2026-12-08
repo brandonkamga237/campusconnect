@@ -57,6 +57,19 @@ test('le niveau d’entrée vient du diplôme', async () => {
   assert.deepEqual([master.status, master.body.lastDiploma], [201, 'Master']);
 });
 
+test('l’administration peut accorder un autre niveau (équivalence)', async () => {
+  const gina = user();
+  const { body } = await apply(gina);
+  await pay(body.id, 'DOSSIER');
+  const level2 = '00000000-0000-0000-0000-00000000d002';
+  assert.equal((await service.call('POST', `/api/enrollments/${body.id}/approve`, { as: admin, body: { levelId: level2 } })).status, 400);
+
+  const approved = await service.call('POST', `/api/enrollments/${body.id}/approve`, { as: admin, body: { levelId: level2, levelCode: 'L2' } });
+
+  assert.deepEqual([approved.body.status, approved.body.levelId, approved.body.levelCode], ['APPROVED', level2, 'L2']);
+  assert.equal((await service.emitted()).at(-1).data.levelId, level2);
+});
+
 test('le justificatif est obligatoire, limité à 2 Mo et conforme à son type', async () => {
   const dan = user();
   assert.equal((await apply(dan, { document: undefined })).status, 400);
