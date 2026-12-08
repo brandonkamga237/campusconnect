@@ -18,6 +18,15 @@ test('chaque événement écouté du contrat produit une notification', async ()
 
   assert.equal((await mine()).length, Object.keys(service.handlers).length);
   assert.ok(mails.some(([, subject]) => subject === 'Paiement reçu'));
+  assert.ok((await mine()).some((n) => n.message.includes('avant le 15 février 2027')));
+});
+
+test('un brouillon de dossier rappelle de payer les frais d’étude', async () => {
+  const titles = async () => (await mine()).map((n) => n.title);
+  await service.deliver('enrollment.created', { status: 'SUBMITTED' });
+  assert.equal((await titles())[0], 'Dossier reçu');
+  await service.deliver('enrollment.created');
+  assert.equal((await titles())[0], 'Dossier enregistré');
 });
 
 test('un événement rejoué ne notifie pas deux fois', async () => {

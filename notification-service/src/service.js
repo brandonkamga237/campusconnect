@@ -19,18 +19,24 @@ const view = (n) => ({ id: n.id, title: n.title, message: n.message, read: n.rea
 
 const classe = (d) => `${d.fieldName} ${d.levelCode}`;
 const fcfa = (amount) => `${amount.toLocaleString('fr-FR')} FCFA`;
-const ASSESSMENTS = { CC: 'Contrôle continu', EXAM: 'Examen' };
+const ASSESSMENTS = { CC: 'Contrôle continu', EXAM: 'Session normale' };
+const day = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
 // type d'événement -> [titre, message, envoyer aussi un email]
 const MESSAGES = {
   'user.registered': () => ['Bienvenue sur CampusConnect', 'Votre compte a été créé.', false],
-  'enrollment.created': (d) => ['Dossier reçu', `Votre demande d’inscription en ${classe(d)} est à l’étude.`, false],
+  // Un nouveau candidat doit encore payer les frais d'étude ; un étudiant qui se réinscrit est déjà transmis.
+  'enrollment.created': (d) => (d.status === 'DRAFT'
+    ? ['Dossier enregistré', `Réglez les frais d’étude de dossier pour transmettre votre demande en ${classe(d)}.`, false]
+    : ['Dossier reçu', `Votre demande d’inscription en ${classe(d)} est à l’étude.`, false]),
+  'enrollment.submitted': (d) => ['Dossier transmis', `Votre demande d’inscription en ${classe(d)} est à l’étude.`, true],
   'enrollment.approved': (d) => ['Dossier validé',
-    `Réglez les frais d’inscription et la 1re tranche pour entrer en ${classe(d)}.`, true],
+    `Réglez les frais d’inscription pour entrer en ${classe(d)}. La pension se règle ensuite en deux tranches.`, true],
   'enrollment.rejected': (d) => ['Dossier refusé', `Votre demande en ${classe(d)} n’est pas retenue : ${d.reason}.`, true],
   'enrollment.confirmed': (d) => ['Inscription confirmée', `Vous êtes inscrit en ${classe(d)} pour ${d.academicYear}. Votre matricule : ${d.matricule}.`, true],
   'enrollment.cancelled': (d) => ['Inscription annulée', `Votre inscription en ${classe(d)} est annulée.`, true],
   'payment.succeeded': (d) => ['Paiement reçu', `${d.label} : ${fcfa(d.amount)}. Référence ${d.reference}.`, true],
+  'payment.overdue': (d) => ['Échéance dépassée', `${d.label} (${fcfa(d.amount)}) était à régler avant le ${day(d.dueDate)}.`, true],
   'grade.published': (d) => ['Nouvelle note', `${ASSESSMENTS[d.assessment]} : ${d.score}/20 en « ${d.courseTitle} ».`, true],
   'attendance.absence-recorded': (d) => ['Absence signalée', `Absence le ${d.day} en « ${d.courseTitle} ».`, true],
 };
