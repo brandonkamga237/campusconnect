@@ -2,6 +2,7 @@ import { CalendarX, ChevronLeft, ChevronRight, MapPin, Plus, Repeat, Trash2 } fr
 import { useState, type FormEvent } from 'react';
 import { coursesApi, timetableApi, type Session } from '../../api/campus';
 import { useAuth } from '../../auth/useAuth';
+import { useTeacherClasses } from '../../lecturer/classes';
 import { Button, ConfirmModal, EmptyState, ErrorAlert, IconButton, Loading, Modal, PageHeader, SelectField, TextField, useToast } from '../../ui';
 import { addDays, DAYS, formatShortDay, isoDay, mondayOf, semesterDates } from '../../ui/format';
 import { useAction, useQuery, useTitle } from '../../ui/hooks';
@@ -10,7 +11,9 @@ import { Table } from './shared';
 /** Le calendrier, semaine par semaine, avec des séances à des dates précises. */
 export function TimetablePage() {
   useTitle('Emploi du temps');
-  const { isAdmin } = useAuth();
+  const { isAdmin, hasRole } = useAuth();
+  const lecturer = !isAdmin && hasRole('LECTURER');
+  const { current } = useTeacherClasses();
   const [monday, setMonday] = useState(mondayOf(isoDay()));
   const [classroom, setClassroom] = useState('');
   const [adding, setAdding] = useState(false);
@@ -19,7 +22,8 @@ export function TimetablePage() {
   const sunday = addDays(monday, 6);
   const { data, error, reload } = useQuery(`calendar:${monday}`, () => timetableApi.sessions(monday, sunday));
   const classes = [...new Set(data?.map((s) => `${s.fieldName} · ${s.levelCode}`))].sort();
-  const sessions = data?.filter((s) => !classroom || `${s.fieldName} · ${s.levelCode}` === classroom) ?? [];
+  const mine = new Set(current?.courses.map((c) => c.id));
+  const sessions = data?.filter((s) => (lecturer ? mine.has(s.courseId) : !classroom || `${s.fieldName} · ${s.levelCode}` === classroom)) ?? [];
 
   return (
     <>
@@ -29,7 +33,7 @@ export function TimetablePage() {
           <Button icon={<Plus />} onClick={() => setAdding(true)}>Planifier un cours</Button>
         </>
       )}>
-        {isAdmin ? 'Le calendrier du campus.' : 'Vos séances, semaine par semaine.'}
+        {isAdmin ? 'Le calendrier du campus.' : lecturer ? `Vos séances en ${current?.label ?? ''}, semaine par semaine.` : 'Vos séances, semaine par semaine.'}
       </PageHeader>
       <div className="toolbar week-nav">
         <IconButton label="Semaine précédente" onClick={() => setMonday(addDays(monday, -7))}><ChevronLeft /></IconButton>

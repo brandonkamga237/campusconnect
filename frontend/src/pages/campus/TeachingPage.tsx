@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { attendanceApi, coursesApi, gradesApi, type History, type Person, type Scores } from '../../api/campus';
 import { useAuth } from '../../auth/useAuth';
+import { useTeacherClasses } from '../../lecturer/classes';
 import { Button, EmptyState, ErrorAlert, Loading, Modal, PageHeader, useToast } from '../../ui';
 import { formatLongDay } from '../../ui/format';
 import { useAction, useQuery, useTitle } from '../../ui/hooks';
@@ -12,10 +13,13 @@ type Row = Person & Scores & History;
 /** Une matière, sa classe, et le suivi de chaque étudiant : notes et assiduité. */
 export function TeachingPage() {
   const { isAdmin } = useAuth();
-  const title = isAdmin ? 'Classes et notes' : 'Mes classes';
-  useTitle(title);
+  const { current } = useTeacherClasses();
+  const title = isAdmin ? 'Classes et notes' : `Notes et suivi · ${current?.label ?? ''}`;
+  useTitle(isAdmin ? title : 'Notes et suivi');
   const [params, setParams] = useSearchParams();
-  const courses = useQuery('taught', () => coursesApi.list({ mine: !isAdmin }));
+  const all = useQuery('taught', () => coursesApi.list({ mine: !isAdmin }));
+  // L'enseignant travaille sur la classe choisie dans la barre latérale.
+  const courses = { ...all, data: isAdmin ? all.data : all.data?.filter((c) => current && `${c.fieldId}:${c.levelId}` === current.key) };
   const selected = courses.data?.find((c) => c.id === params.get('matiere')) ?? courses.data?.[0];
 
   return (
@@ -28,7 +32,7 @@ export function TeachingPage() {
         <>
           <div className="toolbar">
             <select aria-label="Matière" value={selected.id} onChange={(e) => setParams({ matiere: e.target.value })}>
-              {courses.data?.map((c) => <option key={c.id} value={c.id}>{c.fieldName} {c.levelCode} · {c.title}</option>)}
+              {courses.data?.map((c) => <option key={c.id} value={c.id}>{isAdmin ? `${c.fieldName} ${c.levelCode} · ` : ''}{c.code} · {c.title}</option>)}
             </select>
             <p className="muted">Semestre {selected.semester} · {selected.credits} crédits</p>
           </div>

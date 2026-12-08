@@ -51,7 +51,13 @@ export interface Invoice extends Fee {
 export interface FeeSettings extends Record<FeeKind, number> { dueDates: { TRANCHE_1: string | null; TRANCHE_2: string | null } }
 export type PaymentMethod = 'MOBILE_MONEY' | 'CARD' | 'CASH';
 
-export interface Notification { id: string; title: string; message: string; read: boolean; createdAt: string }
+export type NotificationKind = 'enrollment' | 'payment' | 'grade' | 'attendance' | 'timetable' | 'class' | 'account' | 'info';
+export interface Notification {
+  id: string; title: string; message: string; read: boolean; createdAt: string;
+  kind: NotificationKind; link: string | null;
+  /** Adressée à tous les comptes d'un rôle (ADMIN) plutôt qu'à une personne. */
+  forRole: string | null;
+}
 
 export interface Person { studentId: string; studentEmail: string; studentName: string }
 export interface Scores { ca: number | null; exam: number | null; final: number | null }
@@ -64,8 +70,13 @@ interface SessionBase {
 }
 /** Une séance datée du calendrier. */
 export interface Session extends SessionBase { id: string; teacherId: string | null; cancelled: boolean }
+/** UPCOMING : l'appel n'est pas encore ouvert ; OPEN : de 15 min avant la séance à la fin de sa journée ; CLOSED : clos. */
+export type RollState = 'UPCOMING' | 'OPEN' | 'CLOSED';
 /** La même, vue par le service des présences. */
-export interface Meeting extends SessionBase { sessionId: string; called: boolean }
+export interface Meeting extends SessionBase {
+  sessionId: string; called: boolean; fieldId: string; levelId: string;
+  state: RollState; opensAt: string; closesAt: string;
+}
 export interface Slot {
   id: string; courseId: string; courseCode: string; courseTitle: string; fieldName: string; levelCode: string;
   weekday: number; startsAt: string; endsAt: string; room: string; startsOn: string; endsOn: string;
@@ -111,8 +122,13 @@ export const paymentsApi = {
 };
 
 export const notificationsApi = {
-  mine: () => request<Notification[]>('/api/notifications/mine'),
+  mine: (unread = false) => request<Notification[]>('/api/notifications/mine', { query: { unread: unread ? 'true' : null } }),
+  unread: () => request<{ count: number }>('/api/notifications/mine/unread'),
+  read: (id: string) => request<void>(`/api/notifications/${id}/read`, { method: 'POST' }),
   readAll: () => request<void>('/api/notifications/read-all', { method: 'POST' }),
+  remove: (id: string) => request<void>(`/api/notifications/${id}`, { method: 'DELETE' }),
+  /** Vide toutes les notifications, ou seulement celles déjà lues. */
+  clear: (onlyRead: boolean) => request<void>('/api/notifications', { method: 'DELETE', query: { read: onlyRead ? 'true' : null } }),
 };
 
 export const gradesApi = {
