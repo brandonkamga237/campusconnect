@@ -1,27 +1,23 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+| [Accueil](../../README.md) | [Sommaire](../README.md) | [Présentation](../presentation.md) | [Installation](../installation/README.md) | [Architecture](../architecture/README.md) | **Données** | [API](../api.md) | [Démonstration](../demonstration.md) | [Tests](../tests-et-ci.md) | [Contribuer](../contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+[CampusConnect](../../README.md) › [Documentation](../README.md) › [Données](README.md) › attendance
+
+<sub>DONNÉES</sub> &nbsp; [Vue d’ensemble](README.md) · [auth](auth-service.md) · [student](student-service.md) · [course](course-service.md) · [enrollment](enrollment-service.md) · [payment](payment-service.md) · [notification](notification-service.md) · [grade](grade-service.md) · **attendance** · [timetable](timetable-service.md) · [reporting](reporting-service.md)
+
+</div>
+<!-- /nav-haut -->
+
 # attendance-service : modèle de données
 
 FastAPI · base `attendance_db`
 
 Les appels, et la liste des inscrits par cours.
 
-```mermaid
-erDiagram
-  roster ||--o{ attendance : "a"
-  roster {
-    string student_id PK
-    string course_id PK
-    string student_email
-    string course_title
-    string teacher_id
-  }
-  attendance {
-    string student_id PK
-    string course_id PK
-    date day PK
-    boolean present
-    string course_title
-  }
-```
+![Modèle de données](../images/donnees-attendance.png)
 
 ## Règles
 
@@ -39,4 +35,12 @@ erDiagram
 
 Publie `attendance.absence-recorded`. Écoute `enrollment.confirmed`, `enrollment.cancelled`, `course.updated`.
 
-[← Toutes les bases](README.md)
+<!-- nav-bas -->
+<div class="nav-md">
+
+---
+
+[← grade](grade-service.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](../README.md) &nbsp;·&nbsp; [timetable →](timetable-service.md)
+
+</div>
+<!-- /nav-bas -->

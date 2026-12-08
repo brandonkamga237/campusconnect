@@ -1,3 +1,16 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+| [Accueil](../../README.md) | [Sommaire](../README.md) | [Présentation](../presentation.md) | [Installation](../installation/README.md) | **Architecture** | [Données](../donnees/README.md) | [API](../api.md) | [Démonstration](../demonstration.md) | [Tests](../tests-et-ci.md) | [Contribuer](../contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+[CampusConnect](../../README.md) › [Documentation](../README.md) › [Architecture](README.md) › Choix et limites
+
+<sub>ARCHITECTURE</sub> &nbsp; [Vue d’ensemble](README.md) · [Composants](composants.md) · [Événements](evenements.md) · [Sécurité](securite.md) · **Choix et limites**
+
+</div>
+<!-- /nav-haut -->
+
 # Choix techniques et limites connues
 
 ## Choix
@@ -25,3 +38,13 @@
 | Une inscription annulée ne supprime pas notes et présences déjà saisies | elles restent visibles par l'étudiant |
 | SMS et WhatsApp | non branchés : notifications dans l'application et email |
 | Application mobile | comptes et référentiel seulement |
+
+<!-- nav-bas -->
+<div class="nav-md">
+
+---
+
+[← Sécurité](securite.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](../README.md) &nbsp;·&nbsp; [Vue d’ensemble →](../donnees/README.md)
+
+</div>
+<!-- /nav-bas -->

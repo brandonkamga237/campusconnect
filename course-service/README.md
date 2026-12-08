@@ -1,3 +1,11 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+[← Accueil](../README.md) &nbsp;·&nbsp; [Documentation](../docs/README.md) &nbsp;·&nbsp; [Architecture](../docs/architecture/README.md) &nbsp;·&nbsp; [API](../docs/api.md)
+
+</div>
+<!-- /nav-haut -->
+
 # course-service
 
 Express · port 8082 · catalogue des cours, enseignant, performance. Publie `course.created`, `course.updated` ; écoute `grade.published`.

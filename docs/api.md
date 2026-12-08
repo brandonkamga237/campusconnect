@@ -1,3 +1,14 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+| [Accueil](../README.md) | [Sommaire](README.md) | [Présentation](presentation.md) | [Installation](installation/README.md) | [Architecture](architecture/README.md) | [Données](donnees/README.md) | **API** | [Démonstration](demonstration.md) | [Tests](tests-et-ci.md) | [Contribuer](contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+[CampusConnect](../README.md) › [Documentation](README.md) › API
+
+</div>
+<!-- /nav-haut -->
+
 # API
 
 Tout passe par la gateway : `http://localhost:8080` (ou `http://localhost:3000/api/…` via l'interface). Sauf mention « public », envoyer `Authorization: Bearer <accessToken>`.
@@ -74,3 +85,13 @@ Détail des corps : [README d'auth-service](../authservice/README.md).
 auth http://localhost:8081/docs · student http://localhost:8083/swagger-ui.html · FastAPI http://localhost:8087/docs (puis 8088, 8089, 8090). Les services Express n'ont pas de Swagger.
 
 Collection Postman : [`CampusConnect.postman_collection.json`](../CampusConnect.postman_collection.json) (comptes et référentiel).
+
+<!-- nav-bas -->
+<div class="nav-md">
+
+---
+
+[← reporting](donnees/reporting-service.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](README.md) &nbsp;·&nbsp; [Démonstration →](demonstration.md)
+
+</div>
+<!-- /nav-bas -->

@@ -1,30 +1,23 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+| [Accueil](../../README.md) | [Sommaire](../README.md) | [Présentation](../presentation.md) | [Installation](../installation/README.md) | [Architecture](../architecture/README.md) | **Données** | [API](../api.md) | [Démonstration](../demonstration.md) | [Tests](../tests-et-ci.md) | [Contribuer](../contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+[CampusConnect](../../README.md) › [Documentation](../README.md) › [Données](README.md) › course
+
+<sub>DONNÉES</sub> &nbsp; [Vue d’ensemble](README.md) · [auth](auth-service.md) · [student](student-service.md) · **course** · [enrollment](enrollment-service.md) · [payment](payment-service.md) · [notification](notification-service.md) · [grade](grade-service.md) · [attendance](attendance-service.md) · [timetable](timetable-service.md) · [reporting](reporting-service.md)
+
+</div>
+<!-- /nav-haut -->
+
 # course-service : modèle de données
 
 Express · base `course_db`
 
 Les cours et les notes reçues, pour calculer la performance.
 
-```mermaid
-erDiagram
-  courses ||--o{ course_grades : "reçoit"
-  courses {
-    uuid id PK
-    text code UK
-    text title
-    text description
-    int capacity "supérieure à 0"
-    int fee "FCFA, 0 = gratuit"
-    uuid teacher_id "compte enseignant"
-    text teacher_email
-    text status "OPEN, CLOSED"
-    timestamptz created_at
-  }
-  course_grades {
-    uuid course_id PK
-    uuid student_id PK
-    real score
-  }
-```
+![Modèle de données](../images/donnees-course.png)
 
 ## Tables techniques
 
@@ -37,4 +30,12 @@ erDiagram
 
 Publie `course.created`, `course.updated`. Écoute `grade.published`.
 
-[← Toutes les bases](README.md)
+<!-- nav-bas -->
+<div class="nav-md">
+
+---
+
+[← student](student-service.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](../README.md) &nbsp;·&nbsp; [enrollment →](enrollment-service.md)
+
+</div>
+<!-- /nav-bas -->

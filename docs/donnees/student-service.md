@@ -1,64 +1,23 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+| [Accueil](../../README.md) | [Sommaire](../README.md) | [Présentation](../presentation.md) | [Installation](../installation/README.md) | [Architecture](../architecture/README.md) | **Données** | [API](../api.md) | [Démonstration](../demonstration.md) | [Tests](../tests-et-ci.md) | [Contribuer](../contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+[CampusConnect](../../README.md) › [Documentation](../README.md) › [Données](README.md) › student
+
+<sub>DONNÉES</sub> &nbsp; [Vue d’ensemble](README.md) · [auth](auth-service.md) · **student** · [course](course-service.md) · [enrollment](enrollment-service.md) · [payment](payment-service.md) · [notification](notification-service.md) · [grade](grade-service.md) · [attendance](attendance-service.md) · [timetable](timetable-service.md) · [reporting](reporting-service.md)
+
+</div>
+<!-- /nav-haut -->
+
 # student-service : modèle de données
 
 Spring Boot · base `student_db`
 
 Le référentiel académique, et la liste des étudiants construite à partir des événements. Schéma géré par Flyway.
 
-```mermaid
-erDiagram
-  faculties ||--o{ departments : "contient"
-  departments ||--o{ fields : "propose"
-  fields ||--o{ field_cycles : "ouvre"
-  academic_cycles ||--o{ field_cycles : "est proposé par"
-  academic_cycles ||--o{ study_levels : "comporte"
-  faculties {
-    uuid id PK
-    varchar code UK
-    varchar name
-    varchar status "ACTIVE, INACTIVE"
-  }
-  departments {
-    uuid id PK
-    uuid faculty_id FK
-    varchar code UK
-    varchar name
-    varchar status
-  }
-  fields {
-    uuid id PK
-    uuid department_id FK
-    varchar code UK
-    varchar name
-    varchar status
-  }
-  academic_cycles {
-    uuid id PK
-    varchar code UK
-    varchar name
-    varchar status
-  }
-  study_levels {
-    uuid id PK
-    uuid academic_cycle_id FK
-    varchar code UK
-    varchar name
-    int position "unique par cycle"
-  }
-  field_cycles {
-    uuid id PK
-    uuid field_id FK
-    uuid academic_cycle_id FK
-    varchar status
-  }
-  students {
-    uuid user_id PK "compte auth-service"
-    varchar email
-    varchar status "ACTIVE, DISABLED"
-    boolean email_verified
-    timestamptz registered_at
-    timestamptz last_event_at
-  }
-```
+![Modèle de données](../images/donnees-student.png)
 
 ## Règles
 
@@ -71,4 +30,12 @@ erDiagram
 
 Écoute `user.*`. Ne publie rien.
 
-[← Toutes les bases](README.md)
+<!-- nav-bas -->
+<div class="nav-md">
+
+---
+
+[← auth](auth-service.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](../README.md) &nbsp;·&nbsp; [course →](course-service.md)
+
+</div>
+<!-- /nav-bas -->

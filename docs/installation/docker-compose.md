@@ -1,3 +1,16 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+| [Accueil](../../README.md) | [Sommaire](../README.md) | [Présentation](../presentation.md) | **Installation** | [Architecture](../architecture/README.md) | [Données](../donnees/README.md) | [API](../api.md) | [Démonstration](../demonstration.md) | [Tests](../tests-et-ci.md) | [Contribuer](../contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+[CampusConnect](../../README.md) › [Documentation](../README.md) › [Installation](README.md) › Docker Compose
+
+<sub>INSTALLATION</sub> &nbsp; [Choisir](README.md) · **Docker Compose** · [Développement local](developpement-local.md) · [Un seul service](un-seul-service.md) · [Mobile](application-mobile.md) · [Supervision](supervision.md) · [Dépannage](depannage.md)
+
+</div>
+<!-- /nav-haut -->
+
 # Tout avec Docker Compose
 
 ## Démarrer
@@ -46,3 +59,13 @@ Compose démarre aussi les dépendances du service demandé :
 ```bash
 docker compose up -d frontend auth-service student-service course-service
 ```
+
+<!-- nav-bas -->
+<div class="nav-md">
+
+---
+
+[← Choisir](README.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](../README.md) &nbsp;·&nbsp; [Développement local →](developpement-local.md)
+
+</div>
+<!-- /nav-bas -->

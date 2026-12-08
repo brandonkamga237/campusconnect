@@ -1,3 +1,16 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+| [Accueil](../../README.md) | [Sommaire](../README.md) | [Présentation](../presentation.md) | **Installation** | [Architecture](../architecture/README.md) | [Données](../donnees/README.md) | [API](../api.md) | [Démonstration](../demonstration.md) | [Tests](../tests-et-ci.md) | [Contribuer](../contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+[CampusConnect](../../README.md) › [Documentation](../README.md) › [Installation](README.md) › Dépannage
+
+<sub>INSTALLATION</sub> &nbsp; [Choisir](README.md) · [Docker Compose](docker-compose.md) · [Développement local](developpement-local.md) · [Un seul service](un-seul-service.md) · [Mobile](application-mobile.md) · [Supervision](supervision.md) · **Dépannage**
+
+</div>
+<!-- /nav-haut -->
+
 # Dépannage
 
 | Symptôme | Cause probable | Solution |
@@ -27,3 +40,13 @@ Une file `<service>.events.dlq` non vide contient des messages refusés après p
 ```bash
 docker compose down -v && docker compose up -d --build     # efface toutes les données
 ```
+
+<!-- nav-bas -->
+<div class="nav-md">
+
+---
+
+[← Supervision](supervision.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](../README.md) &nbsp;·&nbsp; [Vue d’ensemble →](../architecture/README.md)
+
+</div>
+<!-- /nav-bas -->

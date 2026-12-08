@@ -1,21 +1,21 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+| [Accueil](../../README.md) | [Sommaire](../README.md) | [Présentation](../presentation.md) | [Installation](../installation/README.md) | **Architecture** | [Données](../donnees/README.md) | [API](../api.md) | [Démonstration](../demonstration.md) | [Tests](../tests-et-ci.md) | [Contribuer](../contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+[CampusConnect](../../README.md) › [Documentation](../README.md) › [Architecture](README.md) › Sécurité
+
+<sub>ARCHITECTURE</sub> &nbsp; [Vue d’ensemble](README.md) · [Composants](composants.md) · [Événements](evenements.md) · **Sécurité** · [Choix et limites](decisions-et-limites.md)
+
+</div>
+<!-- /nav-haut -->
+
 # Sécurité
 
 ## Authentification
 
-```mermaid
-sequenceDiagram
-  actor U as Utilisateur
-  participant GW as Gateway
-  participant A as auth
-  participant S as Autre service
-  U->>GW: POST /api/auth/login
-  GW->>A: transmet
-  A-->>U: accessToken (60 min) + refreshToken (7 jours)
-  U->>GW: requête avec Authorization: Bearer
-  GW->>GW: vérifie la signature
-  GW->>S: transmet
-  S->>S: revérifie le jeton et les rôles
-```
+![Connexion et accès](../images/connexion.png)
 
 - Jeton JWT signé en HS256, émetteur `campusconnect-auth`, champs `sub`, `email`, `roles`.
 - La gateway contrôle tout sauf `/api/auth/**` et `/actuator/**`.
@@ -45,3 +45,13 @@ Masquer un bouton dans l'interface est un confort : le contrôle est fait par le
 ## Avant une mise en production
 
 Cette configuration est faite pour le développement. Il faudrait au minimum : HTTPS ; des secrets forts et hors du dépôt (`JWT_SECRET`, mots de passe, clé de chiffrement des visages) ; ne publier que l'interface et la gateway ; un utilisateur de base distinct par service.
+
+<!-- nav-bas -->
+<div class="nav-md">
+
+---
+
+[← Événements](evenements.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](../README.md) &nbsp;·&nbsp; [Choix et limites →](decisions-et-limites.md)
+
+</div>
+<!-- /nav-bas -->
