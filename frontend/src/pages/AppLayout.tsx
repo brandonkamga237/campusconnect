@@ -1,59 +1,72 @@
 import {
-  Bell, BookOpen, Building2, CalendarDays, ChartColumn, ClipboardList, GraduationCap, Landmark, LayoutDashboard,
+  Bell, BookOpen, Building2, CalendarDays, ChartColumn, ClipboardList, CreditCard, GraduationCap, House, Landmark,
   Library, LogOut, Map as MapIcon, Menu, PenLine, Trophy, Users, X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { enrollmentsApi } from '../api/campus';
+import { SPACE_LABELS, SpaceContext, type Space } from '../auth/space';
 import { logout, useAuth } from '../auth/useAuth';
 import { IconButton } from '../ui';
-import { ROLE_LABELS } from '../ui/format';
+import { displayName, initials } from '../ui/format';
+import { useQuery } from '../ui/hooks';
 import { Logo } from '../ui/Seats';
 
-const SECTIONS = [
-  {
-    title: null,
-    links: [
-      { to: '/', label: 'Tableau de bord', icon: LayoutDashboard },
-      { to: '/plan', label: 'Plan académique', icon: MapIcon },
-    ],
-  },
-  {
-    title: 'Référentiel',
-    links: [
-      { to: '/faculties', label: 'Facultés', icon: Landmark },
-      { to: '/departments', label: 'Départements', icon: Building2 },
-      { to: '/fields', label: 'Filières', icon: BookOpen },
-      { to: '/cycles', label: 'Cycles et niveaux', icon: GraduationCap },
-    ],
-  },
-];
-const ADMIN_SECTION = {
-  title: 'Administration',
-  links: [{ to: '/users', label: 'Comptes', icon: Users }, { to: '/reports', label: 'Rapports', icon: ChartColumn }],
+const link = (to: string, label: string, icon: typeof Bell) => ({ to, label, icon });
+type Section = { title: string | null; links: ReturnType<typeof link>[] };
+
+/** Un menu par espace ; les droits sont de toute façon vérifiés côté serveur. */
+const MENUS: Record<Space, Section[]> = {
+  loading: [{ title: null, links: [link('/', 'Accueil', House)] }],
+  candidate: [{ title: null, links: [link('/', 'Mon inscription', House), link('/courses', 'Catalogue des cours', Library),
+    link('/enrollments', 'Frais et paiements', CreditCard), link('/plan', 'Les formations', MapIcon), link('/notifications', 'Notifications', Bell)] }],
+  student: [
+    { title: null, links: [link('/', 'Accueil', House), link('/timetable', 'Emploi du temps', CalendarDays), link('/results', 'Mes résultats', Trophy),
+      link('/notifications', 'Notifications', Bell)] },
+    { title: 'Mon inscription', links: [link('/courses', 'Catalogue des cours', Library), link('/enrollments', 'Frais et paiements', CreditCard),
+      link('/plan', 'Les formations', MapIcon)] },
+  ],
+  lecturer: [{ title: null, links: [link('/', 'Accueil', House), link('/courses', 'Mes cours', Library), link('/teaching', 'Notes et présences', PenLine),
+    link('/timetable', 'Emploi du temps', CalendarDays), link('/notifications', 'Notifications', Bell)] }],
+  admin: [
+    { title: null, links: [link('/', 'Vue d’ensemble', House), link('/reports', 'Rapports', ChartColumn)] },
+    { title: 'Gestion', links: [link('/users', 'Comptes', Users), link('/courses', 'Cours', Library), link('/enrollments', 'Inscriptions', ClipboardList),
+      link('/timetable', 'Emploi du temps', CalendarDays), link('/teaching', 'Notes et présences', PenLine)] },
+    { title: 'Organisation des études', links: [link('/plan', 'Plan académique', MapIcon), link('/faculties', 'Facultés', Landmark),
+      link('/departments', 'Départements', Building2), link('/fields', 'Filières', BookOpen), link('/cycles', 'Cycles et niveaux', GraduationCap)] },
+  ],
 };
 
-/** Le menu du campus dépend du rôle ; les services revérifient de toute façon les droits. */
-function campusSection(hasRole: (role: 'STUDENT' | 'LECTURER' | 'ADMIN') => boolean) {
-  const links = [{ to: '/courses', label: 'Cours', icon: Library }];
-  if (hasRole('STUDENT')) links.push({ to: '/enrollments', label: 'Mes inscriptions', icon: ClipboardList },
-    { to: '/results', label: 'Mes résultats', icon: Trophy });
-  if (hasRole('ADMIN')) links.push({ to: '/enrollments', label: 'Inscriptions et paiements', icon: ClipboardList });
-  if (hasRole('ADMIN') || hasRole('LECTURER')) links.push({ to: '/teaching', label: 'Notes et présences', icon: PenLine });
-  links.push({ to: '/timetable', label: 'Emploi du temps', icon: CalendarDays },
-    { to: '/notifications', label: 'Notifications', icon: Bell });
-  return { title: 'Campus', links };
+/** Détermine l'espace : un étudiant n'entre sur le campus qu'après une inscription confirmée. */
+function useCurrentSpace(pathname: string): Space {
+  const { user, hasRole } = useAuth();
+  const staff: Space | null = hasRole('ADMIN') ? 'admin' : hasRole('LECTURER') ? 'lecturer' : null;
+  const mine = useQuery(`space:${user?.id}:${pathname}`, () => (staff ? Promise.resolve([]) : enrollmentsApi.mine()));
+  const confirmed = mine.data?.some((e) => e.status === 'CONFIRMED');
+  // Tant que l'accès n'est pas ouvert, on surveille la confirmation du paiement.
+  const waiting = !staff && !confirmed;
+  const { reload } = mine;
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(reload, 4000);
+    return () => clearInterval(timer);
+  }, [waiting, reload]);
+  if (staff) return staff;
+  if (!mine.data) return mine.error ? 'candidate' : 'loading';
+  return confirmed ? 'student' : 'candidate';
 }
 
 export function AppLayout() {
-  const { user, isAdmin, hasRole } = useAuth();
+  const { user } = useAuth();
   const { pathname } = useLocation();
+  const space = useCurrentSpace(pathname);
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
 
-  const [home, reference] = SECTIONS;
-  const sections = [home, campusSection(hasRole), reference, ...(isAdmin ? [ADMIN_SECTION] : [])];
+  const sections = MENUS[space];
   return (
-    <div className="app">
+    <SpaceContext value={space}>
+    <div className={`app app-${space}`}>
       <a className="skip-link" href="#contenu">Aller au contenu</a>
       <header className="topbar">
         <Link to="/"><Logo /></Link>
@@ -64,6 +77,7 @@ export function AppLayout() {
 
       <aside className={`sidebar ${open ? 'sidebar-open' : ''}`}>
         <Link to="/" className="sidebar-logo"><Logo /></Link>
+        <p className="space-name">{SPACE_LABELS[space]}</p>
         <nav aria-label="Navigation principale">
           {sections.map((section) => (
             <div key={section.title ?? 'main'} className="nav-section">
@@ -77,10 +91,10 @@ export function AppLayout() {
         {user && (
           <div className="sidebar-user">
             <Link to="/account" title="Mon compte">
-              <span className="avatar">{user.email[0].toUpperCase()}</span>
+              <span className="avatar">{initials(user.email)}</span>
               <span className="sidebar-identity">
-                <strong>{user.email}</strong>
-                <small>{user.roles.map((r) => ROLE_LABELS[r]).join(', ')}</small>
+                <strong>{displayName(user.email)}</strong>
+                <small>{user.email}</small>
               </span>
             </Link>
             <IconButton label="Se déconnecter" onClick={() => void logout()}><LogOut /></IconButton>
@@ -90,5 +104,6 @@ export function AppLayout() {
 
       <main id="contenu" className="content" tabIndex={-1}><Outlet /></main>
     </div>
+    </SpaceContext>
   );
 }

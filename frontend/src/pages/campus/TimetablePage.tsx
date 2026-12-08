@@ -1,12 +1,10 @@
-import { Plus, Trash2 } from 'lucide-react';
+import { MapPin, Plus, Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { coursesApi, timetableApi } from '../../api/campus';
+import { coursesApi, timetableApi, type Session } from '../../api/campus';
 import { useAuth } from '../../auth/useAuth';
-import { Button, Code, EmptyState, ErrorAlert, IconButton, Loading, Modal, PageHeader, SelectField, TextField } from '../../ui';
+import { Button, EmptyState, ErrorAlert, IconButton, Loading, Modal, PageHeader, SelectField, TextField } from '../../ui';
+import { DAYS, todayIndex } from '../../ui/format';
 import { useAction, useQuery, useTitle } from '../../ui/hooks';
-import { Table } from './shared';
-
-const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 
 export function TimetablePage() {
   useTitle('Emploi du temps');
@@ -18,28 +16,42 @@ export function TimetablePage() {
   return (
     <>
       <PageHeader title="Emploi du temps" actions={isAdmin && <Button icon={<Plus />} onClick={() => setAdding(true)}>Planifier une séance</Button>}>
-        {isAdmin ? 'Les conflits de salle et d’enseignant sont refusés.' : 'Les séances de vos cours.'}
+        {isAdmin ? 'La semaine type du campus.' : 'Votre semaine type.'}
       </PageHeader>
       <ErrorAlert error={error ?? action.error} onRetry={reload} />
       {!data && !error && <Loading />}
       {data?.length === 0 && <EmptyState title="Aucune séance planifiée" />}
       {data && data.length > 0 && (
-        <Table head={['Jour', 'Horaire', 'Cours', 'Salle', '']}>
-          {data.map((s) => (
-            <tr key={s.id}>
-              <td>{DAYS[s.weekday]}</td>
-              <td className="nowrap">{s.startsAt} – {s.endsAt}</td>
-              <td><Code>{s.courseCode}</Code> {s.courseTitle}</td>
-              <td>{s.room}</td>
-              <td className="row-actions">
-                {isAdmin && <IconButton label={`Supprimer la séance ${s.courseCode}`} onClick={() => void action.run(async () => { await timetableApi.remove(s.id); reload(); })}><Trash2 /></IconButton>}
-              </td>
-            </tr>
-          ))}
-        </Table>
+        <Week sessions={data} onRemove={isAdmin ? (id) => void action.run(async () => { await timetableApi.remove(id); reload(); }) : undefined} />
       )}
       {adding && <SessionForm onClose={() => setAdding(false)} onSaved={reload} />}
     </>
+  );
+}
+
+/** La semaine en colonnes : une journée par colonne, les séances dans l'ordre. */
+function Week({ sessions, onRemove }: { sessions: Session[]; onRemove?: (id: string) => void }) {
+  const last = Math.max(4, ...sessions.map((s) => s.weekday));
+  return (
+    <div className="week" style={{ gridTemplateColumns: `repeat(${last + 1}, minmax(0, 1fr))` }}>
+      {DAYS.slice(0, last + 1).map((day, i) => {
+        const own = sessions.filter((s) => s.weekday === i).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+        return (
+          <section key={day} className={i === todayIndex() ? 'is-today' : undefined}>
+            <h2>{day}</h2>
+            {own.length === 0 && <p className="week-free">Libre</p>}
+            {own.map((s) => (
+              <article key={s.id}>
+                <p className="week-time">{s.startsAt} – {s.endsAt}</p>
+                <h3>{s.courseTitle}</h3>
+                <p className="week-room"><MapPin aria-hidden="true" />{s.room}</p>
+                {onRemove && <IconButton label={`Supprimer la séance ${s.courseCode} du ${day.toLowerCase()}`} onClick={() => onRemove(s.id)}><Trash2 /></IconButton>}
+              </article>
+            ))}
+          </section>
+        );
+      })}
+    </div>
   );
 }
 

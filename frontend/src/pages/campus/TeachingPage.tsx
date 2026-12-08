@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { attendanceApi, coursesApi, gradesApi } from '../../api/campus';
 import { useAuth } from '../../auth/useAuth';
 import { Button, EmptyState, ErrorAlert, Loading, PageHeader, useToast } from '../../ui';
+import { displayName } from '../../ui/format';
 import { useAction, useQuery, useTitle } from '../../ui/hooks';
 import { Table } from './shared';
 
@@ -17,7 +18,7 @@ export function TeachingPage() {
 
   return (
     <>
-      <PageHeader title="Notes et présences">Seuls les étudiants dont l’inscription est confirmée apparaissent.</PageHeader>
+      <PageHeader title="Notes et présences">Choisissez un cours, puis saisissez les notes ou faites l’appel.</PageHeader>
       <ErrorAlert error={courses.error} onRetry={courses.reload} />
       {courses.data?.length === 0 && <EmptyState title="Aucun cours ne vous est assigné" />}
       {selected && (
@@ -59,7 +60,7 @@ function Grades({ courseId }: { courseId: string }) {
         <Table head={['Étudiant', 'Note sur 20', '']}>
           {data.map((s) => (
             <tr key={s.studentId}>
-              <td>{s.studentEmail}</td>
+              <td><strong>{displayName(s.studentEmail)}</strong><br /><small className="muted">{s.studentEmail}</small></td>
               <td><input type="number" min={0} max={20} step={0.25} aria-label={`Note de ${s.studentEmail}`}
                 value={scores[s.studentId] ?? s.score ?? ''} onChange={(e) => setScores({ ...scores, [s.studentId]: e.target.value })} /></td>
               <td className="row-actions"><Button variant="secondary" disabled={!scores[s.studentId]} busy={action.busy} onClick={() => void publish(s.studentId)}>Publier</Button></td>
@@ -96,7 +97,7 @@ function RollCall({ courseId }: { courseId: string }) {
         <Table head={['Étudiant', 'Absent']}>
           {data.map((s) => (
             <tr key={s.studentId}>
-              <td>{s.studentEmail}</td>
+              <td><strong>{displayName(s.studentEmail)}</strong><br /><small className="muted">{s.studentEmail}</small></td>
               <td><input type="checkbox" aria-label={`${s.studentEmail} absent`} checked={isAbsent(s)} onChange={(e) => setAbsent({ ...absent, [s.studentId]: e.target.checked })} /></td>
             </tr>
           ))}

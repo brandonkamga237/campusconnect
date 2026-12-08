@@ -1,7 +1,7 @@
 import { reportsApi } from '../../api/campus';
-import { Code, ErrorAlert, Loading, PageHeader } from '../../ui';
-import { formatDateTime } from '../../ui/format';
+import { ErrorAlert, Loading, PageHeader } from '../../ui';
 import { useQuery, useTitle } from '../../ui/hooks';
+import { ActivityList } from './activity';
 import { Table, useRefresh } from './shared';
 
 export function ReportsPage() {
@@ -15,38 +15,30 @@ export function ReportsPage() {
   const s = data?.summary;
   return (
     <>
-      <PageHeader title="Rapports">Chiffres construits en direct à partir des événements du campus.</PageHeader>
+      <PageHeader title="Rapports">Les inscriptions, les encaissements et les résultats du campus.</PageHeader>
       <ErrorAlert error={error} onRetry={reload} />
       {!data && !error && <Loading />}
       {s && data && (
         <>
-          <section className="card">
-            <dl className="role-counts">
-              <div><dt>Étudiants</dt><dd>{s.students}</dd></div>
-              <div><dt>Enseignants</dt><dd>{s.lecturers}</dd></div>
-              <div><dt>Cours</dt><dd>{s.courses}</dd></div>
-              <div><dt>Inscrits</dt><dd>{s.enrollments.CONFIRMED}</dd></div>
-              <div><dt>En attente</dt><dd>{s.enrollments.PENDING_PAYMENT}</dd></div>
-              <div><dt>Encaissé</dt><dd>{s.revenue.toLocaleString('fr-FR')}</dd></div>
-              <div><dt>Moyenne</dt><dd>{s.averageScore ?? '—'}</dd></div>
-              <div><dt>Absences</dt><dd>{s.absences}</dd></div>
-            </dl>
-          </section>
+          <dl className="figures">
+            <div><dt>Étudiants</dt><dd>{s.students}</dd></div>
+            <div><dt>Enseignants</dt><dd>{s.lecturers}</dd></div>
+            <div><dt>Moyenne générale</dt><dd>{s.averageScore?.toLocaleString('fr-FR') ?? '—'}<small>/ 20</small></dd></div>
+            <div className="figure-strong"><dt>Encaissé</dt><dd>{s.revenue.toLocaleString('fr-FR')}<small>FCFA</small></dd></div>
+          </dl>
           <h2>Par cours</h2>
           <Table head={['Cours', 'Inscrits', 'Encaissé', 'Moyenne', 'Absences']}>
             {s.byCourse.map((c) => (
               <tr key={c.courseId}>
-                <td>{c.title}</td><td>{c.confirmed}</td><td className="nowrap">{c.revenue.toLocaleString('fr-FR')} FCFA</td>
-                <td>{c.average ?? '—'}</td><td>{c.absences}</td>
+                <td><strong>{c.title}</strong></td><td>{c.confirmed}</td><td className="nowrap">{c.revenue.toLocaleString('fr-FR')} FCFA</td>
+                <td>{c.average?.toLocaleString('fr-FR') ?? '—'}</td><td>{c.absences}</td>
               </tr>
             ))}
           </Table>
-          <h2>Derniers événements</h2>
-          <Table head={['Événement', 'Détail', 'Date']}>
-            {data.events.map((e) => (
-              <tr key={e.id}><td><Code>{e.type}</Code></td><td>{e.detail}</td><td className="nowrap">{formatDateTime(e.occurredAt)}</td></tr>
-            ))}
-          </Table>
+          <section className="panel">
+            <header><h2>Activité récente</h2></header>
+            <ActivityList events={data.events.slice(0, 12)} />
+          </section>
         </>
       )}
     </>

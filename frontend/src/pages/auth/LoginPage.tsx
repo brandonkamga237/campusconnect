@@ -80,6 +80,7 @@ export function LoginPage() {
         <Link to="/forgot-password">Mot de passe oublié ?</Link>
         <Link to="/register">Créer un compte étudiant</Link>
       </p>
+      <p className="staff-note">Enseignant ou personnel ? Votre compte est créé par l’administration.</p>
     </>
   );
 }

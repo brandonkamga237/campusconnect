@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { enrollmentsApi, money, paymentsApi, type Enrollment, type Invoice, type PaymentMethod } from '../../api/campus';
 import { useAuth } from '../../auth/useAuth';
 import { Button, ConfirmModal, EmptyState, ErrorAlert, Loading, Modal, PageHeader, SelectField, useToast } from '../../ui';
-import { formatDate } from '../../ui/format';
+import { displayName, formatDate } from '../../ui/format';
 import { useAction, useQuery, useTitle } from '../../ui/hooks';
 import { Table, Tag, useRefresh } from './shared';
 
@@ -29,7 +29,7 @@ export function EnrollmentsPage() {
 
   return (
     <>
-      <PageHeader title={title}>La facture arrive et la confirmation suit en quelques secondes après le paiement.</PageHeader>
+      <PageHeader title={title}>{isAdmin ? 'Qui suit quoi, et ce qui reste à encaisser.' : 'Réglez vos frais pour confirmer votre place.'}</PageHeader>
       <ErrorAlert error={error} onRetry={reload} />
       {!data && !error && <Loading />}
       {data?.enrollments.length === 0 && <EmptyState title="Aucune inscription">Choisissez un cours dans le catalogue.</EmptyState>}
@@ -40,7 +40,7 @@ export function EnrollmentsPage() {
             return (
               <tr key={e.id}>
                 <td><strong>{e.courseTitle}</strong></td>
-                {isAdmin && <td>{e.studentEmail}</td>}
+                {isAdmin && <td>{displayName(e.studentEmail)}</td>}
                 <td className="nowrap">{formatDate(e.createdAt)}</td>
                 <td className="nowrap">{money(e.fee)}</td>
                 <td>{invoice ? <>{PAID[invoice.status]}{invoice.reference && <small> · {invoice.reference}</small>}</> : '—'}</td>
