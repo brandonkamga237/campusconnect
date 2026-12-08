@@ -40,6 +40,8 @@ def _confirmed(db: Session, data: dict, _event: dict) -> None:
 
 
 def _cancelled(db: Session, data: dict, _event: dict) -> None:
+    if not data["matricule"]:  # dossier jamais devenu une inscription
+        return
     member = db.get(Member, data["studentId"])
     if member and (member.field_id, member.level_id) == (data["fieldId"], data["levelId"]):
         db.delete(member)

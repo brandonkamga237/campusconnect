@@ -37,8 +37,8 @@ export function RegisterPage() {
 
   return (
     <>
-      <h1>Créer un compte étudiant</h1>
-      <p className="lead">Les comptes enseignants et administrateurs sont créés par l’administration.</p>
+      <h1>Créer mon compte</h1>
+      <p className="lead">Un compte ne fait pas encore de vous un étudiant : vous déposerez ensuite votre dossier d’inscription.</p>
       <form onSubmit={submit} className="stack">
         <TextField label="Email" type="email" autoComplete="username" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} />
         {newPassword.inputs('Mot de passe')}

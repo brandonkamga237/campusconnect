@@ -57,7 +57,7 @@ export function CandidateHome() {
             </li>
           ))}
         </ol>
-        {!submitted && <Button className="btn-lg" onClick={() => setApplying(true)}>Faire ma demande d’inscription<ArrowRight aria-hidden="true" /></Button>}
+        {!submitted && <Button className="btn-lg" onClick={() => setApplying(true)}>M’inscrire à l’université<ArrowRight aria-hidden="true" /></Button>}
         {approved && <Link to="/payments" className="btn btn-primary btn-lg">Régler mes frais<ArrowRight aria-hidden="true" /></Link>}
       </section>
 
@@ -75,11 +75,15 @@ export function CandidateHome() {
   );
 }
 
-function ApplicationForm({ onClose, onSent }: { onClose: () => void; onSent: () => void }) {
+/** Le dossier d'inscription. Pour une réinscription, il reprend celui de l'année précédente (niveau à choisir). */
+export function ApplicationForm({ previous, onClose, onSent }: { previous?: Application; onClose: () => void; onSent: () => void }) {
   const { user } = useAuth();
   const toast = useToast();
   const action = useAction();
-  const [form, setForm] = useState({ fullName: displayName(user?.email), phone: '', lastDiploma: '', fieldId: '', levelId: '' });
+  const [form, setForm] = useState({
+    fullName: previous?.fullName ?? displayName(user?.email), phone: previous?.phone ?? '', lastDiploma: previous?.lastDiploma ?? '',
+    fieldId: previous?.fieldId ?? '', levelId: '',
+  });
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) =>
     setForm({ ...form, [key]: e.target.value, ...(key === 'fieldId' ? { levelId: '' } : {}) });
 
@@ -104,7 +108,7 @@ function ApplicationForm({ onClose, onSent }: { onClose: () => void; onSent: () 
   }
 
   return (
-    <Modal title="Ma demande d’inscription" onClose={onClose}>
+    <Modal title={previous ? 'Ma réinscription' : 'Mon dossier d’inscription'} onClose={onClose}>
       <form onSubmit={submit}>
         <div className="modal-body">
           <TextField label="Nom complet" required maxLength={200} value={form.fullName} onChange={set('fullName')} autoComplete="name" />

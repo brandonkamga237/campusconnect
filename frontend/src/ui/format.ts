@@ -7,7 +7,7 @@ export const formatDateTime = (iso: string | null) => (iso ? dateTime.format(new
 export const formatDate = (iso: string | null) => (iso ? date.format(new Date(iso)) : '—');
 
 export const ROLE_LABELS: Record<Role, string> = {
-  STUDENT: 'Étudiant',
+  STUDENT: 'Compte personnel',
   LECTURER: 'Enseignant',
   ADMIN: 'Administrateur',
 };
@@ -54,4 +54,11 @@ export function semesterDates(semester: 1 | 2, now = new Date()): { startsOn: st
   return semester === 1
     ? { startsOn: `${year}-10-05`, endsOn: `${year + 1}-01-29` }
     : { startsOn: `${year + 1}-02-15`, endsOn: `${year + 1}-06-25` };
+}
+
+/** L'année universitaire commence en août (même règle qu'enrollment-service). */
+export function academicYear(day = isoDay()) {
+  const [year, month] = day.split('-').map(Number);
+  const start = month >= 8 ? year : year - 1;
+  return `${start}-${start + 1}`;
 }

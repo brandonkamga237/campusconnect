@@ -95,8 +95,7 @@ ok("POST", "/api/auth/register", body={"email": student_email, "password": PASSW
 token = wait("email de vérification reçu", lambda: verification_token(student_email))
 ok("POST", "/api/auth/verify-email", body={"token": token})
 student = login(student_email)
-wait("student-service connaît le compte (user.*)", lambda: only(
-    ok("GET", f"/api/students?q={student_email}", admin)["content"], emailVerified=True))
+assert not ok("GET", f"/api/students?q={student_email}", admin)["content"], "un compte seul n'est pas un étudiant"
 
 faculty = ok("POST", "/api/faculties", admin, {"code": f"F{RUN}", "name": f"Faculté test {RUN}"})
 department = ok("POST", "/api/departments", admin,
@@ -118,6 +117,8 @@ for kind in ("REGISTRATION", "TRANCHE_1"):
     ok("POST", f"/api/payments/{bills[kind]['id']}/pay", student, {"method": "MOBILE_MONEY"})
 wait("inscription confirmée (payment.succeeded)", lambda: only(
     ok("GET", "/api/enrollments/mine", student), id=application["id"], status="ENROLLED"))
+wait("la personne devient étudiante, avec un matricule (enrollment.confirmed)", lambda: only(
+    ok("GET", f"/api/students?q={student_email}", admin)["content"], emailVerified=True, status="ACTIVE"))
 
 sheet = wait("grade-service connaît la classe (enrollment.confirmed)", lambda: (
     lambda r: r[1] if r[0] == 200 and r[1] else None)(call("GET", f"/api/grades/courses/{cid}", lecturer)))

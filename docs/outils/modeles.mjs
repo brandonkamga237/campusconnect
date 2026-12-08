@@ -29,6 +29,7 @@ export default {
     t('study_levels', col[0], 450, [['id', 'uuid', 'PK'], ['academic_cycle_id', 'uuid', 'FK'], ['code', 'unique', 'UK'], ['name', 'texte'], ['position', 'unique par cycle']], { ton: 'bleu' }),
     t('academic_cycles', col[1], 450, [['id', 'uuid', 'PK'], ['code', 'unique', 'UK'], ['name', 'texte'], ['description', 'texte'], ['status', 'texte']], { ton: 'bleu' }),
     t('field_cycles', col[2], 450, [['id', 'uuid', 'PK'], ['field_id', 'uuid', 'FK'], ['academic_cycle_id', 'uuid', 'FK'], ['status', 'texte']], { ton: 'bleu' }),
+    t('enrolments', col[3], 450, [['user_id', 'compte auth', 'PK'], ['enrollment_id', 'dossier'], ['matricule', 'texte'], ['full_name', 'texte'], ['field_name', 'filière'], ['level_code', 'niveau'], ['academic_year', 'année'], ['active', 'booléen'], ['last_event_at', 'timestamptz']], { ton: 'ambre' }),
     t('students', col[3], 140, [['user_id', 'compte auth', 'PK'], ['email', 'texte'], ['status', 'ACTIVE · DISABLED'], ['email_verified', 'booléen'], ['registered_at', 'timestamptz'], ['last_event_at', 'timestamptz'], ['updated_at', 'timestamptz']], { ton: 'ambre' }),
   ], [['faculties', 'departments'], ['departments', 'fields'], ['fields', 'field_cycles'], ['academic_cycles', 'field_cycles'], ['academic_cycles', 'study_levels']]),
 
@@ -39,7 +40,7 @@ export default {
   ], [['subjects', 'subject_results']]),
 
   'donnees-enrollment': modele('enrollment-service', 'Base enrollment_db — les dossiers d’inscription', [
-    t('applications', col[0], 140, [['id', 'uuid', 'PK'], ['student_id', 'uuid'], ['student_email', 'texte'], ['full_name', 'texte'], ['phone', 'texte'], ['last_diploma', 'texte'], ['field_id / name', 'filière'], ['level_id / code', 'niveau'], ['academic_year', 'ex. 2026-2027'], ['status', 'voir le cycle de vie'], ['reason', 'motif de refus'], ['registration_paid', 'booléen'], ['tranche1_paid', 'booléen']]),
+    t('applications', col[0], 140, [['id', 'uuid', 'PK'], ['student_id', 'uuid'], ['student_email', 'texte'], ['full_name', 'texte'], ['phone', 'texte'], ['last_diploma', 'texte'], ['field_id / name', 'filière'], ['level_id / code', 'niveau'], ['academic_year', 'ex. 2026-2027'], ['status', 'voir le cycle de vie'], ['reason', 'motif de refus'], ['registration_paid', 'booléen'], ['tranche1_paid', 'booléen'], ['matricule', 'donné à l’inscription']]),
     ...TECH(140, col[1]),
   ]),
 
