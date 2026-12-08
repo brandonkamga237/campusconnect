@@ -8,15 +8,15 @@ import { FACULTIES, PHOTO_CREDITS, UNIVERSITY } from '../university';
 
 const REASONS = [
   { title: 'Chaque étudiant est suivi', text: 'Présences et notes sont tenues matière par matière : une difficulté se voit tôt.' },
-  { title: 'Une évaluation sur toute l’année', text: 'Le contrôle continu compte pour 30 %, l’examen pour 70 %. Deux semestres, des crédits clairs.' },
+  { title: 'Une évaluation sur toute l’année', text: 'Le contrôle continu compte pour 30 %, la session normale pour 70 %. Deux semestres, des crédits clairs.' },
   { title: 'Un calendrier connu à l’avance', text: 'Les séances, leurs horaires et leurs salles sont fixés pour tout le semestre.' },
-  { title: 'Une pension en deux tranches', text: 'La première à l’inscription, la seconde plus tard dans l’année.' },
+  { title: 'Une pension en deux tranches', text: 'Chacune avec son échéance, annoncée dès le début de l’année.' },
 ];
 
 const ADMISSION = [
   { title: 'Créez votre compte', text: 'Un email et un mot de passe suffisent.' },
-  { title: 'Déposez votre dossier', text: 'Vous indiquez la filière, le niveau et votre dernier diplôme.' },
-  { title: 'Confirmez votre inscription', text: 'Une fois le dossier accepté, réglez les frais d’inscription et la première tranche.' },
+  { title: 'Déposez votre candidature', text: 'Identité, CNI, dernier diplôme et son justificatif, filière souhaitée ; puis les frais d’étude de dossier.' },
+  { title: 'Confirmez votre inscription', text: 'Une fois le dossier accepté, les frais d’inscription ouvrent votre espace étudiant.' },
 ];
 
 const SERVICES = [

@@ -47,6 +47,8 @@ const longDay = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeri
 const shortDay = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
 export const formatLongDay = (day: string) => longDay.format(parseDay(day));
 export const formatShortDay = (day: string) => shortDay.format(parseDay(day));
+/** Une date « AAAA-MM-JJ » (échéance), au format court habituel. */
+export const formatDay = (day: string | null) => (day ? date.format(parseDay(day)) : '—');
 
 /** Dates habituelles d'un semestre de l'année universitaire en cours (modifiables à la planification). */
 export function semesterDates(semester: 1 | 2, now = new Date()): { startsOn: string; endsOn: string } {

@@ -21,7 +21,7 @@ export function RegisterScreen({ navigation }: NativeStackScreenProps<AuthStackP
 
   return (
     <Screen>
-      <Muted>Les comptes enseignants et administrateurs sont créés par l’administration.</Muted>
+      <Muted>Étape 1 : créez votre compte. Le dossier de candidature (CNI, diplôme et justificatif) se dépose ensuite sur le site.</Muted>
       <EmailField value={email} onChangeText={setEmail} />
       {newPassword.inputs('Mot de passe')}
       <ErrorNote error={error} />

@@ -10,21 +10,45 @@ export interface Course {
 export type CourseInput = Omit<Course, 'id'>;
 export interface Performance { graded: number; average: number | null; successRate: number | null }
 
-export type ApplicationStatus = 'SUBMITTED' | 'APPROVED' | 'ENROLLED' | 'REJECTED' | 'CANCELLED';
+export type ApplicationStatus = 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'ENROLLED' | 'REJECTED' | 'CANCELLED';
+export type Diploma = 'BAC' | 'GCE_AL' | 'BTS_HND_DUT' | 'LICENCE' | 'MASTER';
+
+/** Diplômes acceptés et niveau d'entrée qu'ils ouvrent (règle vérifiée aussi par enrollment-service). */
+export const DIPLOMAS: Record<Diploma, { label: string; level: string }> = {
+  BAC: { label: 'Baccalauréat', level: 'L1' },
+  GCE_AL: { label: 'GCE A-Level', level: 'L1' },
+  BTS_HND_DUT: { label: 'BTS / HND / DUT', level: 'L3' },
+  LICENCE: { label: 'Licence', level: 'M1' },
+  MASTER: { label: 'Master', level: 'M2' },
+};
+export const BAC_SERIES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'TI'];
+export const MAX_DOCUMENT = 2 * 1024 * 1024;
+
+/** Le justificatif du diplôme, encodé en base64 pour voyager dans le JSON. */
+export interface DocumentUpload { fileName: string; contentType: string; data: string }
 export interface ApplicationInput {
-  fullName: string; phone: string; lastDiploma: string; fieldId: string; fieldName: string; levelId: string; levelCode: string;
+  firstName: string; lastName: string; phone: string; nationalId: string; diploma: Diploma; diplomaSeries: string | null;
+  fieldId: string; fieldName: string; levelId: string; levelCode: string;
+  /** Absent pour une réinscription. */
+  document?: DocumentUpload;
 }
-export interface Application extends ApplicationInput {
+export interface Application {
   id: string; studentId: string; studentEmail: string; academicYear: string; status: ApplicationStatus;
+  fullName: string; firstName: string | null; lastName: string | null; nationalId: string | null; phone: string;
+  diploma: Diploma | null; diplomaSeries: string | null; lastDiploma: string;
+  document: { fileName: string; contentType: string } | null;
+  fieldId: string; fieldName: string; levelId: string; levelCode: string;
   matricule: string | null; reason: string | null; createdAt: string;
 }
 
-export type FeeKind = 'REGISTRATION' | 'TRANCHE_1' | 'TRANCHE_2';
-export interface Fee { kind: FeeKind; label: string; amount: number }
+export type FeeKind = 'DOSSIER' | 'REGISTRATION' | 'TRANCHE_1' | 'TRANCHE_2';
+export interface Fee { kind: FeeKind; label: string; amount: number; dueDate: string | null }
 export interface Invoice extends Fee {
   id: string; enrollmentId: string; studentEmail: string; studentName: string;
   status: 'PENDING' | 'PAID' | 'CANCELLED' | 'REFUND_DUE'; method: string | null; reference: string | null; paidAt: string | null;
+  overdue: boolean;
 }
+export interface FeeSettings extends Record<FeeKind, number> { dueDates: { TRANCHE_1: string | null; TRANCHE_2: string | null } }
 export type PaymentMethod = 'MOBILE_MONEY' | 'CARD' | 'CASH';
 
 export interface Notification { id: string; title: string; message: string; read: boolean; createdAt: string }
@@ -75,11 +99,12 @@ export const enrollmentsApi = {
   reject: (id: string, reason: string) =>
     request<Application>(`/api/enrollments/${id}/reject`, { method: 'POST', body: { reason } }),
   cancel: (id: string) => request<void>(`/api/enrollments/${id}`, { method: 'DELETE' }),
+  document: (id: string) => request<Blob>(`/api/enrollments/${id}/document`, { as: 'blob' }),
 };
 
 export const paymentsApi = {
   fees: () => request<Fee[]>('/api/payments/fees'),
-  setFees: (body: Record<FeeKind, number>) => request<Fee[]>('/api/payments/fees', { method: 'PUT', body }),
+  setFees: (body: FeeSettings) => request<Fee[]>('/api/payments/fees', { method: 'PUT', body }),
   mine: () => request<Invoice[]>('/api/payments/mine'),
   all: () => request<Invoice[]>('/api/payments'),
   pay: (id: string, method: PaymentMethod) => request<Invoice>(`/api/payments/${id}/pay`, { method: 'POST', body: { method } }),

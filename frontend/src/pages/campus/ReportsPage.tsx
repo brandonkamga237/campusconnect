@@ -28,6 +28,7 @@ export function ReportsPage() {
           </dl>
           <h2>Encaissements</h2>
           <dl className="figures">
+            <div><dt>Frais d’étude de dossier</dt><dd>{s.revenueByKind.DOSSIER.toLocaleString('fr-FR')}<small>FCFA</small></dd></div>
             <div><dt>Frais d’inscription</dt><dd>{s.revenueByKind.REGISTRATION.toLocaleString('fr-FR')}<small>FCFA</small></dd></div>
             <div><dt>1re tranche</dt><dd>{s.revenueByKind.TRANCHE_1.toLocaleString('fr-FR')}<small>FCFA</small></dd></div>
             <div><dt>2e tranche</dt><dd>{s.revenueByKind.TRANCHE_2.toLocaleString('fr-FR')}<small>FCFA</small></dd></div>

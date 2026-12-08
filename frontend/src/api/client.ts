@@ -13,6 +13,8 @@ interface Options {
   form?: FormData;
   /** false : endpoint public, aucun jeton envoyé et un 401 n'est pas une session expirée. */
   auth?: boolean;
+  /** 'blob' : la réponse est un fichier (justificatif), pas du JSON. */
+  as?: 'json' | 'blob';
 }
 
 export async function request<T>(path: string, options: Options = {}): Promise<T> {
@@ -28,13 +30,14 @@ export async function request<T>(path: string, options: Options = {}): Promise<T
   }
 
   if (!response.ok) throw await toApiError(response);
+  if (options.as === 'blob') return (await response.blob()) as T;
   // 202 et 204 arrivent sans corps.
   const text = await response.text();
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
 async function send(path: string, options: Options, session: Session | null): Promise<Response> {
-  const headers: Record<string, string> = { Accept: 'application/json' };
+  const headers: Record<string, string> = { Accept: options.as === 'blob' ? '*/*' : 'application/json' };
   if (session) headers.Authorization = `Bearer ${session.accessToken}`;
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   try {

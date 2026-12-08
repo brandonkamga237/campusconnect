@@ -78,7 +78,7 @@ export function LoginPage() {
 
       <p className="auth-links">
         <Link to="/forgot-password">Mot de passe oublié ?</Link>
-        <Link to="/register">Créer un compte étudiant</Link>
+        <Link to="/register">Déposer ma candidature</Link>
       </p>
       <p className="staff-note">Enseignant ou personnel ? Votre compte est créé par l’administration.</p>
     </>

@@ -1,9 +1,9 @@
-import { Check, Settings2 } from 'lucide-react';
+import { Check, Settings2, TriangleAlert } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { enrollmentsApi, money, paymentsApi, type Fee, type FeeKind, type Invoice, type PaymentMethod } from '../../api/campus';
+import { enrollmentsApi, money, paymentsApi, type Fee, type FeeKind, type FeeSettings, type Invoice, type PaymentMethod } from '../../api/campus';
 import { useAuth } from '../../auth/useAuth';
 import { Button, EmptyState, ErrorAlert, Loading, Modal, PageHeader, SearchInput, SelectField, TextField, useToast } from '../../ui';
-import { formatDate } from '../../ui/format';
+import { formatDate, formatDay } from '../../ui/format';
 import { useAction, useQuery, useTitle } from '../../ui/hooks';
 import { Table, Tag, useRefresh } from './shared';
 
@@ -19,7 +19,14 @@ export function PaymentsPage() {
   return isAdmin ? <CashDesk /> : <MyFees />;
 }
 
-/** L'étudiant : trois versements, l'un après l'autre. */
+/** Ce qu'il reste à savoir d'un versement à payer : son échéance, ou son retard. */
+function dueNote(line: Partial<Invoice>) {
+  if (line.status !== 'PENDING') return null;
+  if (line.overdue) return <span className="late"><TriangleAlert aria-hidden="true" />En retard : échéance dépassée le {formatDay(line.dueDate!)}</span>;
+  return line.dueDate ? `À payer avant le ${formatDay(line.dueDate)}` : 'À payer';
+}
+
+/** L'étudiant : les frais d'étude, d'inscription, puis la pension en deux tranches. */
 function MyFees() {
   useTitle('Frais et paiements');
   const [paying, setPaying] = useState<Invoice | null>(null);
@@ -37,11 +44,12 @@ function MyFees() {
   return (
     <>
       <PageHeader title="Frais et paiements">
-        L’inscription et la 1re tranche ouvrent l’accès au campus. La 2e tranche se règle ensuite.
+        Les frais d’étude transmettent votre dossier, les frais d’inscription ouvrent votre espace étudiant.
+        La pension se règle ensuite en deux tranches, chacune avant son échéance.
       </PageHeader>
       <ErrorAlert error={error} onRetry={reload} />
       {!data && !error && <Loading />}
-      {data && data.invoices.length === 0 && <p className="muted">Vos factures seront créées dès que votre dossier sera validé. Voici les montants.</p>}
+      {data && data.invoices.length === 0 && <p className="muted">Vos factures seront créées avec votre dossier. Voici les montants.</p>}
       {groups.map((group) => {
         const application = data!.applications.find((a) => a.id === group.id);
         const firstPaid = group.lines.some((l) => l.kind === 'TRANCHE_1' && l.status === 'PAID');
@@ -50,11 +58,13 @@ function MyFees() {
             {groups.length > 1 && application && <h2>Année {application.academicYear} · {application.levelCode}</h2>}
             <ol className="fees">
               {group.lines.map((line, index) => (
-                <li key={line.kind} className={line.status === 'PAID' ? 'is-paid' : undefined}>
+                <li key={line.kind} className={line.status === 'PAID' ? 'is-paid' : line.overdue ? 'is-late' : undefined}>
                   <span className="enrol-mark" aria-hidden="true">{line.status === 'PAID' ? <Check /> : index + 1}</span>
                   <div>
                     <h2>{line.label}</h2>
-                    <p>{line.status === 'PAID' ? `Payé le ${formatDate(line.paidAt!)} · reçu ${line.reference}` : line.status === 'REFUND_DUE' ? 'À rembourser' : line.id ? 'À payer' : ''}</p>
+                    <p>{line.status === 'PAID' ? `Payé le ${formatDate(line.paidAt!)} · reçu ${line.reference}`
+                      : line.status === 'REFUND_DUE' ? 'À rembourser'
+                      : line.id ? dueNote(line) : line.dueDate ? `Échéance : ${formatDay(line.dueDate)}` : ''}</p>
                   </div>
                   <strong>{money(line.amount)}</strong>
                   {line.status === 'PENDING' && (
@@ -75,37 +85,41 @@ function MyFees() {
 function CashDesk() {
   useTitle('Paiements');
   const [search, setSearch] = useState('');
-  const [pendingOnly, setPendingOnly] = useState(true);
+  const [filter, setFilter] = useState<'pending' | 'late' | 'all'>('pending');
   const [paying, setPaying] = useState<Invoice | null>(null);
   const [editing, setEditing] = useState(false);
   const { data, error, reload } = useQuery('cash-desk', paymentsApi.all);
   useRefresh(reload, 5000);
   const rows = (data ?? []).filter((i) =>
-    (!pendingOnly || i.status === 'PENDING') && `${i.studentName} ${i.studentEmail}`.toLowerCase().includes(search.toLowerCase()));
+    (filter === 'all' || (filter === 'late' ? i.overdue : i.status === 'PENDING'))
+    && `${i.studentName} ${i.studentEmail}`.toLowerCase().includes(search.toLowerCase()));
+  const late = (data ?? []).filter((i) => i.overdue).length;
 
   return (
     <>
       <PageHeader title="Paiements" actions={<Button variant="secondary" icon={<Settings2 />} onClick={() => setEditing(true)}>Montants</Button>}>
-        Encaissez au guichet et suivez ce qui reste à payer.
+        Encaissez au guichet, suivez ce qui reste à payer et les échéances dépassées.
       </PageHeader>
       <div className="toolbar">
         <SearchInput value={search} onChange={setSearch} placeholder="Rechercher un étudiant" />
         <div className="segmented">
-          <button type="button" aria-pressed={pendingOnly} onClick={() => setPendingOnly(true)}>À payer</button>
-          <button type="button" aria-pressed={!pendingOnly} onClick={() => setPendingOnly(false)}>Toutes</button>
+          <button type="button" aria-pressed={filter === 'pending'} onClick={() => setFilter('pending')}>À payer</button>
+          <button type="button" aria-pressed={filter === 'late'} onClick={() => setFilter('late')}>En retard <span>{late || ''}</span></button>
+          <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>Toutes</button>
         </div>
       </div>
       <ErrorAlert error={error} onRetry={reload} />
       {!data && !error && <Loading />}
       {data && rows.length === 0 && <EmptyState title="Aucune facture ici" />}
       {rows.length > 0 && (
-        <Table head={['Étudiant', 'Versement', 'Montant', 'État', '']}>
+        <Table head={['Étudiant', 'Versement', 'Montant', 'Échéance', 'État', '']}>
           {rows.map((i) => (
             <tr key={i.id}>
               <td><strong>{i.studentName}</strong><br /><small className="muted">{i.studentEmail}</small></td>
               <td>{i.label}</td>
               <td className="nowrap">{money(i.amount)}</td>
-              <td>{STATUS[i.status]}{i.reference && <><br /><small className="muted">{i.reference}</small></>}</td>
+              <td className="nowrap">{i.dueDate ? formatDay(i.dueDate) : '—'}</td>
+              <td>{i.overdue ? <Tag tone="late">En retard</Tag> : STATUS[i.status]}{i.reference && <><br /><small className="muted">{i.reference}</small></>}</td>
               <td className="row-actions">{i.status === 'PENDING' && <Button variant="secondary" onClick={() => setPaying(i)}>Encaisser</Button>}</td>
             </tr>
           ))}
@@ -117,7 +131,7 @@ function CashDesk() {
   );
 }
 
-function PayModal({ invoice, counter, onClose, onPaid }: { invoice: Invoice; counter?: boolean; onClose: () => void; onPaid: () => void }) {
+export function PayModal({ invoice, counter, onClose, onPaid }: { invoice: Invoice; counter?: boolean; onClose: () => void; onPaid: () => void }) {
   const [method, setMethod] = useState<PaymentMethod>(counter ? 'CASH' : 'MOBILE_MONEY');
   const action = useAction();
   const toast = useToast();
@@ -150,27 +164,38 @@ function PayModal({ invoice, counter, onClose, onPaid }: { invoice: Invoice; cou
 function FeesForm({ onClose }: { onClose: () => void }) {
   const fees = useQuery('fees', paymentsApi.fees);
   const [values, setValues] = useState<Partial<Record<FeeKind, string>>>({});
+  const [days, setDays] = useState<Partial<Record<FeeKind, string>>>({});
   const action = useAction();
   const toast = useToast();
   const value = (f: Fee) => values[f.kind] ?? String(f.amount);
+  const day = (f: Fee) => days[f.kind] ?? f.dueDate ?? '';
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const body = Object.fromEntries(fees.data!.map((f) => [f.kind, Number(value(f))])) as Record<FeeKind, number>;
+    const due = (kind: FeeKind) => day(fees.data!.find((f) => f.kind === kind)!) || null;
+    const body = {
+      ...Object.fromEntries(fees.data!.map((f) => [f.kind, Number(value(f))])),
+      dueDates: { TRANCHE_1: due('TRANCHE_1'), TRANCHE_2: due('TRANCHE_2') },
+    } as FeeSettings;
     if (await action.run(async () => { await paymentsApi.setFees(body); })) {
-      toast('Montants enregistrés.');
+      toast('Montants et échéances enregistrés.');
       onClose();
     }
   }
   return (
-    <Modal title="Montants de la scolarité" onClose={onClose}>
+    <Modal title="Montants et échéances" onClose={onClose}>
       <form onSubmit={submit}>
-        <div className="modal-body">
+        <div className="modal-body stack">
           {!fees.data && <Loading />}
           {fees.data?.map((f) => (
-            <TextField key={f.kind} label={`${f.label} (FCFA)`} type="number" min={1} required value={value(f)}
-              onChange={(e) => setValues({ ...values, [f.kind]: e.target.value })} />
+            <div key={f.kind} className={f.kind.startsWith('TRANCHE') ? 'form-pair' : undefined}>
+              <TextField label={`${f.label} (FCFA)`} type="number" min={1} required value={value(f)}
+                onChange={(e) => setValues({ ...values, [f.kind]: e.target.value })} />
+              {f.kind.startsWith('TRANCHE') && (
+                <TextField label="Échéance" type="date" value={day(f)} onChange={(e) => setDays({ ...days, [f.kind]: e.target.value })} />
+              )}
+            </div>
           ))}
-          <p className="muted">Les factures déjà émises ne changent pas.</p>
+          <p className="muted">Un nouveau montant vaut pour les factures créées ensuite. Une nouvelle échéance s’applique aussi aux tranches pas encore payées ; une fois dépassée, l’étudiant reçoit un rappel.</p>
           <ErrorAlert error={fees.error ?? action.error} />
         </div>
         <footer>

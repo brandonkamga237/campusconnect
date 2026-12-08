@@ -20,7 +20,7 @@ export function TeachingPage() {
 
   return (
     <>
-      <PageHeader title={title}>Contrôle continu sur 30 %, examen sur 70 %. La note finale se calcule seule.</PageHeader>
+      <PageHeader title={title}>Contrôle continu (CC) sur 30 %, session normale (SN) sur 70 %. La note finale se calcule seule.</PageHeader>
       <ErrorAlert error={courses.error} onRetry={courses.reload} />
       {!courses.data && !courses.error && <Loading />}
       {courses.data?.length === 0 && <EmptyState title="Aucune matière ne vous est confiée" />}
@@ -77,12 +77,12 @@ function ClassList({ courseId }: { courseId: string }) {
       {data?.length === 0 && <EmptyState title="Aucun étudiant inscrit">Les étudiants apparaissent dès que leur inscription est confirmée.</EmptyState>}
       {data && data.length > 0 && (
         <>
-          <Table head={['Étudiant', 'Contrôle continu', 'Examen', 'Note finale', 'Présences', '']}>
+          <Table head={['Étudiant', 'CC', 'SN', 'Note finale', 'Présences', '']}>
             {data.map((row) => (
               <tr key={row.studentId}>
                 <td><strong>{row.studentName}</strong><br /><small className="muted">{row.studentEmail}</small></td>
                 <td>{input(row, 'ca', 'Contrôle continu')}</td>
-                <td>{input(row, 'exam', 'Examen')}</td>
+                <td>{input(row, 'exam', 'Session normale')}</td>
                 <td className={row.final !== null && row.final < 10 ? 'fail' : undefined}><strong>{row.final?.toLocaleString('fr-FR') ?? '—'}</strong></td>
                 <td className="nowrap">{row.sessions ? `${row.present} / ${row.sessions}` : '—'}</td>
                 <td className="row-actions"><Button variant="ghost" onClick={() => setViewing(row)}>Suivi</Button></td>
@@ -107,7 +107,7 @@ function StudentModal({ student, onClose }: { student: Row; onClose: () => void 
         <p className="muted">{student.studentEmail}</p>
         <dl className="role-counts">
           <div><dt>Contrôle continu</dt><dd>{student.ca ?? '—'}</dd></div>
-          <div><dt>Examen</dt><dd>{student.exam ?? '—'}</dd></div>
+          <div><dt>Session normale</dt><dd>{student.exam ?? '—'}</dd></div>
           <div><dt>Note finale</dt><dd>{student.final ?? '—'}</dd></div>
         </dl>
         <h3>Assiduité</h3>

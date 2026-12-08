@@ -8,7 +8,7 @@ import { useNewPassword } from './NewPassword';
 import { ResendVerification } from './VerifyEmailPage';
 
 export function RegisterPage() {
-  useTitle('Créer un compte');
+  useTitle('Déposer ma candidature');
   const [email, setEmail] = useState('');
   const [registered, setRegistered] = useState<string | null>(null);
   const newPassword = useNewPassword();
@@ -37,8 +37,8 @@ export function RegisterPage() {
 
   return (
     <>
-      <h1>Créer mon compte</h1>
-      <p className="lead">Un compte ne fait pas encore de vous un étudiant : vous déposerez ensuite votre dossier d’inscription.</p>
+      <h1>Déposer ma candidature</h1>
+      <p className="lead">Étape 1 : créez votre compte. Vous déposerez ensuite votre dossier (identité, CNI, diplôme et son justificatif, filière souhaitée).</p>
       <form onSubmit={submit} className="stack">
         <TextField label="Email" type="email" autoComplete="username" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} />
         {newPassword.inputs('Mot de passe')}

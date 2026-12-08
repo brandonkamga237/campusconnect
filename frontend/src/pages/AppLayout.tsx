@@ -31,7 +31,7 @@ const MENUS: Record<Space, Section[]> = {
     link('/notifications', 'Notifications', Bell)] }],
   admin: [
     { title: null, links: [link('/', 'Vue d’ensemble', House), link('/reports', 'Rapports', ChartColumn)] },
-    { title: 'Scolarité', links: [link('/enrollments', 'Dossiers d’inscription', ClipboardList), link('/payments', 'Paiements', CreditCard),
+    { title: 'Scolarité', links: [link('/enrollments', 'Dossiers de candidature', ClipboardList), link('/payments', 'Paiements', CreditCard),
       link('/users', 'Comptes', Users)] },
     { title: 'Enseignement', links: [link('/courses', 'Matières', Library), link('/timetable', 'Emploi du temps', CalendarDays),
       link('/rollcall', 'Appel', ClipboardCheck), link('/teaching', 'Classes et notes', PenLine)] },

@@ -61,6 +61,12 @@ const MESSAGES: Record<string, string> = {
   INVALID_SORT: 'Ce tri n’est pas possible.',
   // campus
   ALREADY_APPLIED: 'Vous avez déjà un dossier pour cette année.',
+  LEVEL_NOT_ALLOWED: 'Ce diplôme ne donne pas accès à ce niveau.',
+  NATIONAL_ID_TAKEN: 'Un dossier en cours utilise déjà ce numéro de CNI.',
+  DOCUMENT_TOO_LARGE: 'Le justificatif ne doit pas dépasser 2 Mo.',
+  DOCUMENT_NOT_FOUND: 'Ce dossier n’a pas de justificatif.',
+  PAYLOAD_TOO_LARGE: 'Le fichier envoyé est trop lourd.',
+  DUE_DATES_ORDER: 'La 2e tranche ne peut pas échoir avant la 1re.',
   ALREADY_DECIDED: 'Ce dossier a déjà été traité.',
   ENROLLMENT_NOT_FOUND: 'Ce dossier est introuvable.',
   ENROLLED_CANNOT_WITHDRAW: 'Seule l’administration peut annuler une inscription confirmée.',
