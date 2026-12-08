@@ -56,7 +56,11 @@ function ClassBoard({ classroom }: { classroom: TeacherClass }) {
   const sessionsHeld = allPresence.reduce((n, p) => n + p.sessions, 0);
   const presentCount = allPresence.reduce((n, p) => n + p.present, 0);
   const finals = data.marks.flat().map((m) => m.final).filter((f): f is number => f !== null);
-  const missingMarks = data.marks.flat().filter((m) => m.ca === null || m.exam === null).length;
+  // Seulement le semestre en cours (le 1er d'août à janvier) : les matières du suivant n'ont pas encore de notes.
+  const month = new Date().getMonth();
+  const semester = month >= 7 || month === 0 ? 1 : 2;
+  const missingMarks = data.marks.filter((_marks, i) => classroom.courses[i].semester === semester).flat()
+    .filter((m) => m.ca === null || m.exam === null).length;
   const todays = data.meetings.filter((m) => m.day === today);
   const missed = data.meetings.filter((m) => !m.called && m.state === 'CLOSED').reverse();
   const toCall = data.meetings.filter((m) => !m.called && m.state === 'OPEN');
@@ -89,7 +93,7 @@ function ClassBoard({ classroom }: { classroom: TeacherClass }) {
         <div><dt>Étudiants</dt><dd>{students.size}</dd></div>
         <div><dt>Présence</dt><dd>{number(pct(presentCount, sessionsHeld))}<small>{sessionsHeld ? '%' : ''}</small></dd></div>
         <div><dt>Moyenne de la classe</dt><dd>{number(avg(finals))}<small>{finals.length ? '/ 20' : ''}</small></dd></div>
-        <div className={missingMarks ? 'figure-strong' : undefined}><dt>Notes à saisir</dt><dd>{missingMarks}</dd></div>
+        <div className={missingMarks ? 'figure-strong' : undefined}><dt>Notes à saisir (semestre {semester})</dt><dd>{missingMarks}</dd></div>
         <div className={missed.length + toCall.length ? 'figure-strong' : undefined}><dt>Appels à faire</dt><dd>{toCall.length + missed.length}</dd></div>
       </dl>
 

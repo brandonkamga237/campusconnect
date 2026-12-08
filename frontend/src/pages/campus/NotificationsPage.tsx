@@ -39,11 +39,16 @@ export function NotificationsPage() {
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [clearing, setClearing] = useState<'read' | 'all' | null>(null);
   const action = useAction();
-  const { data, error, reload } = useQuery('notifications', () => notificationsApi.mine());
+  // La liste montre les 200 plus récentes ; le nombre de non lues, lui, compte tout.
+  const { data, error, reload } = useQuery('notifications', async () => {
+    const [items, { count }] = await Promise.all([notificationsApi.mine(), notificationsApi.unread()]);
+    return Object.assign(items, { unread: count });
+  });
   useRefresh(reload, 10000);
 
   const run = (work: () => Promise<unknown>) => action.run(async () => { await work(); reload(); changed(); });
-  const unread = data?.filter((n) => !n.read).length ?? 0;
+  const unread = data?.unread ?? 0;
+  const total = data ? `${data.length}${data.length >= 200 ? '+' : ''}` : '';
   const shown = (data ?? []).filter((n) => !unreadOnly || !n.read);
   const groups = new Map<string, Notification[]>();
   for (const n of shown) {
@@ -67,7 +72,7 @@ export function NotificationsPage() {
         {unread ? `${unread} non lue${unread > 1 ? 's' : ''}. ` : 'Tout est lu. '}Cliquez sur une notification pour ouvrir la page concernée.
       </PageHeader>
       <div className="segmented">
-        <button type="button" aria-pressed={!unreadOnly} onClick={() => setUnreadOnly(false)}>Toutes <span>{data?.length ?? ''}</span></button>
+        <button type="button" aria-pressed={!unreadOnly} onClick={() => setUnreadOnly(false)}>Toutes <span>{total}</span></button>
         <button type="button" aria-pressed={unreadOnly} onClick={() => setUnreadOnly(true)}>Non lues <span>{unread || ''}</span></button>
       </div>
       <ErrorAlert error={error ?? action.error} onRetry={reload} />
