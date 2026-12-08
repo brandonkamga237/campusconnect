@@ -1,10 +1,12 @@
-import { ArrowRight, CreditCard, ScanFace, Trophy } from 'lucide-react';
+import { ArrowRight, CreditCard, GraduationCap, ScanFace, Trophy } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { authApi } from '../../api/auth';
-import { coursesApi, enrollmentsApi, gradesApi, money, paymentsApi, timetableApi } from '../../api/campus';
-import { Code, ErrorAlert, Loading } from '../../ui';
-import { addDays, displayName, isoDay } from '../../ui/format';
+import { coursesApi, enrollmentsApi, gradesApi, money, paymentsApi, timetableApi, type Application } from '../../api/campus';
+import { Button, Code, ErrorAlert, Loading } from '../../ui';
+import { academicYear, addDays, displayName, isoDay } from '../../ui/format';
 import { useQuery } from '../../ui/hooks';
+import { ApplicationForm } from './CandidateHome';
 import { NextSession, nextSession } from './NextSession';
 
 export function StudentHome() {
@@ -14,21 +16,26 @@ export function StudentHome() {
     ]);
     const mine = applications.find((a) => a.status === 'ENROLLED')!;
     const courses = await coursesApi.list({ fieldId: mine.fieldId, levelId: mine.levelId });
-    return { mine, courses, sessions, due: invoices.filter((i) => i.status === 'PENDING'), marks, me };
+    return { applications, mine, courses, sessions, due: invoices.filter((i) => i.status === 'PENDING'), marks, me };
   });
   if (!data) return error ? <ErrorAlert error={error} onRetry={reload} /> : <Loading />;
 
   const amount = data.due.reduce((sum, i) => sum + i.amount, 0);
+  // Après une réinscription, des versements de deux années peuvent attendre : on précise alors l'année.
+  const severalYears = new Set(data.due.map((i) => i.enrollmentId)).size > 1;
+  const dueLabels = data.due.map((i) => i.label.toLowerCase()
+    + (severalYears ? ` (${data.applications.find((a) => a.id === i.enrollmentId)?.academicYear})` : ''));
   const graded = data.marks.filter((m) => m.ca !== null || m.exam !== null);
   return (
     <>
-      <p className="classroom">{data.mine.fieldName} · {data.mine.levelCode} · {data.mine.academicYear}</p>
+      <p className="classroom">Matricule {data.mine.matricule} · {data.mine.fieldName} · {data.mine.levelCode} · {data.mine.academicYear}</p>
+      <Reenrolment applications={data.applications} previous={data.mine} onSent={reload} />
       <div className="home-top">
         <NextSession session={nextSession(data.sessions)} />
         <section className={`due ${amount ? 'due-open' : ''}`}>
           <p className="ticket-label"><CreditCard aria-hidden="true" />Pension</p>
           <strong>{amount ? money(amount) : 'Tout est réglé'}</strong>
-          <p>{amount ? `Reste à payer : ${data.due.map((i) => i.label.toLowerCase()).join(', ')}.` : 'Aucune facture en attente.'}</p>
+          <p>{amount ? `Reste à payer : ${dueLabels.join(', ')}.` : 'Aucune facture en attente.'}</p>
           <Link to="/payments" className={amount ? 'btn btn-primary' : undefined}>{amount ? 'Payer' : 'Mes reçus'}</Link>
         </section>
       </div>
@@ -63,5 +70,30 @@ export function StudentHome() {
         </Link>
       )}
     </>
+  );
+}
+
+/** Quand une nouvelle année commence, l'étudiant dépose un nouveau dossier ; son matricule ne change pas. */
+function Reenrolment({ applications, previous, onSent }: { applications: Application[]; previous: Application; onSent: () => void }) {
+  const [applying, setApplying] = useState(false);
+  const year = academicYear();
+  if (previous.academicYear >= year) return null;
+  const current = applications.find((a) => a.academicYear === year && a.status !== 'CANCELLED');
+  const waiting = current?.status === 'SUBMITTED';
+  const accepted = current?.status === 'APPROVED';
+  return (
+    <section className="nudge">
+      <GraduationCap aria-hidden="true" />
+      <span>
+        <strong>Réinscription {year}</strong>
+        {waiting ? 'Votre dossier est à l’étude.'
+          : accepted ? 'Votre dossier est accepté : réglez les frais d’inscription et la 1re tranche.'
+          : current?.status === 'REJECTED' ? `Dossier non retenu : ${current.reason}. Vous pouvez en déposer un nouveau.`
+          : 'La nouvelle année est ouverte. Déposez votre dossier pour continuer.'}
+      </span>
+      {accepted && <Link to="/payments" className="btn btn-primary">Payer</Link>}
+      {!waiting && !accepted && <Button onClick={() => setApplying(true)}>Me réinscrire</Button>}
+      {applying && <ApplicationForm previous={previous} onClose={() => setApplying(false)} onSent={onSent} />}
+    </section>
   );
 }

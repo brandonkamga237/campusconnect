@@ -15,7 +15,8 @@ export interface ApplicationInput {
   fullName: string; phone: string; lastDiploma: string; fieldId: string; fieldName: string; levelId: string; levelCode: string;
 }
 export interface Application extends ApplicationInput {
-  id: string; studentEmail: string; academicYear: string; status: ApplicationStatus; reason: string | null; createdAt: string;
+  id: string; studentId: string; studentEmail: string; academicYear: string; status: ApplicationStatus;
+  matricule: string | null; reason: string | null; createdAt: string;
 }
 
 export type FeeKind = 'REGISTRATION' | 'TRANCHE_1' | 'TRANCHE_2';
