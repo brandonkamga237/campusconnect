@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  express:
+    name: Services Express
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+
+  fastapi:
+    name: Services FastAPI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: shared/python/requirements*.txt }
+      - run: pip install -r shared/python/requirements-dev.txt
+      - name: Lint
+        run: ruff check --config shared/python/ruff.toml shared/python grade-service attendance-service timetable-service reporting-service
+      - name: Tests
+        run: |
+          for service in grade attendance timetable reporting; do
+            (cd "$service-service" && pytest -q)
+          done
+
+  auth:
+    name: auth-service
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: authservice }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: authservice/requirements*.txt }
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - name: Tests unitaires, API, contrat et PostgreSQL réel
+        env:
+          AUTH_TEST_POSTGRES: "1"
+        run: pytest -q --cov=app --cov-report=term
+
+  java:
+    name: Java (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [config-server, discovery-server, api-gateway, student-service]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17, cache: maven }
+      - run: ./mvnw -B -ntp verify
+        working-directory: ${{ matrix.service }}
+
+  frontend:
+    name: Interface web
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: frontend }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+
+  monitoring:
+    name: Configuration Prometheus et Compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose --profile monitoring config -q
+      - run: >-
+          docker run --rm -v "$PWD/monitoring:/etc/prometheus:ro" --entrypoint promtool
+          prom/prometheus:v3.5.0 check config /etc/prometheus/prometheus.yml
+
+  e2e:
+    name: Parcours complet (Docker Compose)
+    needs: [express, fastapi, auth, java, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: ./scripts/e2e.sh
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: rapports-e2e, path: reports/ }
