@@ -41,6 +41,7 @@ HANDLERS = {
 def students_of(db: Session, course_id: str, user: User) -> list[Enrolled]:
     """Les inscrits d'un cours, pour un administrateur ou l'enseignant du cours."""
     rows = list(db.scalars(select(Enrolled).where(Enrolled.course_id == course_id).order_by(Enrolled.student_email)))
-    if not user.is_admin and not any(r.teacher_id == user.id for r in rows):
+    # Un cours sans inscrit renvoie une liste vide : il n'y a rien à protéger ni à modifier.
+    if rows and not user.is_admin and not any(r.teacher_id == user.id for r in rows):
         raise ApiError(403, "FORBIDDEN", "You do not teach this course")
     return rows
