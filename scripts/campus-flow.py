@@ -77,13 +77,14 @@ def only(items, **match):
 
 
 print(f"Parcours campus sur {BASE}")
-wait("la gateway route vers tous les services", lambda: all(
-    call("GET", path)[0] in (200, 401) for path in
-    ("/api/auth/ping", "/api/faculties", "/api/courses", "/api/enrollments/mine", "/api/payments/mine",
-     "/api/notifications/mine", "/api/grades/mine", "/api/attendance/mine", "/api/timetable", "/api/reports/summary")),
-    seconds=240)
-
+wait("auth-service joignable", lambda: call("GET", "/api/auth/ping")[0] == 200, seconds=240)
 admin = login(os.getenv("ADMIN_EMAIL", "admin@campusconnect.dev"), os.getenv("ADMIN_PASSWORD", "Admin123!"))
+# Avec un jeton valide : un 200 prouve que la gateway a trouvé le service dans Eureka.
+for path in ("/api/faculties", "/api/students", "/api/courses", "/api/enrollments/mine", "/api/payments/mine",
+             "/api/notifications/mine", "/api/grades/mine", "/api/attendance/mine", "/api/timetable",
+             "/api/reports/summary"):
+    wait(path, lambda: call("GET", path, admin)[0] == 200, seconds=240)
+
 lecturer_email, student_email = f"prof{RUN}@campusconnect.dev", f"etudiant{RUN}@campusconnect.dev"
 lecturer_id = ok("POST", "/api/auth/users", admin,
                  {"email": lecturer_email, "password": PASSWORD, "roles": ["LECTURER"]})["id"]

@@ -216,6 +216,9 @@ async function connectBroker(name, service, stopping) {
   connection.on('close', lost);
 
   const channel = await connection.createConfirmChannel();
+  // Une erreur de canal ne doit pas arrêter le service : on referme la connexion pour repartir proprement.
+  channel.on('error', (error) => log(name, `canal RabbitMQ : ${error.message}`));
+  channel.on('close', () => connection.close().catch(() => {}));
   await channel.assertExchange(EXCHANGE, 'topic', { durable: true });
 
   const keys = Object.keys(service.handlers);
