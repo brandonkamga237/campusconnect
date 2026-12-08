@@ -1,0 +1,66 @@
+{
+  "description": "Tous les événements métier échangés sur RabbitMQ (exchange topic campusconnect.events). Chaque exemple fixe les champs que le producteur doit envoyer et que les consommateurs peuvent lire. Les tests des producteurs comparent leurs messages à ces exemples ; les tests des consommateurs rejouent ces exemples.",
+  "envelope": { "eventId": "uuid", "type": "routing key", "version": 1, "occurredAt": "date-time", "data": "objet ci-dessous" },
+  "events": {
+    "user.registered": {
+      "producer": "auth-service",
+      "consumers": ["student-service", "notification-service", "reporting-service"],
+      "data": { "userId": "00000000-0000-0000-0000-0000000000c3", "email": "student@campusconnect.dev", "roles": ["STUDENT"], "status": "ACTIVE", "emailVerified": false }
+    },
+    "user.email-verified": {
+      "producer": "auth-service",
+      "consumers": ["student-service", "reporting-service"],
+      "data": { "userId": "00000000-0000-0000-0000-0000000000c3", "email": "student@campusconnect.dev", "roles": ["STUDENT"], "status": "ACTIVE", "emailVerified": true }
+    },
+    "user.updated": {
+      "producer": "auth-service",
+      "consumers": ["student-service", "reporting-service"],
+      "data": { "userId": "00000000-0000-0000-0000-0000000000c3", "email": "student@campusconnect.dev", "roles": ["STUDENT"], "status": "DISABLED", "emailVerified": true }
+    },
+    "course.created": {
+      "producer": "course-service",
+      "consumers": ["enrollment-service", "timetable-service", "reporting-service"],
+      "data": { "courseId": "00000000-0000-0000-0000-00000000c001", "code": "INF301", "title": "Architecture microservices", "capacity": 30, "fee": 25000, "teacherId": "00000000-0000-0000-0000-0000000000b2", "teacherEmail": "lecturer@campusconnect.dev", "status": "OPEN" }
+    },
+    "course.updated": {
+      "producer": "course-service",
+      "consumers": ["enrollment-service", "grade-service", "attendance-service", "timetable-service", "reporting-service"],
+      "data": { "courseId": "00000000-0000-0000-0000-00000000c001", "code": "INF301", "title": "Architecture microservices", "capacity": 40, "fee": 25000, "teacherId": "00000000-0000-0000-0000-0000000000b2", "teacherEmail": "lecturer@campusconnect.dev", "status": "OPEN" }
+    },
+    "enrollment.created": {
+      "producer": "enrollment-service",
+      "consumers": ["payment-service", "notification-service", "reporting-service"],
+      "data": { "enrollmentId": "00000000-0000-0000-0000-00000000e001", "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "courseId": "00000000-0000-0000-0000-00000000c001", "courseCode": "INF301", "courseTitle": "Architecture microservices", "teacherId": "00000000-0000-0000-0000-0000000000b2", "fee": 25000, "status": "PENDING_PAYMENT" }
+    },
+    "enrollment.confirmed": {
+      "producer": "enrollment-service",
+      "consumers": ["grade-service", "attendance-service", "timetable-service", "notification-service", "reporting-service"],
+      "data": { "enrollmentId": "00000000-0000-0000-0000-00000000e001", "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "courseId": "00000000-0000-0000-0000-00000000c001", "courseCode": "INF301", "courseTitle": "Architecture microservices", "teacherId": "00000000-0000-0000-0000-0000000000b2", "fee": 25000, "status": "CONFIRMED" }
+    },
+    "enrollment.cancelled": {
+      "producer": "enrollment-service",
+      "consumers": ["payment-service", "grade-service", "attendance-service", "timetable-service", "notification-service", "reporting-service"],
+      "data": { "enrollmentId": "00000000-0000-0000-0000-00000000e001", "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "courseId": "00000000-0000-0000-0000-00000000c001", "courseCode": "INF301", "courseTitle": "Architecture microservices", "teacherId": "00000000-0000-0000-0000-0000000000b2", "fee": 25000, "status": "CANCELLED" }
+    },
+    "payment.succeeded": {
+      "producer": "payment-service",
+      "consumers": ["enrollment-service", "notification-service", "reporting-service"],
+      "data": { "paymentId": "00000000-0000-0000-0000-00000000a001", "enrollmentId": "00000000-0000-0000-0000-00000000e001", "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "courseId": "00000000-0000-0000-0000-00000000c001", "courseTitle": "Architecture microservices", "amount": 25000, "method": "MOBILE_MONEY", "reference": "PAY-7F3A9C21" }
+    },
+    "grade.published": {
+      "producer": "grade-service",
+      "consumers": ["course-service", "notification-service", "reporting-service"],
+      "data": { "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "courseId": "00000000-0000-0000-0000-00000000c001", "courseTitle": "Architecture microservices", "score": 15.5 }
+    },
+    "attendance.absence-recorded": {
+      "producer": "attendance-service",
+      "consumers": ["notification-service", "reporting-service"],
+      "data": { "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "courseId": "00000000-0000-0000-0000-00000000c001", "courseTitle": "Architecture microservices", "day": "2026-12-08" }
+    },
+    "timetable.session-scheduled": {
+      "producer": "timetable-service",
+      "consumers": ["reporting-service"],
+      "data": { "sessionId": "00000000-0000-0000-0000-000000005001", "courseId": "00000000-0000-0000-0000-00000000c001", "courseTitle": "Architecture microservices", "weekday": 0, "startsAt": "08:00", "endsAt": "10:00", "room": "B12" }
+    }
+  }
+}
