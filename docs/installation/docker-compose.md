@@ -21,6 +21,18 @@ docker compose up -d --build
 
 Le premier lancement télécharge images et dépendances : comptez plusieurs minutes. Les suivants sont rapides.
 
+Aucun profil n'est nécessaire ; `--profile monitoring` ajoute seulement Prometheus et Grafana.
+
+## Données de démonstration
+
+Le service `seed` remplit le campus au premier démarrage puis s'arrête (`Exited (0)` est normal). Aux démarrages suivants, il voit que tout est là et ne change rien. Pour une base vide :
+
+```bash
+SEED_DEMO=false docker compose up -d
+```
+
+Ses comptes ont un mot de passe connu : à désactiver hors d'une démonstration.
+
 ```bash
 docker compose ps                    # état ; tout doit devenir "healthy" ou "running"
 ./scripts/campus-flow.py             # vérifie que tous les services communiquent

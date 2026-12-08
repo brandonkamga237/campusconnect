@@ -15,11 +15,11 @@ Durée : environ 10 minutes. La pile doit être démarrée ([Docker Compose](ins
 
 ## Préparer
 
-```bash
-python3 scripts/demo-data.py
-```
+Rien à lancer : au premier démarrage, le service `seed` remplit le campus (facultés et filières, matières, calendrier, enseignants, étudiants, notes et présences), puis s'arrête.
 
-Le script attend que tous les services répondent, puis remplit le campus : facultés et filières, matières, calendrier, enseignants, étudiants, notes et présences.
+```bash
+docker compose logs -f seed     # attendre « Démonstration prête »
+```
 
 | Compte (`@campusconnect.dev`) | Rôle dans la démonstration | Mot de passe |
 |---|---|---|
@@ -30,7 +30,7 @@ Le script attend que tous les services répondent, puis remplit le campus : facu
 | `paul.mbarga` | enseignant, a cours chaque jour de semaine | `Demo-Passw0rd!` |
 | `admin` | administration | `Admin123!` |
 
-> Le script ne se lance qu'une fois. Pour repartir de zéro avant une présentation : `docker compose down -v` (**efface toutes les données**), `docker compose up -d`, puis le script.
+> Les redémarrages suivants gardent vos données. Pour repartir de zéro avant une présentation : `docker compose down -v` (**efface toutes les données**), puis `docker compose up -d`.
 
 ## Montrer, dans l'ordre
 
