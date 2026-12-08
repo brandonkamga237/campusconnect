@@ -42,6 +42,7 @@ test('l’inscription exige les frais d’inscription ET la 1re tranche', async 
   await pay(id, 'TRANCHE_2');
 
   assert.equal((await mine(alice)).status, 'ENROLLED');
+  assert.match((await mine(alice)).matricule, /^\d{4}-\d{4}$/);
   const confirmed = (await service.emitted()).filter((e) => e.type === 'enrollment.confirmed');
   assert.equal(confirmed.length, 1);
   assertContract(confirmed[0]);
@@ -55,6 +56,26 @@ test('un dossier refusé peut être redéposé, et chacun ne voit que le sien', 
   assert.equal(rejected.body.status, 'REJECTED');
   assert.equal((await service.call('DELETE', `/api/enrollments/${body.id}`, { as: alice })).status, 404);
   assert.equal((await apply(bob)).status, 201);
+});
+
+test('on n’a un matricule qu’en devenant étudiant, et on le garde', async () => {
+  const carol = user();
+  const first = (await apply(carol)).body;
+  await approve(first.id);
+  assert.equal((await mine(carol)).matricule, null);
+  await pay(first.id, 'REGISTRATION');
+  await pay(first.id, 'TRANCHE_1');
+  const { matricule } = await mine(carol);
+
+  // L'année passe : elle se réinscrit.
+  await service.db.query('UPDATE applications SET academic_year = $2 WHERE id = $1', [first.id, '2020-2021']);
+  const next = (await apply(carol)).body;
+  await approve(next.id);
+  await pay(next.id, 'REGISTRATION');
+  await pay(next.id, 'TRANCHE_1');
+
+  assert.equal((await mine(carol)).matricule, matricule);
+  assert.notEqual(matricule, (await mine(alice)).matricule);
 });
 
 test('l’année universitaire commence en août', () => {
