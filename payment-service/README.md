@@ -8,7 +8,7 @@
 
 # payment-service
 
-Express · port 8085 · frais de scolarité (paiement simulé). Publie `payment.succeeded` ; écoute `enrollment.created` et `.cancelled`.
+Express · port 8085 · frais d'inscription et pension en deux tranches (paiement simulé). Publie `payment.succeeded` ; écoute `enrollment.approved` et `.cancelled`.
 
 Contrat des événements : [`contracts/events.contract.json`](../contracts/events.contract.json).
 

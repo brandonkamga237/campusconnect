@@ -11,11 +11,11 @@
 
 # Présentation
 
-CampusConnect gère la vie d'un campus : les comptes, l'organisation des études, les cours et tout ce qui arrive à un étudiant entre son inscription et ses résultats.
+CampusConnect gère la vie d'un campus : les comptes, l'organisation des études, les matières et tout ce qui arrive à un étudiant entre son inscription et ses résultats.
 
 ## Un espace pour chacun
 
-![Les espaces candidat, étudiant, enseignant et administration](./images/espaces.png)
+![Les espaces visiteur, étudiant, enseignant et administration](./images/espaces.png)
 
 | Espace | Qui | Ce qu'on y trouve |
 |---|---|---|
@@ -48,7 +48,7 @@ Le passage de visiteur à étudiant est automatique : dès que les paiements son
 
 ## Le parcours principal
 
-![Le parcours d'un cours](./images/parcours.png)
+![Le parcours d'un étudiant](./images/parcours.png)
 
 Les frais d'inscription et la première tranche (100 000 FCFA) ouvrent l'accès ; la seconde tranche (100 000 FCFA) se règle plus tard dans l'année. L'étudiant ne choisit pas ses matières : il reçoit toutes celles de sa filière et de son niveau.
 

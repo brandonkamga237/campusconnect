@@ -15,9 +15,14 @@
 
 Express · base `course_db`
 
-Les cours et les notes reçues, pour calculer la performance.
+Les matières de chaque classe (une filière et un niveau) et les notes finales reçues, pour calculer la performance.
 
 ![Modèle de données](../images/donnees-course.png)
+
+## Règles
+
+- Une matière appartient à une seule classe, pèse de 1 à 30 crédits et se donne au semestre 1 ou 2.
+- Seule l'administration crée et modifie les matières, et y affecte un enseignant.
 
 ## Tables techniques
 

@@ -28,7 +28,7 @@ Les messages destinés à chaque utilisateur.
 
 ## Événements
 
-Écoute `user.registered`, `enrollment.*`, `payment.succeeded`, `grade.published`, `attendance.absence-recorded`. Ne publie rien (sa boîte d'envoi reste vide). L'email part après l'enregistrement : une panne SMTP ne rejoue pas l'événement.
+Écoute `user.registered`, `enrollment.*` (dossier reçu, validé, refusé, inscription confirmée ou annulée), `payment.succeeded`, `grade.published`, `attendance.absence-recorded`. Ne publie rien (sa boîte d'envoi reste vide). L'email part après l'enregistrement : une panne SMTP ne rejoue pas l'événement.
 
 <!-- nav-bas -->
 <div class="nav-md">

@@ -15,20 +15,19 @@ Durée : environ 10 minutes. La pile doit être démarrée ([Docker Compose](ins
 
 ## Préparer
 
-Une fois tous les services prêts (`docker compose ps`) :
-
 ```bash
 python3 scripts/demo-data.py
 ```
 
-Le campus se remplit : 5 cours, leurs séances, 3 enseignants, 10 étudiants, des notes et des présences.
+Le script attend que tous les services répondent, puis remplit le campus : facultés et filières, matières, calendrier, enseignants, étudiants, notes et présences.
 
 | Compte (`@campusconnect.dev`) | Rôle dans la démonstration | Mot de passe |
 |---|---|---|
-| `junior.tchamba` | candidat qui a choisi un cours et doit payer | `Demo-Passw0rd!` |
-| `awa.ndiaye` | étudiante inscrite | `Demo-Passw0rd!` |
-| `paul.mbarga` | enseignant | `Demo-Passw0rd!` |
-| `nadia.essomba` | candidate de secours, partie de zéro | `Demo-Passw0rd!` |
+| `nadia.essomba` | visiteuse : elle vient de créer son compte | `Demo-Passw0rd!` |
+| `junior.tchamba` | dossier validé, doit payer | `Demo-Passw0rd!` |
+| `awa.ndiaye` | étudiante en Génie logiciel L3 | `Demo-Passw0rd!` |
+| `franck.mvondo`, `linda.ekani` | dossiers à valider | `Demo-Passw0rd!` |
+| `paul.mbarga` | enseignant, a cours chaque jour de semaine | `Demo-Passw0rd!` |
 | `admin` | administration | `Admin123!` |
 
 > Le script ne se lance qu'une fois. Pour repartir de zéro avant une présentation : `docker compose down -v` (**efface toutes les données**), `docker compose up -d`, puis le script.
@@ -39,14 +38,17 @@ Utiliser une fenêtre normale pour l'administration et une fenêtre privée pour
 
 | # | Qui | Action dans http://localhost:3000 | Ce que cela démontre |
 |---|---|---|---|
-| 1 | Visiteur | la page d'accueil | le produit en une minute |
-| 2 | Junior | **Mon inscription** : l'emploi du temps n'est pas encore là | accès limité du candidat |
-| 3 | Junior | **Régler mes frais**, payer, attendre quelques secondes | l'espace étudiant s'ouvre tout seul |
-| 4 | Awa | **Emploi du temps**, **Mes résultats** | la vie d'un étudiant |
-| 5 | Paul | **Notes et présences** : noter Awa, faire l'appel | chacun n'agit que sur ses cours |
-| 6 | Awa | **Notifications** | l'information arrive d'elle-même |
-| 7 | Admin | **Ajouter un enseignant** | le personnel ne s'inscrit pas |
-| 8 | Admin | **Vue d'ensemble** puis **Rapports** | supervision de tout le campus |
+| 1 | Personne | la page d'accueil | le produit en une minute |
+| 2 | Nadia | **Faire ma demande d'inscription** : filière et niveau | la filière n'est demandée qu'à ce moment |
+| 3 | Admin | **Dossiers d'inscription** : valider celui de Nadia | l'administration décide |
+| 4 | Nadia | **Régler mes frais** : inscription puis 1re tranche | l'espace étudiant s'ouvre tout seul, avec toutes ses matières |
+| 5 | Paul | **Appel** : décocher un absent, enregistrer | l'appel suit le calendrier |
+| 6 | Paul | **Mes classes**, matière « Génie logiciel » : saisir la note d'examen d'Awa | la note finale se calcule seule |
+| 7 | Awa | **Mes résultats**, **Notifications** | l'information arrive d'elle-même |
+| 8 | Admin | **Emploi du temps** : planifier un cours | un créneau crée toutes les séances |
+| 9 | Admin | **Vue d'ensemble** puis **Rapports** | supervision de tout le campus |
+
+L'appel n'est possible que les jours où une séance est prévue : le script en place du lundi au vendredi pour Paul.
 
 Pour vérifier les échanges entre services sans l'interface, `./scripts/campus-flow.py` joue tout le parcours. Il ajoute des comptes de test : à éviter juste avant de présenter.
 
@@ -56,7 +58,7 @@ Pour vérifier les échanges entre services sans l'interface, `./scripts/campus-
 docker compose stop notification-service
 ```
 
-Faire une action (inscription, note…). Tout continue de fonctionner. Dans http://localhost:15672 (`campus` / `campus`), onglet **Queues**, la file `notification-service.events` se remplit.
+Faire une action (validation d'un dossier, note…). Tout continue de fonctionner. Dans http://localhost:15672 (`campus` / `campus`), onglet **Queues**, la file `notification-service.events` se remplit.
 
 ```bash
 docker compose start notification-service

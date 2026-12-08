@@ -12,7 +12,7 @@ function architecture() {
   s += fleche([[980, 294], [1078, 294]]);
   const groupes = [
     ['Comptes et études', 'bleu', 60, [['Comptes', 'FastAPI', 'user-round'], ['Référentiel', 'Spring Boot', 'landmark']]],
-    ['Parcours étudiant', 'vert', 570, [['Cours', 'Express', 'library'], ['Inscriptions', 'Express', 'clipboard-check'], ['Paiements', 'Express', 'credit-card'], ['Notifications', 'Express', 'bell']]],
+    ['Parcours étudiant', 'vert', 570, [['Matières', 'Express', 'library'], ['Inscriptions', 'Express', 'clipboard-check'], ['Paiements', 'Express', 'credit-card'], ['Notifications', 'Express', 'bell']]],
     ['Suivi pédagogique', 'violet', 1080, [['Notes', 'FastAPI', 'trophy'], ['Présences', 'FastAPI', 'user-check'], ['Emploi du temps', 'FastAPI', 'calendar-days'], ['Rapports', 'FastAPI', 'chart-column']]],
   ];
   for (const [titre, ton, x, services] of groupes) {
@@ -46,8 +46,8 @@ function contexte() {
 }
 
 function parcours() {
-  const etapes = [['Publier un cours', 'Administration', 'library'], ['S’inscrire', 'Étudiant', 'clipboard-check'], ['Payer', 'Étudiant', 'credit-card'], ['Place confirmée', 'Automatique', 'badge-check'],
-    ['Suivre les séances', 'Étudiant', 'calendar-days'], ['Noter et faire l’appel', 'Enseignant', 'user-check'], ['Être prévenu', 'Automatique', 'bell'], ['Piloter', 'Administration', 'chart-column']];
+  const etapes = [['Créer son compte', 'Visiteur', 'user-plus'], ['Déposer son dossier', 'Visiteur', 'clipboard-check'], ['Valider le dossier', 'Administration', 'badge-check'], ['Payer', 'Inscription et 1re tranche', 'credit-card'],
+    ['Espace étudiant ouvert', 'Automatique', 'graduation-cap'], ['Suivre les séances', 'Étudiant', 'calendar-days'], ['Noter et faire l’appel', 'Enseignant', 'user-check'], ['Piloter', 'Administration', 'chart-column']];
   const pos = (i) => (i < 4 ? [60 + i * 385, 150] : [60 + (7 - i) * 385, 370]);
   let s = '';
   etapes.forEach(([n, qui, ic], i) => {
@@ -61,10 +61,10 @@ function parcours() {
     s += texte(x + 295, y + 52, String(i + 1).padStart(2, '0'), { taille: 28, poids: 800, couleur: '#c3d5cf', ancre: 'end' });
     s += texte(x + 20, y + 104, n, { taille: 21, poids: 700 }) + texte(x + 20, y + 126, qui, { taille: 15, couleur: C.doux });
   });
-  return toile(1590, 560, 'Le parcours d’un cours', 'De sa publication jusqu’au suivi des résultats.', s);
+  return toile(1590, 560, 'Le parcours d’un étudiant', 'De la création du compte au suivi des résultats.', s);
 }
 
-// Qui voit quoi : le candidat, l'étudiant, l'enseignant et l'administration.
+// Qui voit quoi : le visiteur, l'étudiant, l'enseignant et l'administration.
 function espaces() {
   const bloc = (x, y, { titre, nom, ton, lignes }) => {
     const [clair, fort] = TONS[ton];
@@ -74,14 +74,14 @@ function espaces() {
       + lignes.map((l, i) => texte(x + 22, y + 104 + i * 26, l, { taille: 16, couleur: C.doux })).join('');
   };
   let s = zone(48, 124, 1404, 244, 'Les étudiants s’inscrivent eux-mêmes');
-  s += bloc(78, 170, { titre: 'Visiteur', nom: 'globe', ton: 'gris', lignes: ['découvre la plateforme', 'crée son compte'] });
-  s += bloc(580, 170, { titre: 'Candidat', nom: 'user-plus', ton: 'ambre', lignes: ['choisit ses cours', 'règle ses frais', 'emploi du temps et notes fermés'] });
-  s += bloc(1082, 170, { titre: 'Étudiant', nom: 'graduation-cap', ton: 'vert', lignes: ['emploi du temps', 'notes et présences', 'le campus est ouvert'] });
-  s += fleche([[418, 258], [574, 258]]) + etiquette(496, 232, 'compte créé');
-  s += fleche([[920, 258], [1076, 258]]) + etiquette(998, 232, 'cours confirmé');
+  s += bloc(78, 170, { titre: 'Visiteur', nom: 'globe', ton: 'gris', lignes: ['crée son compte', 'dépose son dossier', 'choisit filière et niveau'] });
+  s += bloc(580, 170, { titre: 'Admis', nom: 'user-check', ton: 'ambre', lignes: ['règle son inscription', 'et la 1re tranche', 'campus encore fermé'] });
+  s += bloc(1082, 170, { titre: 'Étudiant', nom: 'graduation-cap', ton: 'vert', lignes: ['les matières de sa classe', 'emploi du temps', 'notes et présences'] });
+  s += fleche([[418, 258], [574, 258]]) + etiquette(496, 232, 'dossier validé');
+  s += fleche([[920, 258], [1076, 258]]) + etiquette(998, 232, 'frais réglés');
   s += zone(48, 392, 1404, 244, 'Le personnel est créé par l’administration', 'bleu');
-  s += bloc(78, 438, { titre: 'Administration', nom: 'shield-check', ton: 'violet', lignes: ['comptes, cours, horaires', 'inscriptions et paiements', 'supervision de tout le campus'] });
-  s += bloc(580, 438, { titre: 'Enseignant', nom: 'presentation', ton: 'bleu', lignes: ['ses cours et ses classes', 'appel et notes', 'son emploi du temps'] });
+  s += bloc(78, 438, { titre: 'Administration', nom: 'shield-check', ton: 'violet', lignes: ['comptes, matières, calendrier', 'dossiers et paiements', 'supervision de tout le campus'] });
+  s += bloc(580, 438, { titre: 'Enseignant', nom: 'presentation', ton: 'bleu', lignes: ['ses matières et ses classes', 'appel et notes', 'son emploi du temps'] });
   s += fleche([[418, 526], [574, 526]]) + etiquette(496, 500, 'ouvre le compte');
   return toile(1500, 668, 'Un espace pour chacun', 'Ce que chaque personne voit, et comment elle y accède.', s);
 }
@@ -118,8 +118,8 @@ function evenements() {
   let s = carte(40, 330, 260, 100, { titre: 'Inscriptions', sous: 'publie un événement', nom: 'clipboard-check', ton: 'vert' });
   s += rect(500, 310, 330, 140, { fond: TONS.ambre[0], bord: C.event, rayon: 24 }) + icone('shuffle', 645, 332, 40, TONS.ambre[1]);
   s += texte(665, 404, 'campusconnect.events', { taille: 18, poids: 700, ancre: 'middle', mono: true }) + texte(665, 430, 'exchange « topic »', { taille: 14, couleur: C.doux, ancre: 'middle' });
-  s += fleche([[300, 380], [498, 380]], { type: 'event' }) + etiquette(400, 355, 'enrollment.created', { mono: true });
-  [['payment-service.events', 'Paiements', 'prépare la facture', 'credit-card'], ['notification-service.events', 'Notifications', 'prévient l’étudiant', 'bell'], ['reporting-service.events', 'Rapports', 'met à jour les chiffres', 'chart-column']].forEach(([file, n, action, ic], i) => {
+  s += fleche([[300, 380], [498, 380]], { type: 'event' }) + etiquette(400, 355, 'enrollment.approved', { mono: true });
+  [['payment-service.events', 'Paiements', 'prépare les versements', 'credit-card'], ['notification-service.events', 'Notifications', 'prévient l’étudiant', 'bell'], ['reporting-service.events', 'Rapports', 'met à jour les chiffres', 'chart-column']].forEach(([file, n, action, ic], i) => {
     const y = 150 + i * 180;
     s += fleche([[830, 380], [900, 380], [900, y + 50], [958, y + 50]], { type: 'event' });
     s += rect(960, y + 22, 270, 56, { rayon: 12, tirets: true }) + texte(1095, y + 56, file, { taille: 14, mono: true, ancre: 'middle' });
@@ -138,18 +138,18 @@ function cycle(titre, sous, noeuds, liens) {
 
 function identifiants() {
   let s = carte(60, 250, 300, 96, { titre: 'Compte', sous: 'auth', nom: 'user-round', ton: 'bleu' });
-  s += carte(60, 430, 300, 96, { titre: 'Cours', sous: 'course', nom: 'library', ton: 'vert' });
+  s += carte(60, 430, 300, 96, { titre: 'Matière', sous: 'course', nom: 'library', ton: 'vert' });
   s += carte(640, 340, 300, 96, { titre: 'Inscription', sous: 'enrollment', nom: 'clipboard-check', ton: 'vert' });
   s += carte(640, 140, 300, 96, { titre: 'Étudiant', sous: 'student', nom: 'graduation-cap', ton: 'bleu' });
   s += carte(640, 540, 300, 96, { titre: 'Séance', sous: 'timetable', nom: 'calendar-days', ton: 'violet' });
-  [['Facture', 'payment', 'credit-card'], ['Note', 'grade', 'trophy'], ['Présence', 'attendance', 'user-check']].forEach(([n, sous, ic], i) => {
+  [['Versement', 'payment', 'credit-card'], ['Note', 'grade', 'trophy'], ['Présence', 'attendance', 'user-check']].forEach(([n, sous, ic], i) => {
     const y = 220 + i * 120;
     s += carte(1240, y, 300, 96, { titre: n, sous, nom: ic, ton: 'violet' });
-    s += fleche([[940, 388], [1000, 388], [1000, y + 48], [1238, y + 48]]) + etiquette(1118, y + 48, i ? 'studentId + courseId' : 'enrollmentId', { mono: true });
+    s += fleche([[940, 388], [1000, 388], [1000, y + 48], [1238, y + 48]]) + etiquette(1118, y + 48, ['enrollmentId', 'studentId + courseId', 'studentId + sessionId'][i], { mono: true });
   });
   s += fleche([[360, 280], [420, 280], [420, 188], [638, 188]]) + etiquette(530, 188, 'userId', { mono: true });
   s += fleche([[360, 316], [480, 316], [480, 372], [638, 372]]) + etiquette(560, 372, 'studentId', { mono: true });
-  s += fleche([[360, 462], [480, 462], [480, 406], [638, 406]]) + etiquette(560, 406, 'courseId', { mono: true });
+  s += fleche([[360, 462], [480, 462], [480, 406], [638, 406]]) + etiquette(560, 406, 'fieldId + levelId', { mono: true });
   s += fleche([[360, 494], [420, 494], [420, 588], [638, 588]]) + etiquette(530, 588, 'courseId', { mono: true });
   return toile(1600, 690, 'Comment les données se relient', 'Aucune clé étrangère entre deux bases : le même identifiant désigne le même objet.', s);
 }
@@ -189,19 +189,19 @@ export default {
     [['Contrôleurs REST', 'protégés par JWT et rôles', 'globe', 'bleu'], ['UserEventListener', 'événements des comptes', 'radio-tower', 'ambre']],
     [['Services métier', 'référentiel académique', 'puzzle', 'vert'], ['StudentProjection', 'liste des étudiants', 'users', 'vert']],
     [['Repositories JPA', 'référentiel', 'layers', 'violet'], ['student_db', 'PostgreSQL', 'database', 'bleu']], 420),
-  inscription: sequence('De l’inscription à la place confirmée', 'Aucun chef d’orchestre : chaque service réagit à l’étape précédente.',
-    [['Étudiant', 'graduation-cap', 'bleu'], ['Inscriptions', 'clipboard-check', 'vert'], ['Paiements', 'credit-card', 'violet'], ['Notifications', 'bell', 'rose']],
-    [[0, 1, 's’inscrit à un cours'], [1, 1, 'vérifie les places disponibles'], [1, 2, 'enrollment.created', E], [2, 2, 'prépare la facture'], [0, 2, 'paie'], [2, 1, 'payment.succeeded', E], [1, 1, 'confirme la place'], [1, 3, 'enrollment.confirmed', E], [3, 0, 'prévient l’étudiant']]),
+  inscription: sequence('Du dossier à l’inscription', 'Aucun chef d’orchestre : chaque service réagit à l’étape précédente.',
+    [['Visiteur', 'user-round', 'bleu'], ['Administration', 'shield-check', 'ambre'], ['Inscriptions', 'clipboard-check', 'vert'], ['Paiements', 'credit-card', 'violet']],
+    [[0, 2, 'dépose son dossier'], [1, 2, 'valide le dossier'], [2, 3, 'enrollment.approved', E], [3, 3, 'prépare les trois versements'], [0, 3, 'paie l’inscription et la 1re tranche'], [3, 2, 'payment.succeeded', E], [2, 2, 'inscrit l’étudiant'], [2, 0, 'enrollment.confirmed', E]]),
   connexion: sequence('Connexion et accès', 'L’identité est contrôlée à l’entrée, puis par chaque service.',
     [['Utilisateur', 'user-round', 'bleu'], ['API Gateway', 'shield-check', 'vert'], ['Comptes', 'key-round', 'violet'], ['Autre service', 'puzzle', 'ambre']],
     [[0, 1, 'email et mot de passe'], [1, 2, 'transmet'], [2, 0, 'jeton d’accès (60 min) et de renouvellement (7 j)'], [0, 1, 'requête avec le jeton'], [1, 1, 'vérifie la signature'], [1, 3, 'transmet'], [3, 3, 'revérifie le jeton et les rôles']]),
   traitement: sequence('Traitement d’un événement', 'Un message reçu deux fois n’agit qu’une fois.',
     [['RabbitMQ', 'radio-tower', 'ambre'], ['Kit', 'package', 'vert'], ['Métier', 'puzzle', 'violet'], ['Base', 'database', 'bleu']],
     [[0, 1, 'message', E], [1, 3, 'ouvre une transaction'], [1, 3, 'déjà traité ? sinon continue'], [1, 2, 'données'], [2, 3, 'mise à jour et événements à envoyer'], [1, 3, 'valide'], [1, 0, 'accusé de réception']]),
-  'cycle-inscription': cycle('Cycle de vie d’une inscription', 'Un cours gratuit est confirmé tout de suite.',
-    [[120, 160, 'En attente', 'PENDING_PAYMENT', 'clock', 'ambre'], [1060, 160, 'Confirmée', 'CONFIRMED', 'circle-check', 'vert'], [590, 400, 'Annulée', 'CANCELLED', 'circle-x', 'rose']],
-    [[[[440, 208], [1058, 208]], 'payment.succeeded', [750, 208]], [[[280, 256], [280, 448], [588, 448]], 'annulation', [280, 360]], [[[1220, 256], [1220, 448], [912, 448]], 'annulation', [1220, 360]]]),
-  'cycle-facture': cycle('Cycle de vie d’une facture', 'Annuler une inscription payée ouvre un remboursement.',
+  'cycle-inscription': cycle('Cycle de vie d’un dossier', 'Un seul dossier en cours par personne et par année.',
+    [[60, 160, 'Déposé', 'SUBMITTED', 'clock', 'ambre'], [590, 160, 'Validé', 'APPROVED', 'badge-check', 'bleu'], [1120, 160, 'Inscrit', 'ENROLLED', 'circle-check', 'vert'], [60, 400, 'Refusé', 'REJECTED', 'circle-x', 'rose'], [590, 400, 'Annulé', 'CANCELLED', 'circle-x', 'gris']],
+    [[[[380, 208], [588, 208]], 'validation', [484, 208]], [[[910, 208], [1118, 208]], 'frais réglés', [1014, 208]], [[[220, 256], [220, 398]], 'refus motivé', [220, 328]], [[[750, 256], [750, 398]], 'annulation', [750, 328]], [[[1280, 256], [1280, 448], [912, 448]], 'par l’administration', [1280, 352]]]),
+  'cycle-facture': cycle('Cycle de vie d’un versement', 'Annuler une inscription déjà payée ouvre un remboursement.',
     [[120, 160, 'À payer', 'PENDING', 'clock', 'ambre'], [1060, 160, 'Payée', 'PAID', 'circle-check', 'vert'], [120, 400, 'Annulée', 'CANCELLED', 'circle-x', 'rose'], [1060, 400, 'À rembourser', 'REFUND_DUE', 'rotate-ccw', 'violet']],
     [[[[440, 208], [1058, 208]], 'paiement', [750, 208]], [[[280, 256], [280, 398]], 'inscription annulée', [280, 328]], [[[1220, 256], [1220, 398]], 'inscription annulée', [1220, 328]]]),
 };

@@ -8,7 +8,7 @@
 
 # enrollment-service
 
-Express · port 8084 · inscriptions avec contrôle de capacité. Publie `enrollment.created`, `.confirmed`, `.cancelled` ; écoute `course.*` et `payment.succeeded`.
+Express · port 8084 · inscription annuelle (dossier, validation, confirmation après paiement). Publie `enrollment.created`, `.approved`, `.rejected`, `.confirmed`, `.cancelled` ; écoute `payment.succeeded`.
 
 Contrat des événements : [`contracts/events.contract.json`](../contracts/events.contract.json).
 

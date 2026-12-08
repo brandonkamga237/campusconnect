@@ -8,7 +8,7 @@
 
 # timetable-service
 
-FastAPI · port 8089 · emploi du temps sans conflit de salle, d'enseignant ou de cours. Publie `timetable.session-scheduled` ; écoute `course.*` et `enrollment.*`.
+FastAPI · port 8089 · calendrier des séances, sans conflit de salle, d'enseignant ou de classe. Publie `timetable.session-scheduled` et `.session-cancelled` ; écoute `course.*` et `enrollment.*`.
 
 Contrat des événements : [`contracts/events.contract.json`](../contracts/events.contract.json).
 

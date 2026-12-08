@@ -8,7 +8,7 @@
 
 # grade-service
 
-FastAPI · port 8087 · notes sur 20. Publie `grade.published` ; écoute `enrollment.*` et `course.updated`.
+FastAPI · port 8087 · contrôle continu (30 %) et examen (70 %). Publie `grade.published` ; écoute `enrollment.*` et `course.*`.
 
 Contrat des événements : [`contracts/events.contract.json`](../contracts/events.contract.json).
 
