@@ -57,8 +57,20 @@ const MESSAGES: Record<string, string> = {
   VALIDATION_FAILED: 'Certains champs sont invalides.',
   INVALID_PARAMETER: 'Un paramètre de la requête est invalide.',
   INVALID_SORT: 'Ce tri n’est pas possible.',
+  // campus
+  COURSE_FULL: 'Ce cours est complet.',
+  COURSE_CLOSED: 'Les inscriptions à ce cours sont fermées.',
+  ALREADY_ENROLLED: 'Vous êtes déjà inscrit à ce cours.',
+  ALREADY_EXISTS: 'Cet élément existe déjà (code déjà utilisé ?).',
+  COURSE_NOT_FOUND: 'Ce cours est introuvable. S’il vient d’être créé, réessayez dans quelques secondes.',
+  INVOICE_NOT_PAYABLE: 'Cette facture n’est plus à payer.',
+  STUDENT_NOT_ENROLLED: 'Cet étudiant n’est pas inscrit à ce cours.',
+  ROOM_CONFLICT: 'La salle est déjà occupée à cet horaire.',
+  COURSE_CONFLICT: 'Ce cours a déjà une séance à cet horaire.',
+  TEACHER_CONFLICT: 'L’enseignant donne déjà un cours à cet horaire.',
+  VALIDATION_ERROR: 'Certains champs sont invalides.',
   // infrastructure
-  GATEWAY_UNREACHABLE: 'La gateway ne répond pas. Lancez ./scripts/start-local.sh puis réessayez.',
+  GATEWAY_UNREACHABLE: 'La gateway ne répond pas. Lancez docker compose up -d puis réessayez.',
   SERVICE_UNAVAILABLE: 'Le service est indisponible. Il démarre peut-être encore : réessayez dans un instant.',
 };
 
