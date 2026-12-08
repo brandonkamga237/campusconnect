@@ -39,14 +39,15 @@ export default {
     ...TECH(140, col[2]),
   ], [['subjects', 'subject_results']]),
 
-  'donnees-enrollment': modele('enrollment-service', 'Base enrollment_db — les dossiers d’inscription', [
-    t('applications', col[0], 140, [['id', 'uuid', 'PK'], ['student_id', 'uuid'], ['student_email', 'texte'], ['full_name', 'texte'], ['phone', 'texte'], ['last_diploma', 'texte'], ['field_id / name', 'filière'], ['level_id / code', 'niveau'], ['academic_year', 'ex. 2026-2027'], ['status', 'voir le cycle de vie'], ['reason', 'motif de refus'], ['registration_paid', 'booléen'], ['tranche1_paid', 'booléen'], ['matricule', 'donné à l’inscription']]),
-    ...TECH(140, col[1]),
-  ]),
+  'donnees-enrollment': modele('enrollment-service', 'Base enrollment_db — les dossiers de candidature', [
+    t('applications', col[0], 140, [['id', 'uuid', 'PK'], ['student_id', 'uuid'], ['student_email', 'texte'], ['first_name / last_name', 'texte'], ['national_id', 'CNI, unique par année'], ['phone', 'texte'], ['diploma / series', 'liste fermée'], ['field_id / name', 'filière'], ['level_id / code', 'niveau'], ['academic_year', 'ex. 2026-2027'], ['status', 'voir le cycle de vie'], ['reason', 'motif de refus'], ['registration_paid', 'booléen'], ['matricule', 'donné à l’inscription']]),
+    t('application_documents', col[1], 140, [['application_id', 'uuid', 'PK'], ['file_name', 'texte'], ['content_type', 'PDF · JPEG · PNG'], ['content', 'octets, 2 Mo max'], ['uploaded_at', 'timestamptz']], { ton: 'violet' }),
+    ...TECH(140, col[2]),
+  ], [['applications', 'application_documents', '0..1']]),
 
   'donnees-payment': modele('payment-service', 'Base payment_db — tarifs et versements', [
-    t('fee_settings', col[0], 140, [['kind', 'texte', 'PK'], ['label', 'texte'], ['amount', 'FCFA'], ['position', 'ordre']], { ton: 'bleu' }),
-    t('bills', col[1], 140, [['id', 'uuid', 'PK'], ['enrollment_id', 'unique avec kind', 'UK'], ['student_id', 'uuid'], ['student_email', 'texte'], ['student_name', 'texte'], ['kind', 'inscription ou tranche'], ['label', 'texte'], ['amount', 'FCFA'], ['status', 'voir le cycle de vie'], ['method', 'MOBILE_MONEY · CARD · CASH'], ['reference', 'texte'], ['paid_at', 'timestamptz']]),
+    t('fee_settings', col[0], 140, [['kind', 'texte', 'PK'], ['label', 'texte'], ['amount', 'FCFA'], ['position', 'ordre'], ['due_date', 'échéance (tranches)']], { ton: 'bleu' }),
+    t('bills', col[1], 140, [['id', 'uuid', 'PK'], ['enrollment_id', 'unique avec kind', 'UK'], ['student_id', 'uuid'], ['student_email', 'texte'], ['student_name', 'texte'], ['kind', 'étude · inscription · tranche'], ['label', 'texte'], ['amount', 'FCFA'], ['status', 'voir le cycle de vie'], ['method', 'MOBILE_MONEY · CARD · CASH'], ['reference', 'texte'], ['paid_at', 'timestamptz'], ['due_date', 'échéance'], ['reminded_at', 'rappel de retard envoyé']]),
     ...TECH(140, col[2]),
   ], [['fee_settings', 'bills']]),
 

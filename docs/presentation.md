@@ -22,7 +22,7 @@ CampusConnect gère la vie d'un campus : les comptes, l'organisation des études
 | Espace | Qui | Ce qu'on y trouve |
 |---|---|---|
 | **Visiteur** | compte créé, pas encore inscrit | son dossier d'inscription étape par étape, les frais, les formations, les notifications |
-| **Étudiant** | dossier validé, inscription et 1re tranche réglées | les matières de sa classe, emploi du temps, résultats, présences, frais |
+| **Étudiant** | dossier validé, frais d'inscription réglés | les matières de sa classe, emploi du temps, résultats, présences, frais |
 | **Enseignant** | compte créé par l'administration | ses classes, l'appel, les notes et le suivi de chaque étudiant, son emploi du temps |
 | **Administration** | compte créé par l'administration | comptes, organisation des études, matières, calendrier, dossiers, paiements et supervision du campus |
 
@@ -56,7 +56,7 @@ Le nom, les filières et les crédits des photos se modifient dans [`university.
 
 ![Le parcours d'un étudiant](./images/parcours.png)
 
-Les frais d'inscription et la première tranche (100 000 FCFA) ouvrent l'accès ; la seconde tranche (100 000 FCFA) se règle plus tard dans l'année. L'étudiant ne choisit pas ses matières : il reçoit toutes celles de sa filière et de son niveau.
+Le candidat dépose son dossier (identité, CNI, diplôme et justificatif) et paie les frais d'étude (2 000 FCFA) pour le transmettre. Une fois le dossier validé, les frais d'inscription (50 000 FCFA) ouvrent l'accès ; la pension (deux tranches de 100 000 FCFA) se règle ensuite, chacune avant son échéance. Les règles complètes : [Candidature et inscription](candidature.md). L'étudiant ne choisit pas ses matières : il reçoit toutes celles de sa filière et de son niveau.
 
 ## Fonctionnalités par domaine
 
@@ -67,7 +67,7 @@ Les frais d'inscription et la première tranche (100 000 FCFA) ouvrent l'accès 
 | Matières | filière, niveau, semestre, crédits, enseignant, performance | course |
 | Inscriptions | dossier annuel, validation ou refus, annulation | enrollment |
 | Paiements | inscription et deux tranches, paiement **simulé** (Mobile Money, carte, espèces au guichet) | payment |
-| Notes | contrôle continu (30 %) et examen (70 %) sur 20 | grade |
+| Notes | contrôle continu (30 %) et session normale (70 %) sur 20, pas de rattrapage | grade |
 | Présences | appel sur les séances prévues, assiduité par étudiant | attendance |
 | Emploi du temps | créneaux hebdomadaires qui génèrent les séances datées, refus des conflits | timetable |
 | Notifications | dans l'application et par email | notification |

@@ -15,13 +15,13 @@
 
 FastAPI · base `grade_db`
 
-Les notes de contrôle continu et d'examen, avec une copie des classes et des matières.
+Les notes de contrôle continu (CC) et de session normale (SN, colonne `exam`), avec une copie des classes et des matières.
 
 ![Modèle de données](../images/donnees-grade.png)
 
 ## Règles
 
-- Note finale = 30 % contrôle continu + 70 % examen. Elle n'existe que lorsque les deux sont saisies.
+- Note finale = 30 % contrôle continu + 70 % session normale. Pas de rattrapage. Elle n'existe que lorsque les deux sont saisies.
 - Une matière est validée à partir de 10 sur 20 ; les moyennes sont pondérées par les crédits.
 - Seuls les inscrits confirmés d'une classe reçoivent des notes.
 

@@ -15,17 +15,21 @@
 
 Express · base `enrollment_db`
 
-L'inscription annuelle : un dossier par personne, validé par l'administration.
+L'inscription annuelle : un dossier de candidature par personne, étudié par l'administration. Règles complètes : [Candidature et inscription](../candidature.md).
 
 ![Modèle de données](../images/donnees-enrollment.png)
 
 ## Règles
 
 - Un seul dossier en cours par personne et par année universitaire (index unique partiel). L'année commence en août.
-- L'inscription est confirmée quand les frais d'inscription **et** la première tranche sont payés.
+- Un nouveau dossier est un **brouillon** (`DRAFT`) : il n'est transmis à l'administration (`SUBMITTED`) qu'une fois les frais d'étude payés.
+- Identité séparée (nom, prénom), **CNI** (un seul dossier en cours par CNI et par année), diplôme dans une liste fermée, série pour le Bac.
+- Le **niveau d'entrée** se déduit du diplôme : Bac ou A-Level → L1, BTS / HND / DUT → L3, Licence → M1, Master → M2.
+- Le **justificatif** (PDF, JPEG ou PNG, 2 Mo au plus, contenu vérifié) est rangé à part, dans `application_documents`.
+- L'inscription est confirmée dès que les **frais d'inscription** sont payés ; les tranches n'y changent rien.
 - Une fois inscrit, seul l'administration peut annuler.
 - Le **matricule** (`2026-0001`) est attribué à la première inscription confirmée, puis conservé les années suivantes.
-- La réinscription est un nouveau dossier pour la nouvelle année.
+- La réinscription est un nouveau dossier pour la nouvelle année : identité et diplôme repris, sans justificatif ni frais d'étude, niveau au choix.
 
 ![Cycle de vie d'un dossier](../images/cycle-inscription.png)
 
@@ -38,7 +42,7 @@ L'inscription annuelle : un dossier par personne, validé par l'administration.
 
 ## Événements
 
-Publie `enrollment.created`, `.approved`, `.rejected`, `.confirmed`, `.cancelled`. Écoute `payment.succeeded`.
+Publie `enrollment.created`, `.submitted`, `.approved`, `.rejected`, `.confirmed`, `.cancelled`. Écoute `payment.succeeded` (`DOSSIER` transmet le dossier, `REGISTRATION` inscrit).
 
 <!-- nav-bas -->
 <div class="nav-md">
