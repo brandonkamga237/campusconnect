@@ -1,4 +1,4 @@
-import { money, reportsApi } from '../../api/campus';
+import { reportsApi } from '../../api/campus';
 import { Code, ErrorAlert, Loading, PageHeader } from '../../ui';
 import { formatDateTime } from '../../ui/format';
 import { useQuery, useTitle } from '../../ui/hooks';
@@ -36,7 +36,7 @@ export function ReportsPage() {
           <Table head={['Cours', 'Inscrits', 'Encaissé', 'Moyenne', 'Absences']}>
             {s.byCourse.map((c) => (
               <tr key={c.courseId}>
-                <td>{c.title}</td><td>{c.confirmed}</td><td className="nowrap">{money(c.revenue)}</td>
+                <td>{c.title}</td><td>{c.confirmed}</td><td className="nowrap">{c.revenue.toLocaleString('fr-FR')} FCFA</td>
                 <td>{c.average ?? '—'}</td><td>{c.absences}</td>
               </tr>
             ))}
