@@ -19,6 +19,13 @@ const ADMISSION = [
   { title: 'Confirmez votre inscription', text: 'Une fois le dossier accepté, réglez les frais d’inscription et la première tranche.' },
 ];
 
+const FAQ = [
+  { question: 'Comment déposer une candidature ?', answer: 'Créez un compte, choisissez votre filière et votre niveau, puis renseignez votre dernier diplôme pour déposer votre dossier.' },
+  { question: 'Que se passe-t-il après le dépôt du dossier ?', answer: 'Après examen et acceptation du dossier, vous pourrez régler les frais d’inscription et la première tranche de la pension. La seconde tranche est à régler plus tard dans l’année.' },
+  { question: 'Comment accéder à mon emploi du temps et à mes notes ?', answer: 'Connectez-vous à Mon espace avec votre compte étudiant. Vous y retrouverez les services de scolarité, dont l’emploi du temps et les notes.' },
+  { question: 'Je suis déjà étudiant : dois-je créer un compte ?', answer: 'Si vous avez déjà un compte, utilisez Mon espace pour vous connecter. Sinon, vous pouvez créer un compte depuis la page de candidature.' },
+];
+
 const SERVICES = [
   { label: 'Inscriptions', icon: GraduationCap },
   { label: 'Emploi du temps', icon: CalendarDays },
@@ -49,6 +56,7 @@ export function LandingPage() {
           <a href="#pourquoi">Pourquoi nous</a>
           <a href="#campus">Vie de campus</a>
           <a href="#admission">Admission</a>
+          <a href="#faq">FAQ</a>
         </nav>
         <Link to="/login" className="uni-signin"><LogIn aria-hidden="true" />Mon espace</Link>
       </header>
@@ -122,22 +130,49 @@ export function LandingPage() {
             {SERVICES.map(({ label, icon: Icon }) => <li key={label}><Link to="/login"><Icon aria-hidden="true" />{label}</Link></li>)}
           </ul>
         </section>
+
+        <section id="faq" className="uni-section uni-faq" aria-labelledby="t-faq">
+          <h2 id="t-faq">Questions fréquentes</h2>
+          <p className="uni-lead">Les réponses aux premières questions sur l’admission et la vie étudiante.</p>
+          <div className="uni-faq-list">
+            {FAQ.map(({ question, answer }) => (
+              <details key={question}>
+                <summary>{question}</summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
       </main>
 
       <footer className="uni-footer">
-        <Brand />
-        <nav aria-label="Pied de page">
-          <a href="#formations">Formations</a>
-          <a href="#admission">Admission</a>
-          <Link to="/register">Candidater</Link>
-          <Link to="/login">Mon espace</Link>
-        </nav>
-        <p>
-          Site de démonstration. Photos d’illustration (Wikimedia Commons,{' '}
-          <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, redimensionnées) :{' '}
-          {PHOTO_CREDITS.map((c, i) => <span key={c.url}>{i > 0 && ', '}<a href={c.url}>{c.author}</a></span>)}.
-        </p>
-        <p>Services numériques assurés par CampusConnect.</p>
+        <div className="uni-footer-main">
+          <div className="uni-footer-about">
+            <Link to="/" aria-label={`${UNIVERSITY.name}, accueil`}><Brand /></Link>
+            <p>Retrouvez les informations sur les formations, l’admission et la vie étudiante.</p>
+          </div>
+          <nav aria-label="Découvrir l’université">
+            <h2>Découvrir</h2>
+            <a href="#formations">Formations</a>
+            <a href="#pourquoi">Pourquoi nous</a>
+            <a href="#campus">Vie de campus</a>
+            <a href="#admission">Admission</a>
+            <a href="#faq">Questions fréquentes</a>
+          </nav>
+          <nav aria-label="Services aux étudiants">
+            <h2>Services étudiants</h2>
+            <Link to="/register">Candidater</Link>
+            <Link to="/login">Mon espace</Link>
+          </nav>
+        </div>
+        <div className="uni-footer-bottom">
+          <p>Site de démonstration. Services numériques assurés par CampusConnect.</p>
+          <p className="uni-photo-credits">
+            Photos d’illustration (Wikimedia Commons,{' '}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, redimensionnées) :{' '}
+            {PHOTO_CREDITS.map((c, i) => <span key={c.url}>{i > 0 && ', '}<a href={c.url}>{c.author}</a></span>)}.
+          </p>
+        </div>
       </footer>
     </div>
   );
