@@ -5,7 +5,7 @@ import { posix } from 'node:path';
 
 const services = ['auth', 'student', 'course', 'enrollment', 'payment', 'notification', 'grade', 'attendance', 'timetable', 'reporting'];
 const sections = [
-  ['Présentation', [['presentation.md', 'Présentation']]],
+  ['Présentation', [['presentation.md', 'Présentation'], ['candidature.md', 'Candidature']]],
   ['Installation', [['installation/README.md', 'Choisir'], ['installation/docker-compose.md', 'Docker Compose'], ['installation/developpement-local.md', 'Développement local'], ['installation/un-seul-service.md', 'Un seul service'], ['installation/application-mobile.md', 'Mobile'], ['installation/supervision.md', 'Supervision'], ['installation/depannage.md', 'Dépannage']]],
   ['Architecture', [['architecture/README.md', 'Vue d’ensemble'], ['architecture/composants.md', 'Composants'], ['architecture/evenements.md', 'Événements'], ['architecture/securite.md', 'Sécurité'], ['architecture/decisions-et-limites.md', 'Choix et limites']]],
   ['Données', [['donnees/README.md', 'Vue d’ensemble'], ...services.map((s) => [`donnees/${s}-service.md`, s])]],

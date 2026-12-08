@@ -4,7 +4,9 @@
 | [Accueil](../README.md) | [Sommaire](README.md) | **Présentation** | [Installation](installation/README.md) | [Architecture](architecture/README.md) | [Données](donnees/README.md) | [API](api.md) | [Démonstration](demonstration.md) | [Tests](tests-et-ci.md) | [Contribuer](contribuer.md) |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 
-[CampusConnect](../README.md) › [Documentation](README.md) › Présentation
+[CampusConnect](../README.md) › [Documentation](README.md) › [Présentation](presentation.md) › Présentation
+
+<sub>PRÉSENTATION</sub> &nbsp; **Présentation** · [Candidature](candidature.md)
 
 </div>
 <!-- /nav-haut -->
@@ -85,7 +87,7 @@ Les frais d'inscription et la première tranche (100 000 FCFA) ouvrent l'accès 
 
 ---
 
-[← Sommaire](README.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](README.md) &nbsp;·&nbsp; [Choisir →](installation/README.md)
+[← Sommaire](README.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](README.md) &nbsp;·&nbsp; [Candidature →](candidature.md)
 
 </div>
 <!-- /nav-bas -->

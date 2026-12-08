@@ -17,6 +17,7 @@ Ces pages se lisent ici, sur GitHub, ou sous forme de site : `cd docs && npm ins
 
 ### Comprendre
 - [Présentation](presentation.md) : à quoi sert l'application, qui fait quoi
+- [Candidature et inscription](candidature.md) : les règles du parcours, du dépôt du dossier à l'espace étudiant
 - [Démonstration guidée](demonstration.md)
 
 ### Installer
