@@ -35,10 +35,13 @@
 | Le compte administrateur initial ne publie pas d'événement | il n'est pas compté dans les rapports |
 | Les rapports comptent les paiements à rembourser | « Encaissé » les inclut encore |
 | Deux séances créées au même instant | le contrôle de conflit de l'emploi du temps n'est pas verrouillé |
-| Une inscription annulée ne supprime pas notes et présences déjà saisies | elles restent visibles par l'étudiant |
+| Une inscription annulée ne supprime pas notes et présences déjà saisies | elles restent en base |
 | SMS et WhatsApp | non branchés : notifications dans l'application et email |
 | Application mobile | comptes et référentiel seulement |
-| La distinction candidat / étudiant est faite par l'interface | les services contrôlent les rôles et la propriété des données, pas l'existence d'une inscription confirmée |
+| Visiteur et étudiant ont le même rôle `STUDENT` | notes, présences et calendrier ne renvoient rien à un visiteur, mais la liste des matières reste lisible par tout compte connecté |
+| Une matière appartient à une seule classe | un cours commun à deux filières se saisit deux fois |
+| Pas de passage automatique au niveau supérieur | chaque année, l'étudiant dépose un nouveau dossier |
+| La liste des étudiants du référentiel suit les comptes | elle comprend aussi les visiteurs |
 
 <!-- nav-bas -->
 <div class="nav-md">

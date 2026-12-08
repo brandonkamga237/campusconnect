@@ -15,13 +15,23 @@
 
 Express · base `payment_db`
 
-Une facture par inscription payante.
+Les tarifs et les trois versements de chaque dossier validé.
 
 ![Modèle de données](../images/donnees-payment.png)
 
+## Tarifs par défaut
+
+| Versement | Montant | Quand |
+|---|---|---|
+| Frais d'inscription | 50 000 FCFA | pour ouvrir l'espace étudiant |
+| 1re tranche de la pension | 100 000 FCFA | pour ouvrir l'espace étudiant |
+| 2e tranche de la pension | 100 000 FCFA | plus tard dans l'année |
+
+L'administration peut changer les montants ; les versements déjà créés gardent le leur. La 2e tranche ne se paie qu'après la 1re.
+
 ## États
 
-![Cycle de vie d'une facture](../images/cycle-facture.png)
+![Cycle de vie d'un versement](../images/cycle-facture.png)
 
 ## Tables techniques
 
@@ -32,7 +42,7 @@ Une facture par inscription payante.
 
 ## Événements
 
-Publie `payment.succeeded`. Écoute `enrollment.created`, `enrollment.cancelled`.
+Publie `payment.succeeded`. Écoute `enrollment.approved`, `enrollment.cancelled`.
 
 <!-- nav-bas -->
 <div class="nav-md">

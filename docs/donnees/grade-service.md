@@ -15,14 +15,15 @@
 
 FastAPI · base `grade_db`
 
-Les notes, et la liste des inscrits par cours.
+Les notes de contrôle continu et d'examen, avec une copie des classes et des matières.
 
 ![Modèle de données](../images/donnees-grade.png)
 
 ## Règles
 
-- `roster` est une copie construite à partir des événements ; seuls les inscrits confirmés y figurent.
-- Une nouvelle saisie remplace la note précédente.
+- Note finale = 30 % contrôle continu + 70 % examen. Elle n'existe que lorsque les deux sont saisies.
+- Une matière est validée à partir de 10 sur 20 ; les moyennes sont pondérées par les crédits.
+- Seuls les inscrits confirmés d'une classe reçoivent des notes.
 
 ## Tables techniques
 
@@ -33,7 +34,7 @@ Les notes, et la liste des inscrits par cours.
 
 ## Événements
 
-Publie `grade.published`. Écoute `enrollment.confirmed`, `enrollment.cancelled`, `course.updated`.
+Publie `grade.published`. Écoute `enrollment.confirmed`, `enrollment.cancelled`, `course.*`.
 
 <!-- nav-bas -->
 <div class="nav-md">

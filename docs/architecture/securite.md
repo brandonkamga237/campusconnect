@@ -36,9 +36,9 @@
 
 | Règle | Exemple |
 |---|---|
-| Rôle | seul un `ADMIN` crée un cours |
-| Propriété | un étudiant ne paie que ses factures et ne lit que ses notifications |
-| Périmètre | un enseignant ne note que les étudiants de ses cours |
+| Rôle | seul un `ADMIN` crée une matière ou valide un dossier |
+| Propriété | un étudiant ne paie que ses propres versements et ne lit que ses notifications |
+| Périmètre | un enseignant ne note que les étudiants de ses matières |
 
 Masquer un bouton dans l'interface est un confort : le contrôle est fait par les services.
 

@@ -21,7 +21,7 @@ Le dernier état connu de chaque objet, et le journal des événements reçus.
 
 ## Principe
 
-Les chiffres sont calculés à partir de `facts` : un message rejoué ne compte pas deux fois.
+Les chiffres sont calculés à partir de `ledger` : un message rejoué ne compte pas deux fois.
 
 ## Tables techniques
 

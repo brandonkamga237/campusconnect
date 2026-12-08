@@ -40,45 +40,63 @@ Détail des corps : [README d'auth-service](../authservice/README.md).
 | `GET /api/students?q=&status=` | ADMIN |
 |---|---|
 
-## Cours
+## Matières
 
 | Méthode et chemin | Accès | Corps |
 |---|---|---|
-| `GET /api/courses[?mine=true]`, `GET /api/courses/{id}` | connecté | |
-| `POST /api/courses`, `PUT /api/courses/{id}` | ADMIN | `code, title, capacity, fee, description?, teacherId?, teacherEmail?, status?` |
-| `GET /api/courses/{id}/performance` | ADMIN, enseignant du cours | |
+| `GET /api/courses[?mine=true&fieldId=&levelId=]`, `GET /api/courses/{id}` | connecté | |
+| `POST /api/courses`, `PUT /api/courses/{id}` | ADMIN | `code, title, credits, semester, fieldId, fieldName, levelId, levelCode, description?, teacherId?, teacherEmail?` |
+| `GET /api/courses/{id}/performance` | ADMIN, enseignant de la matière | |
 
-## Inscriptions et paiements
+## Inscriptions
 
 | Méthode et chemin | Accès | Corps |
 |---|---|---|
-| `POST /api/enrollments` | STUDENT | `courseId` |
-| `GET /api/enrollments/mine`, `/seats` | connecté | |
-| `GET /api/enrollments?courseId=` | ADMIN ; LECTURER (ses cours) | |
-| `DELETE /api/enrollments/{id}` | propriétaire, ADMIN | |
+| `POST /api/enrollments` | STUDENT | `fullName, phone, lastDiploma, fieldId, fieldName, levelId, levelCode` |
+| `GET /api/enrollments/mine` | connecté | |
+| `GET /api/enrollments?status=` | ADMIN | |
+| `POST /api/enrollments/{id}/approve` | ADMIN | `fieldName?, levelCode?` |
+| `POST /api/enrollments/{id}/reject` | ADMIN | `reason` |
+| `DELETE /api/enrollments/{id}` | propriétaire avant l'inscription, ADMIN | |
+
+## Paiements
+
+| Méthode et chemin | Accès | Corps |
+|---|---|---|
+| `GET /api/payments/fees` | connecté | |
+| `PUT /api/payments/fees` | ADMIN | `REGISTRATION, TRANCHE_1, TRANCHE_2` (FCFA) |
 | `GET /api/payments/mine` | connecté | |
 | `GET /api/payments` | ADMIN | |
-| `POST /api/payments/{id}/pay` | propriétaire | `method` : `MOBILE_MONEY` ou `CARD` |
+| `POST /api/payments/{id}/pay` | propriétaire, ADMIN | `method` : `MOBILE_MONEY`, `CARD` (`CASH` : ADMIN) |
 
-## Notes et présences
-
-| Méthode et chemin | Accès | Corps |
-|---|---|---|
-| `GET /api/grades/mine`, `GET /api/attendance/mine` | connecté | |
-| `PUT /api/grades` | ADMIN, enseignant du cours | `courseId, studentId, score` (0 à 20) |
-| `GET /api/grades/courses/{courseId}` | ADMIN, enseignant du cours | |
-| `PUT /api/attendance` | ADMIN, enseignant du cours | `courseId, day, records[{studentId, present}]` |
-| `GET /api/attendance/courses/{courseId}?day=` | ADMIN, enseignant du cours | |
-
-## Emploi du temps, notifications, rapports
+## Notes
 
 | Méthode et chemin | Accès | Corps |
 |---|---|---|
-| `GET /api/timetable`, `/api/timetable/mine` | connecté | |
-| `POST /api/timetable` | ADMIN | `courseId, weekday` (0 = lundi)`, startsAt, endsAt, room` |
-| `DELETE /api/timetable/{id}` | ADMIN | |
-| `GET /api/notifications/mine`, `POST /api/notifications/read-all`, `POST /api/notifications/{id}/read` | connecté | |
-| `GET /api/reports/summary`, `/api/reports/events` | ADMIN | |
+| `PUT /api/grades` | ADMIN, enseignant de la matière | `courseId, studentId, ca?, exam?` (0 à 20) |
+| `GET /api/grades/courses/{courseId}` | ADMIN, enseignant de la matière | |
+| `GET /api/grades/mine` | connecté | |
+
+## Calendrier et présences
+
+| Méthode et chemin | Accès | Corps |
+|---|---|---|
+| `POST /api/timetable` | ADMIN | `courseId, weekday` (0 = lundi)`, startsAt, endsAt, room, startsOn, endsOn` |
+| `GET /api/timetable` | ADMIN | créneaux hebdomadaires |
+| `GET /api/timetable/sessions?start=&end=` | connecté (62 jours au plus) | |
+| `DELETE /api/timetable/sessions/{id}`, `DELETE /api/timetable/{slotId}` | ADMIN | |
+| `GET /api/attendance/sessions?start=&end=` | ADMIN, LECTURER | |
+| `GET /api/attendance/sessions/{id}` | ADMIN, enseignant de la matière | |
+| `PUT /api/attendance/sessions/{id}` | ADMIN, enseignant de la matière | `records[{studentId, present}]` |
+| `GET /api/attendance/courses/{courseId}` | ADMIN, enseignant de la matière | |
+| `GET /api/attendance/mine` | connecté | |
+
+## Notifications et rapports
+
+| Méthode et chemin | Accès |
+|---|---|
+| `GET /api/notifications/mine`, `POST /api/notifications/read-all`, `POST /api/notifications/{id}/read` | connecté |
+| `GET /api/reports/summary`, `/api/reports/events` | ADMIN |
 
 ## Documentation interactive
 

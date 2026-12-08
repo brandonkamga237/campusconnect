@@ -15,16 +15,17 @@
 
 Express · base `enrollment_db`
 
-Les inscriptions et une copie des cours.
+L'inscription annuelle : un dossier par personne, validé par l'administration.
 
 ![Modèle de données](../images/donnees-enrollment.png)
 
 ## Règles
 
-- Une seule inscription active par étudiant et par cours (index unique partiel).
-- La ligne du cours est verrouillée pendant l'inscription : deux étudiants ne prennent pas la dernière place.
+- Un seul dossier en cours par personne et par année universitaire (index unique partiel). L'année commence en août.
+- L'inscription est confirmée quand les frais d'inscription **et** la première tranche sont payés.
+- Une fois inscrit, seul l'administration peut annuler.
 
-![Cycle de vie d'une inscription](../images/cycle-inscription.png)
+![Cycle de vie d'un dossier](../images/cycle-inscription.png)
 
 ## Tables techniques
 
@@ -35,7 +36,7 @@ Les inscriptions et une copie des cours.
 
 ## Événements
 
-Publie `enrollment.created`, `enrollment.confirmed`, `enrollment.cancelled`. Écoute `course.*`, `payment.succeeded`.
+Publie `enrollment.created`, `.approved`, `.rejected`, `.confirmed`, `.cancelled`. Écoute `payment.succeeded`.
 
 <!-- nav-bas -->
 <div class="nav-md">
