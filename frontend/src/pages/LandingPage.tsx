@@ -20,8 +20,8 @@ const ADMISSION = [
 ];
 
 const FAQ = [
-  { question: 'Comment déposer une candidature ?', answer: 'Créez un compte, choisissez votre filière et votre niveau, puis renseignez votre dernier diplôme pour déposer votre dossier.' },
-  { question: 'Que se passe-t-il après le dépôt du dossier ?', answer: 'Après examen et acceptation du dossier, vous pourrez régler les frais d’inscription et la première tranche de la pension. La seconde tranche est à régler plus tard dans l’année.' },
+  { question: 'Comment déposer une candidature ?', answer: 'Créez un compte, puis remplissez votre dossier : identité, numéro de CNI, dernier diplôme avec son justificatif et filière souhaitée. Le niveau d’entrée dépend de votre diplôme. Le dossier est transmis dès le paiement des frais d’étude (2 000 FCFA).' },
+  { question: 'Que se passe-t-il après le dépôt du dossier ?', answer: 'L’administration étudie votre dossier. S’il est accepté, les frais d’inscription ouvrent votre espace étudiant ; la pension se règle ensuite en deux tranches, chacune avant son échéance et au plus tôt 30 jours après votre inscription.' },
   { question: 'Comment accéder à mon emploi du temps et à mes notes ?', answer: 'Connectez-vous à Mon espace avec votre compte étudiant. Vous y retrouverez les services de scolarité, dont l’emploi du temps et les notes.' },
   { question: 'Je suis déjà étudiant : dois-je créer un compte ?', answer: 'Si vous avez déjà un compte, utilisez Mon espace pour vous connecter. Sinon, vous pouvez créer un compte depuis la page de candidature.' },
 ];
