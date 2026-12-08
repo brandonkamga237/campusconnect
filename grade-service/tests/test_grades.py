@@ -39,3 +39,11 @@ def test_a_cancelled_student_can_no_longer_be_graded():
     app.deliver("enrollment.cancelled")
 
     assert grade(app, user("ADMIN"), 12).json()["code"] == "STUDENT_NOT_ENROLLED"
+
+
+def test_a_course_without_students_is_an_empty_sheet_not_an_error():
+    app = Harness(build(database_url()))
+
+    response = app.http.get(f"/api/grades/courses/{DATA['courseId']}", headers=bearer(TEACHER))
+
+    assert (response.status_code, response.json()) == (200, [])
