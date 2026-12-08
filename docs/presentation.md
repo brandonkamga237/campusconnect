@@ -1,6 +1,23 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+| [Accueil](../README.md) | [Sommaire](README.md) | **Présentation** | [Installation](installation/README.md) | [Architecture](architecture/README.md) | [Données](donnees/README.md) | [API](api.md) | [Démonstration](demonstration.md) | [Tests](tests-et-ci.md) | [Contribuer](contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+[CampusConnect](../README.md) › [Documentation](README.md) › Présentation
+
+</div>
+<!-- /nav-haut -->
+
 # Présentation
 
 CampusConnect gère la vie d'un campus : les comptes, l'organisation des études, les cours et tout ce qui arrive à un étudiant entre son inscription et ses résultats.
+
+## En images
+
+| Connexion | Cours | Inscriptions | Rapports |
+|:---:|:---:|:---:|:---:|
+| ![Connexion](./images/ecrans/ecran-connexion.png) | ![Cours](./images/ecrans/ecran-cours.png) | ![Inscriptions](./images/ecrans/ecran-inscriptions.png) | ![Rapports](./images/ecrans/ecran-rapports.png) |
 
 ## Les trois rôles
 
@@ -14,16 +31,7 @@ Un étudiant s'inscrit lui-même. Les comptes enseignants et administrateurs son
 
 ## Le parcours principal
 
-```mermaid
-flowchart LR
-  A["L'admin crée un cours"] --> B["L'étudiant s'inscrit"]
-  B --> C["Une facture apparaît"]
-  C --> D["L'étudiant paie"]
-  D --> E["Inscription confirmée"]
-  E --> F["L'enseignant note<br/>et fait l'appel"]
-  F --> G["L'étudiant est notifié"]
-  G --> H["Les rapports se mettent à jour"]
-```
+![Le parcours d'un cours](./images/parcours.png)
 
 Un cours gratuit saute le paiement : l'inscription est confirmée immédiatement.
 
@@ -50,3 +58,13 @@ Un cours gratuit saute le paiement : l'inscription est confirmée immédiatement
 | Producteur / consommateur | le service qui publie / ceux qui écoutent |
 | Gateway | point d'entrée unique de toutes les requêtes |
 | Copie locale | données d'un autre service, recopiées à partir de ses événements |
+
+<!-- nav-bas -->
+<div class="nav-md">
+
+---
+
+[← Sommaire](README.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](README.md) &nbsp;·&nbsp; [Choisir →](installation/README.md)
+
+</div>
+<!-- /nav-bas -->

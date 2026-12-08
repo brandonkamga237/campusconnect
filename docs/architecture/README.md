@@ -1,42 +1,25 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+| [Accueil](../../README.md) | [Sommaire](../README.md) | [Présentation](../presentation.md) | [Installation](../installation/README.md) | **Architecture** | [Données](../donnees/README.md) | [API](../api.md) | [Démonstration](../demonstration.md) | [Tests](../tests-et-ci.md) | [Contribuer](../contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+[CampusConnect](../../README.md) › [Documentation](../README.md) › [Architecture](README.md) › Vue d’ensemble
+
+<sub>ARCHITECTURE</sub> &nbsp; **Vue d’ensemble** · [Composants](composants.md) · [Événements](evenements.md) · [Sécurité](securite.md) · [Choix et limites](decisions-et-limites.md)
+
+</div>
+<!-- /nav-haut -->
+
 # Vue d'ensemble
 
 ## Contexte
 
-```mermaid
-flowchart LR
-  E["Étudiant"] --> CC
-  L["Enseignant"] --> CC
-  A["Administrateur"] --> CC
-  CC["CampusConnect"] --> M["Serveur email<br/>(Mailpit en développement)"]
-```
+![Qui utilise CampusConnect](../images/contexte.png)
 
 ## Conteneurs
 
-```mermaid
-flowchart TB
-  web["Interface web<br/>React + nginx :3000"] --> gw
-  mobile["Application mobile<br/>Expo"] --> gw
-  gw["api-gateway :8080<br/>vérifie le JWT"]
-
-  subgraph metier["Services métier"]
-    auth["auth :8081<br/>FastAPI"]
-    student["student :8083<br/>Spring Boot"]
-    node["course · enrollment · payment · notification<br/>Express :8082, 8084-8086"]
-    py["grade · attendance · timetable · reporting<br/>FastAPI :8087-8090"]
-  end
-
-  gw --> auth & student & node & py
-  auth & student & node & py <-. "événements" .-> mq["RabbitMQ"]
-  auth --> adb[("auth_db")]
-  student --> sdb[("student_db")]
-  node & py --> cdb[("PostgreSQL campus-db<br/>8 bases")]
-
-  subgraph infra["Infrastructure"]
-    cfg["config-server :8888"]
-    eureka["discovery-server :8761"]
-  end
-  gw -. "où est le service ?" .-> eureka
-```
+![Architecture de CampusConnect](../images/architecture.png)
 
 ## Deux façons de communiquer
 
@@ -69,3 +52,13 @@ flowchart TB
 ## Enregistrement et configuration
 
 Au démarrage, un service demande sa configuration au config-server ([`configurations/`](../../config-server/src/main/resources/configurations/)), puis s'enregistre dans Eureka. La gateway route `/api/<ressource>/**` vers `lb://<service>`.
+
+<!-- nav-bas -->
+<div class="nav-md">
+
+---
+
+[← Dépannage](../installation/depannage.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](../README.md) &nbsp;·&nbsp; [Composants →](composants.md)
+
+</div>
+<!-- /nav-bas -->

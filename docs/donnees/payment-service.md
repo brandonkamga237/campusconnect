@@ -1,36 +1,27 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+| [Accueil](../../README.md) | [Sommaire](../README.md) | [Présentation](../presentation.md) | [Installation](../installation/README.md) | [Architecture](../architecture/README.md) | **Données** | [API](../api.md) | [Démonstration](../demonstration.md) | [Tests](../tests-et-ci.md) | [Contribuer](../contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+[CampusConnect](../../README.md) › [Documentation](../README.md) › [Données](README.md) › payment
+
+<sub>DONNÉES</sub> &nbsp; [Vue d’ensemble](README.md) · [auth](auth-service.md) · [student](student-service.md) · [course](course-service.md) · [enrollment](enrollment-service.md) · **payment** · [notification](notification-service.md) · [grade](grade-service.md) · [attendance](attendance-service.md) · [timetable](timetable-service.md) · [reporting](reporting-service.md)
+
+</div>
+<!-- /nav-haut -->
+
 # payment-service : modèle de données
 
 Express · base `payment_db`
 
 Une facture par inscription payante.
 
-```mermaid
-erDiagram
-  invoices {
-    uuid id PK
-    uuid enrollment_id UK
-    uuid student_id
-    text student_email
-    uuid course_id
-    text course_title
-    int amount "FCFA"
-    text status "PENDING, PAID, CANCELLED, REFUND_DUE"
-    text method "MOBILE_MONEY, CARD"
-    text reference
-    timestamptz paid_at
-    timestamptz created_at
-  }
-```
+![Modèle de données](../images/donnees-payment.png)
 
 ## États
 
-```mermaid
-stateDiagram-v2
-  [*] --> PENDING : enrollment.created
-  PENDING --> PAID : paiement
-  PENDING --> CANCELLED : inscription annulée
-  PAID --> REFUND_DUE : inscription annulée
-```
+![Cycle de vie d'une facture](../images/cycle-facture.png)
 
 ## Tables techniques
 
@@ -43,4 +34,12 @@ stateDiagram-v2
 
 Publie `payment.succeeded`. Écoute `enrollment.created`, `enrollment.cancelled`.
 
-[← Toutes les bases](README.md)
+<!-- nav-bas -->
+<div class="nav-md">
+
+---
+
+[← enrollment](enrollment-service.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](../README.md) &nbsp;·&nbsp; [notification →](notification-service.md)
+
+</div>
+<!-- /nav-bas -->

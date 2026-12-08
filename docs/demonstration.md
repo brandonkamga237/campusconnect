@@ -1,3 +1,14 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+| [Accueil](../README.md) | [Sommaire](README.md) | [Présentation](presentation.md) | [Installation](installation/README.md) | [Architecture](architecture/README.md) | [Données](donnees/README.md) | [API](api.md) | **Démonstration** | [Tests](tests-et-ci.md) | [Contribuer](contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+[CampusConnect](../README.md) › [Documentation](README.md) › Démonstration
+
+</div>
+<!-- /nav-haut -->
+
 # Démonstration guidée
 
 Durée : environ 10 minutes. La pile doit être démarrée ([Docker Compose](installation/docker-compose.md)).
@@ -38,3 +49,13 @@ docker compose start notification-service
 ```
 
 La file se vide et les notifications en retard apparaissent.
+
+<!-- nav-bas -->
+<div class="nav-md">
+
+---
+
+[← API](api.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](README.md) &nbsp;·&nbsp; [Tests et CI →](tests-et-ci.md)
+
+</div>
+<!-- /nav-bas -->

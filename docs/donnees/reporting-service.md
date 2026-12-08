@@ -1,25 +1,23 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+| [Accueil](../../README.md) | [Sommaire](../README.md) | [Présentation](../presentation.md) | [Installation](../installation/README.md) | [Architecture](../architecture/README.md) | **Données** | [API](../api.md) | [Démonstration](../demonstration.md) | [Tests](../tests-et-ci.md) | [Contribuer](../contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+[CampusConnect](../../README.md) › [Documentation](../README.md) › [Données](README.md) › reporting
+
+<sub>DONNÉES</sub> &nbsp; [Vue d’ensemble](README.md) · [auth](auth-service.md) · [student](student-service.md) · [course](course-service.md) · [enrollment](enrollment-service.md) · [payment](payment-service.md) · [notification](notification-service.md) · [grade](grade-service.md) · [attendance](attendance-service.md) · [timetable](timetable-service.md) · **reporting**
+
+</div>
+<!-- /nav-haut -->
+
 # reporting-service : modèle de données
 
 FastAPI · base `reporting_db`
 
 Le dernier état connu de chaque objet, et le journal des événements reçus.
 
-```mermaid
-erDiagram
-  facts {
-    string kind PK "user, course, enrollment, payment, grade, absence"
-    string key PK
-    string course_id
-    string label "rôles, titre ou statut"
-    float value "montant ou note"
-  }
-  journal {
-    int id PK
-    string type
-    string occurred_at
-    text detail
-  }
-```
+![Modèle de données](../images/donnees-reporting.png)
 
 ## Principe
 
@@ -36,4 +34,12 @@ Les chiffres sont calculés à partir de `facts` : un message rejoué ne compte 
 
 Écoute **tous** les événements (`#`). Ne publie rien.
 
-[← Toutes les bases](README.md)
+<!-- nav-bas -->
+<div class="nav-md">
+
+---
+
+[← timetable](timetable-service.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](../README.md) &nbsp;·&nbsp; [API →](../api.md)
+
+</div>
+<!-- /nav-bas -->

@@ -1,3 +1,16 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+| [Accueil](../../README.md) | [Sommaire](../README.md) | [Présentation](../presentation.md) | [Installation](../installation/README.md) | **Architecture** | [Données](../donnees/README.md) | [API](../api.md) | [Démonstration](../demonstration.md) | [Tests](../tests-et-ci.md) | [Contribuer](../contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+[CampusConnect](../../README.md) › [Documentation](../README.md) › [Architecture](README.md) › Événements
+
+<sub>ARCHITECTURE</sub> &nbsp; [Vue d’ensemble](README.md) · [Composants](composants.md) · **Événements** · [Sécurité](securite.md) · [Choix et limites](decisions-et-limites.md)
+
+</div>
+<!-- /nav-haut -->
+
 # Communication par événements
 
 ## Le principe
@@ -8,13 +21,7 @@ Un service annonce ce qui s'est passé. Il ne sait pas qui écoute.
 - Une file durable par consommateur : `<service>.events` (student-service : `student-service.user-events`).
 - La clé de routage est le type d'événement.
 
-```mermaid
-flowchart LR
-  P["Producteur"] -->|"enrollment.created"| X{{"campusconnect.events"}}
-  X --> Q1["payment-service.events"] --> C1["payment"]
-  X --> Q2["notification-service.events"] --> C2["notification"]
-  X --> Q3["reporting-service.events"] --> C3["reporting"]
-```
+![Un événement, plusieurs réactions](../images/evenements.png)
 
 ## Format d'un message
 
@@ -50,24 +57,7 @@ Le contenu de `data` est fixé par les contrats : [`events.contract.json`](../..
 
 Une transaction répartie sans chef d'orchestre : chaque service réagit à l'étape précédente.
 
-```mermaid
-sequenceDiagram
-  actor E as Étudiant
-  participant EN as enrollment
-  participant MQ as RabbitMQ
-  participant PA as payment
-  participant NO as notification
-  E->>EN: s'inscrire
-  EN->>EN: vérifie la capacité
-  EN-->>E: PENDING_PAYMENT
-  EN->>MQ: enrollment.created
-  MQ->>PA: crée la facture
-  E->>PA: payer
-  PA->>MQ: payment.succeeded
-  MQ->>EN: passe à CONFIRMED
-  EN->>MQ: enrollment.confirmed
-  MQ->>NO: prévient l'étudiant
-```
+![De l'inscription à la place confirmée](../images/inscription.png)
 
 **Compensation** : si l'inscription est annulée, la facture passe à `CANCELLED`, ou `REFUND_DUE` si elle était payée. Un paiement qui arrive après une annulation ne réactive pas l'inscription.
 
@@ -83,3 +73,13 @@ sequenceDiagram
 | La connexion tombe | reconnexion automatique |
 
 Cohérence **à terme** : après une action, les autres services se mettent à jour en général en moins de quelques secondes, pas instantanément.
+
+<!-- nav-bas -->
+<div class="nav-md">
+
+---
+
+[← Composants](composants.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](../README.md) &nbsp;·&nbsp; [Sécurité →](securite.md)
+
+</div>
+<!-- /nav-bas -->

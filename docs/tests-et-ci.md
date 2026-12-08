@@ -1,3 +1,14 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+| [Accueil](../README.md) | [Sommaire](README.md) | [Présentation](presentation.md) | [Installation](installation/README.md) | [Architecture](architecture/README.md) | [Données](donnees/README.md) | [API](api.md) | [Démonstration](demonstration.md) | **Tests** | [Contribuer](contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+[CampusConnect](../README.md) › [Documentation](README.md) › Tests
+
+</div>
+<!-- /nav-haut -->
+
 # Tests et intégration continue
 
 ## Niveaux de tests
@@ -32,8 +43,14 @@ for s in grade attendance timetable reporting; do (cd $s-service && ../.venv/bin
 
 Déclenchée sur `main` et `develop` (push et pull requests).
 
-```mermaid
-flowchart LR
-  A["Express"] & B["FastAPI"] & C["auth"] & D["Java x4"] & E["Interface web"] --> F["Parcours complet<br/>Docker Compose"]
-  G["Compose et Prometheus"]
-```
+![Intégration continue](./images/ci.png)
+
+<!-- nav-bas -->
+<div class="nav-md">
+
+---
+
+[← Démonstration](demonstration.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](README.md) &nbsp;·&nbsp; [Contribuer →](contribuer.md)
+
+</div>
+<!-- /nav-bas -->

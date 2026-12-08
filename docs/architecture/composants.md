@@ -1,26 +1,23 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+| [Accueil](../../README.md) | [Sommaire](../README.md) | [Présentation](../presentation.md) | [Installation](../installation/README.md) | **Architecture** | [Données](../donnees/README.md) | [API](../api.md) | [Démonstration](../demonstration.md) | [Tests](../tests-et-ci.md) | [Contribuer](../contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+[CampusConnect](../../README.md) › [Documentation](../README.md) › [Architecture](README.md) › Composants
+
+<sub>ARCHITECTURE</sub> &nbsp; [Vue d’ensemble](README.md) · **Composants** · [Événements](evenements.md) · [Sécurité](securite.md) · [Choix et limites](decisions-et-limites.md)
+
+</div>
+<!-- /nav-haut -->
+
 # Vue composants
 
 ## Services Express et FastAPI
 
 Les huit services légers ont la même forme : un **kit commun** pour la plomberie, et un **fichier métier** par service.
 
-```mermaid
-flowchart TB
-  subgraph service["Un service"]
-    metier["Métier<br/>schéma · routes · gestionnaires d'événements"]
-    subgraph kit["Kit commun"]
-      http["HTTP<br/>erreurs problem+json"]
-      jwt["Contrôle JWT et rôles"]
-      bus["RabbitMQ<br/>boîte d'envoi · idempotence · dead-letter"]
-      obs["Santé et métriques"]
-      reg["Eureka et config-server"]
-    end
-    metier --> http & jwt & bus
-  end
-  http --> gw["Gateway"]
-  bus <--> mq["RabbitMQ"]
-  metier --> db[("Sa base")]
-```
+![Anatomie d'un service](../images/composants.png)
 
 | Kit | Emplacement | Utilisé par |
 |---|---|---|
@@ -31,46 +28,15 @@ Métier : `<service>/src/service.js` pour Express, `<service>/<nom>.py` pour Fas
 
 ## Traitement d'un événement
 
-```mermaid
-sequenceDiagram
-  participant MQ as RabbitMQ
-  participant K as Kit
-  participant H as Gestionnaire métier
-  participant DB as Base
-  MQ->>K: message
-  K->>DB: début de transaction
-  K->>DB: événement déjà traité ?
-  alt nouveau
-    K->>H: données
-    H->>DB: mise à jour
-    H->>DB: nouvel événement dans la boîte d'envoi
-    K->>DB: validation
-  else doublon
-    K->>DB: rien
-  end
-  K->>MQ: accusé de réception
-```
+![Traitement d'un événement](../images/traitement.png)
 
 ## auth-service
 
-```mermaid
-flowchart LR
-  routers["routers/<br/>auth · me · users"] --> services["services/<br/>auth · users · faces"]
-  services --> models["models.py"] --> db[("auth_db")]
-  services --> security["security.py<br/>Argon2 · JWT"]
-  services --> face["face.py<br/>OpenCV"]
-  routers --> mailer["mailer.py"]
-  routers --> events["events.py<br/>publication"]
-```
+![Composants d'auth-service](../images/composants-auth.png)
 
 ## student-service
 
-```mermaid
-flowchart LR
-  ctrl["Contrôleurs REST"] --> svc["Services métier"] --> repo["Repositories JPA"] --> db[("student_db")]
-  sec["SecurityConfig<br/>JWT et rôles"] --> ctrl
-  listener["UserEventListener"] --> proj["StudentProjection"] --> repo
-```
+![Composants de student-service](../images/composants-student.png)
 
 Paquets : `academic` (référentiel), `account` (étudiants et RabbitMQ), `common`, `config`.
 
@@ -84,3 +50,13 @@ Paquets : `academic` (référentiel), `account` (étudiants et RabbitMQ), `commo
 | `frontend/src/ui` | composants réutilisables |
 
 nginx sert l'interface et relaie `/api` vers la gateway : même origine, donc aucun CORS à configurer.
+
+<!-- nav-bas -->
+<div class="nav-md">
+
+---
+
+[← Vue d’ensemble](README.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](../README.md) &nbsp;·&nbsp; [Événements →](evenements.md)
+
+</div>
+<!-- /nav-bas -->

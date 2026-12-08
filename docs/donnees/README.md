@@ -1,3 +1,16 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+| [Accueil](../../README.md) | [Sommaire](../README.md) | [Présentation](../presentation.md) | [Installation](../installation/README.md) | [Architecture](../architecture/README.md) | **Données** | [API](../api.md) | [Démonstration](../demonstration.md) | [Tests](../tests-et-ci.md) | [Contribuer](../contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+[CampusConnect](../../README.md) › [Documentation](../README.md) › [Données](README.md) › Vue d’ensemble
+
+<sub>DONNÉES</sub> &nbsp; **Vue d’ensemble** · [auth](auth-service.md) · [student](student-service.md) · [course](course-service.md) · [enrollment](enrollment-service.md) · [payment](payment-service.md) · [notification](notification-service.md) · [grade](grade-service.md) · [attendance](attendance-service.md) · [timetable](timetable-service.md) · [reporting](reporting-service.md)
+
+</div>
+<!-- /nav-haut -->
+
 # Données
 
 ## Une base par service
@@ -21,16 +34,7 @@
 
 Aucune clé étrangère ne traverse deux bases. Un même `UUID` désigne le même objet partout.
 
-```mermaid
-flowchart LR
-  U["compte<br/>(auth)"] -->|userId| S["étudiants"]
-  C["cours<br/>(course)"] -->|courseId| EN["inscriptions"]
-  C -->|courseId| T["emploi du temps"]
-  U -->|studentId| EN
-  EN -->|enrollmentId| P["factures"]
-  EN -->|studentId + courseId| G["notes"]
-  EN -->|studentId + courseId| A["présences"]
-```
+![Comment les données se relient](../images/identifiants.png)
 
 ## Qui copie quoi
 
@@ -47,3 +51,13 @@ flowchart LR
 docker compose exec campus-db psql -U campus -d enrollment_db -c '\dt'
 docker compose exec student-db psql -U student_user -d student_db
 ```
+
+<!-- nav-bas -->
+<div class="nav-md">
+
+---
+
+[← Choix et limites](../architecture/decisions-et-limites.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](../README.md) &nbsp;·&nbsp; [auth →](auth-service.md)
+
+</div>
+<!-- /nav-bas -->

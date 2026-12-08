@@ -1,3 +1,11 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+[← Accueil](../README.md) &nbsp;·&nbsp; [Documentation](../docs/README.md) &nbsp;·&nbsp; [Architecture](../docs/architecture/README.md) &nbsp;·&nbsp; [API](../docs/api.md)
+
+</div>
+<!-- /nav-haut -->
+
 # auth-service
 
 Inscription, connexion par **email/mot de passe** ou **reconnaissance faciale**, jetons JWT et gestion des rôles (STUDENT, LECTURER, ADMIN).

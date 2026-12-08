@@ -1,6 +1,17 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+| [Accueil](../README.md) | **Sommaire** | [Présentation](presentation.md) | [Installation](installation/README.md) | [Architecture](architecture/README.md) | [Données](donnees/README.md) | [API](api.md) | [Démonstration](demonstration.md) | [Tests](tests-et-ci.md) | [Contribuer](contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+[CampusConnect](../README.md) › Documentation
+
+</div>
+<!-- /nav-haut -->
+
 # Documentation de CampusConnect
 
-[← Retour au projet](../README.md)
+Ces pages se lisent ici, sur GitHub, ou sous forme de site : `cd docs && npm install && npm run dev`.
 
 ## Sommaire
 
@@ -33,3 +44,13 @@
 - [API](api.md)
 - [Tests et intégration continue](tests-et-ci.md)
 - [Contribuer](contribuer.md)
+
+<!-- nav-bas -->
+<div class="nav-md">
+
+---
+
+[↑ Haut de page](#) &nbsp;·&nbsp; [Présentation →](presentation.md)
+
+</div>
+<!-- /nav-bas -->

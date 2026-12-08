@@ -1,44 +1,30 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+| [Accueil](../../README.md) | [Sommaire](../README.md) | [Présentation](../presentation.md) | [Installation](../installation/README.md) | [Architecture](../architecture/README.md) | **Données** | [API](../api.md) | [Démonstration](../demonstration.md) | [Tests](../tests-et-ci.md) | [Contribuer](../contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+[CampusConnect](../../README.md) › [Documentation](../README.md) › [Données](README.md) › enrollment
+
+<sub>DONNÉES</sub> &nbsp; [Vue d’ensemble](README.md) · [auth](auth-service.md) · [student](student-service.md) · [course](course-service.md) · **enrollment** · [payment](payment-service.md) · [notification](notification-service.md) · [grade](grade-service.md) · [attendance](attendance-service.md) · [timetable](timetable-service.md) · [reporting](reporting-service.md)
+
+</div>
+<!-- /nav-haut -->
+
 # enrollment-service : modèle de données
 
 Express · base `enrollment_db`
 
 Les inscriptions et une copie des cours.
 
-```mermaid
-erDiagram
-  courses ||--o{ enrollments : "accueille"
-  courses {
-    uuid id PK "copie de course-service"
-    text code
-    text title
-    int capacity
-    int fee
-    uuid teacher_id
-    text status
-  }
-  enrollments {
-    uuid id PK
-    uuid student_id
-    text student_email
-    uuid course_id FK
-    text status "PENDING_PAYMENT, CONFIRMED, CANCELLED"
-    timestamptz created_at
-  }
-```
+![Modèle de données](../images/donnees-enrollment.png)
 
 ## Règles
 
 - Une seule inscription active par étudiant et par cours (index unique partiel).
 - La ligne du cours est verrouillée pendant l'inscription : deux étudiants ne prennent pas la dernière place.
 
-```mermaid
-stateDiagram-v2
-  [*] --> PENDING_PAYMENT : cours payant
-  [*] --> CONFIRMED : cours gratuit
-  PENDING_PAYMENT --> CONFIRMED : payment.succeeded
-  PENDING_PAYMENT --> CANCELLED
-  CONFIRMED --> CANCELLED
-```
+![Cycle de vie d'une inscription](../images/cycle-inscription.png)
 
 ## Tables techniques
 
@@ -51,4 +37,12 @@ stateDiagram-v2
 
 Publie `enrollment.created`, `enrollment.confirmed`, `enrollment.cancelled`. Écoute `course.*`, `payment.succeeded`.
 
-[← Toutes les bases](README.md)
+<!-- nav-bas -->
+<div class="nav-md">
+
+---
+
+[← course](course-service.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](../README.md) &nbsp;·&nbsp; [payment →](payment-service.md)
+
+</div>
+<!-- /nav-bas -->

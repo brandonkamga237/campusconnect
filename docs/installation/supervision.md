@@ -1,3 +1,16 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+| [Accueil](../../README.md) | [Sommaire](../README.md) | [Présentation](../presentation.md) | **Installation** | [Architecture](../architecture/README.md) | [Données](../donnees/README.md) | [API](../api.md) | [Démonstration](../demonstration.md) | [Tests](../tests-et-ci.md) | [Contribuer](../contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+
+[CampusConnect](../../README.md) › [Documentation](../README.md) › [Installation](README.md) › Supervision
+
+<sub>INSTALLATION</sub> &nbsp; [Choisir](README.md) · [Docker Compose](docker-compose.md) · [Développement local](developpement-local.md) · [Un seul service](un-seul-service.md) · [Mobile](application-mobile.md) · **Supervision** · [Dépannage](depannage.md)
+
+</div>
+<!-- /nav-haut -->
+
 # Supervision
 
 ```bash
@@ -34,3 +47,13 @@ config-server, discovery-server et api-gateway ne sont pas interrogés par Prome
 | `EventsInDeadLetter` | des événements n'ont pas pu être traités |
 
 Les alertes sont visibles dans Prometheus ; aucun envoi (email, messagerie) n'est configuré.
+
+<!-- nav-bas -->
+<div class="nav-md">
+
+---
+
+[← Mobile](application-mobile.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](../README.md) &nbsp;·&nbsp; [Dépannage →](depannage.md)
+
+</div>
+<!-- /nav-bas -->

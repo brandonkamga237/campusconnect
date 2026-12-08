@@ -1,3 +1,11 @@
+<!-- nav-haut -->
+<div class="nav-md">
+
+[← Accueil](../README.md) &nbsp;·&nbsp; [Documentation](../docs/README.md) &nbsp;·&nbsp; [Architecture](../docs/architecture/README.md) &nbsp;·&nbsp; [API](../docs/api.md)
+
+</div>
+<!-- /nav-haut -->
+
 # Application mobile
 
 Application React Native (Expo) des services `auth-service` et `student-service`. Mêmes fonctions que l'interface web (`frontend/`).
