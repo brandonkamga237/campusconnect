@@ -159,3 +159,10 @@
   .page-actions, .page-actions .btn { width: 100%; }
   .role-counts div { padding: 0.6rem; }
 }
+
+/* --- enseignant : choix de la classe, compteur de notifications --- */
+.class-switcher { display: grid; gap: 0.35rem; padding: 0 0.6rem; }
+.class-switcher span { font-size: 0.84rem; color: var(--on-night-soft); }
+.class-switcher select { min-height: 2.6rem; padding: 0.4rem 0.7rem; border: 1px solid var(--night-2); border-radius: var(--radius); background: var(--night-2); color: #fff; font: 600 0.95rem/1.2 var(--body); }
+.class-switcher select:focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; }
+.nav-count { margin-left: auto; min-width: 1.5rem; padding: 0.05rem 0.45rem; border-radius: 99px; background: var(--sun); color: #231600; font-size: 0.78rem; font-weight: 700; text-align: center; }

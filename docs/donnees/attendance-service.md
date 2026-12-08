@@ -21,7 +21,8 @@ L'appel, fait sur les séances prévues au calendrier.
 
 ## Règles
 
-- Pas d'appel sans séance prévue, ni avant le jour du cours, ni sur une séance annulée.
+- Pas d'appel sans séance prévue ni sur une séance annulée.
+- **L'appel suit le calendrier** : il s'ouvre 15 minutes avant le début de la séance et se ferme à la fin de sa journée, à l'heure du campus (`CAMPUS_TZ`, `Africa/Douala` par défaut). Après, seul l'administrateur peut corriger.
 - Une ligne par étudiant et par séance : refaire l'appel la met à jour.
 - L'absence n'est annoncée qu'au passage à « absent ».
 

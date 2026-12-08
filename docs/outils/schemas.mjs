@@ -74,11 +74,11 @@ function espaces() {
       + lignes.map((l, i) => texte(x + 22, y + 104 + i * 26, l, { taille: 16, couleur: C.doux })).join('');
   };
   let s = zone(48, 124, 1404, 244, 'Les étudiants s’inscrivent eux-mêmes');
-  s += bloc(78, 170, { titre: 'Visiteur', nom: 'globe', ton: 'gris', lignes: ['crée son compte', 'dépose son dossier', 'choisit filière et niveau'] });
-  s += bloc(580, 170, { titre: 'Admis', nom: 'user-check', ton: 'ambre', lignes: ['règle son inscription', 'et la 1re tranche', 'campus encore fermé'] });
+  s += bloc(78, 170, { titre: 'Visiteur', nom: 'globe', ton: 'gris', lignes: ['crée son compte', 'dépose sa candidature', 'paie les frais d’étude'] });
+  s += bloc(580, 170, { titre: 'Admis', nom: 'user-check', ton: 'ambre', lignes: ['dossier accepté', 'règle les frais d’inscription', 'campus encore fermé'] });
   s += bloc(1082, 170, { titre: 'Étudiant', nom: 'graduation-cap', ton: 'vert', lignes: ['les matières de sa classe', 'emploi du temps', 'notes et présences'] });
   s += fleche([[418, 258], [574, 258]]) + etiquette(496, 232, 'dossier validé');
-  s += fleche([[920, 258], [1076, 258]]) + etiquette(998, 232, 'frais réglés');
+  s += fleche([[920, 258], [1076, 258]]) + etiquette(998, 232, 'inscription réglée');
   s += zone(48, 392, 1404, 244, 'Le personnel est créé par l’administration', 'bleu');
   s += bloc(78, 438, { titre: 'Administration', nom: 'shield-check', ton: 'violet', lignes: ['comptes, matières, calendrier', 'dossiers et paiements', 'supervision de tout le campus'] });
   s += bloc(580, 438, { titre: 'Enseignant', nom: 'presentation', ton: 'bleu', lignes: ['ses matières et ses classes', 'appel et notes', 'son emploi du temps'] });
@@ -129,11 +129,11 @@ function evenements() {
   return toile(1640, 660, 'Un événement, plusieurs réactions', 'Chaque service intéressé possède sa propre file : le producteur ne les connaît pas.', s);
 }
 
-function cycle(titre, sous, noeuds, liens) {
+function cycle(titre, sous, noeuds, liens, [largeur, hauteur] = [1500, 560]) {
   let s = '';
   for (const [points, libelle, ou] of liens) s += fleche(points) + etiquette(ou[0], ou[1], libelle, { couleur: C.encre });
   for (const [x, y, n, st, ic, ton] of noeuds) s += carte(x, y, 320, 96, { titre: n, sous: st, nom: ic, ton });
-  return toile(1500, 560, titre, sous, s);
+  return toile(largeur, hauteur, titre, sous, s);
 }
 
 function identifiants() {
@@ -191,17 +191,18 @@ export default {
     [['Repositories JPA', 'référentiel', 'layers', 'violet'], ['student_db', 'PostgreSQL', 'database', 'bleu']], 420),
   inscription: sequence('Du dossier à l’inscription', 'Aucun chef d’orchestre : chaque service réagit à l’étape précédente.',
     [['Visiteur', 'user-round', 'bleu'], ['Administration', 'shield-check', 'ambre'], ['Inscriptions', 'clipboard-check', 'vert'], ['Paiements', 'credit-card', 'violet']],
-    [[0, 2, 'dépose son dossier'], [1, 2, 'valide le dossier'], [2, 3, 'enrollment.approved', E], [3, 3, 'prépare les trois versements'], [0, 3, 'paie l’inscription et la 1re tranche'], [3, 2, 'payment.succeeded', E], [2, 2, 'inscrit l’étudiant'], [2, 0, 'enrollment.confirmed', E]]),
+    [[0, 2, 'dépose sa candidature'], [2, 3, 'enrollment.created', E], [0, 3, 'paie les frais d’étude'], [3, 2, 'payment.succeeded', E], [2, 1, 'transmet le dossier'], [1, 2, 'valide le dossier'], [2, 3, 'enrollment.approved', E], [3, 3, 'prépare inscription et tranches'], [0, 3, 'paie les frais d’inscription'], [3, 2, 'payment.succeeded', E], [2, 2, 'inscrit l’étudiant'], [2, 0, 'enrollment.confirmed', E]]),
   connexion: sequence('Connexion et accès', 'L’identité est contrôlée à l’entrée, puis par chaque service.',
     [['Utilisateur', 'user-round', 'bleu'], ['API Gateway', 'shield-check', 'vert'], ['Comptes', 'key-round', 'violet'], ['Autre service', 'puzzle', 'ambre']],
     [[0, 1, 'email et mot de passe'], [1, 2, 'transmet'], [2, 0, 'jeton d’accès (60 min) et de renouvellement (7 j)'], [0, 1, 'requête avec le jeton'], [1, 1, 'vérifie la signature'], [1, 3, 'transmet'], [3, 3, 'revérifie le jeton et les rôles']]),
   traitement: sequence('Traitement d’un événement', 'Un message reçu deux fois n’agit qu’une fois.',
     [['RabbitMQ', 'radio-tower', 'ambre'], ['Kit', 'package', 'vert'], ['Métier', 'puzzle', 'violet'], ['Base', 'database', 'bleu']],
     [[0, 1, 'message', E], [1, 3, 'ouvre une transaction'], [1, 3, 'déjà traité ? sinon continue'], [1, 2, 'données'], [2, 3, 'mise à jour et événements à envoyer'], [1, 3, 'valide'], [1, 0, 'accusé de réception']]),
-  'cycle-inscription': cycle('Cycle de vie d’un dossier', 'Un seul dossier en cours par personne et par année.',
-    [[60, 160, 'Déposé', 'SUBMITTED', 'clock', 'ambre'], [590, 160, 'Validé', 'APPROVED', 'badge-check', 'bleu'], [1120, 160, 'Inscrit', 'ENROLLED', 'circle-check', 'vert'], [60, 400, 'Refusé', 'REJECTED', 'circle-x', 'rose'], [590, 400, 'Annulé', 'CANCELLED', 'circle-x', 'gris']],
-    [[[[380, 208], [588, 208]], 'validation', [484, 208]], [[[910, 208], [1118, 208]], 'frais réglés', [1014, 208]], [[[220, 256], [220, 398]], 'refus motivé', [220, 328]], [[[750, 256], [750, 398]], 'annulation', [750, 328]], [[[1280, 256], [1280, 448], [912, 448]], 'par l’administration', [1280, 352]]]),
-  'cycle-facture': cycle('Cycle de vie d’un versement', 'Annuler une inscription déjà payée ouvre un remboursement.',
+  'cycle-inscription': cycle('Cycle de vie d’un dossier', 'Un seul dossier en cours par personne et par année ; un refus permet d’en déposer un nouveau.',
+    [[60, 160, 'Brouillon', 'DRAFT', 'file-pen', 'gris'], [580, 160, 'Transmis', 'SUBMITTED', 'clock', 'ambre'], [1100, 160, 'Validé', 'APPROVED', 'badge-check', 'bleu'], [1620, 160, 'Inscrit', 'ENROLLED', 'circle-check', 'vert'], [580, 420, 'Refusé', 'REJECTED', 'circle-x', 'rose'], [1100, 420, 'Annulé', 'CANCELLED', 'circle-x', 'gris']],
+    [[[[380, 208], [578, 208]], 'frais d’étude', [479, 208]], [[[900, 208], [1098, 208]], 'validation', [999, 208]], [[[1420, 208], [1618, 208]], 'frais d’inscription', [1519, 208]], [[[740, 256], [740, 418]], 'refus motivé', [740, 338]], [[[1260, 256], [1260, 418]], 'annulation', [1260, 338]], [[[1780, 256], [1780, 468], [1422, 468]], 'par l’administration', [1780, 362]], [[[220, 256], [220, 560], [1200, 560], [1200, 518]], 'retiré par le candidat', [640, 560]]],
+    [2000, 640]),
+  'cycle-facture': cycle('Cycle de vie d’un versement', 'Annuler une inscription déjà payée ouvre un remboursement, sauf pour les frais d’étude de dossier.',
     [[120, 160, 'À payer', 'PENDING', 'clock', 'ambre'], [1060, 160, 'Payée', 'PAID', 'circle-check', 'vert'], [120, 400, 'Annulée', 'CANCELLED', 'circle-x', 'rose'], [1060, 400, 'À rembourser', 'REFUND_DUE', 'rotate-ccw', 'violet']],
     [[[[440, 208], [1058, 208]], 'paiement', [750, 208]], [[[280, 256], [280, 398]], 'inscription annulée', [280, 328]], [[[1220, 256], [1220, 398]], 'inscription annulée', [1220, 328]]]),
 };

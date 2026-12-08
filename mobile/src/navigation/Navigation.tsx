@@ -56,7 +56,7 @@ export function Navigation() {
       ) : (
         <AuthStack.Navigator screenOptions={header}>
           <AuthStack.Screen name="Login" component={LoginScreen} options={{ headerShown: false, title: 'Connexion' }} />
-          <AuthStack.Screen name="Register" component={RegisterScreen} options={{ title: 'Créer un compte' }} />
+          <AuthStack.Screen name="Register" component={RegisterScreen} options={{ title: 'Déposer ma candidature' }} />
           <AuthStack.Screen name="VerifyEmail" component={VerifyEmailScreen} options={{ title: 'Confirmer l’email' }} />
           <AuthStack.Screen name="ForgotPassword" component={ForgotPasswordScreen} options={{ title: 'Mot de passe oublié' }} />
           <AuthStack.Screen name="ResetPassword" component={ResetPasswordScreen} options={{ title: 'Nouveau mot de passe' }} />

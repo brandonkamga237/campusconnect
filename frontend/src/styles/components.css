@@ -147,3 +147,5 @@ tbody:has(+ *) tr:last-child td, .table-card tbody tr:last-child td { border-bot
 .face-message svg { width: 2rem; height: 2rem; color: var(--sun); }
 .face-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .face-actions .btn { flex: 1 1 10rem; }
+.modal-wide { width: min(60rem, calc(100vw - 2rem)); }
+.badge-late { background: var(--danger-tint); color: #7d221a; }

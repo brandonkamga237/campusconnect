@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Parcours complet du campus sur la pile démarrée, à travers l'interface (nginx -> gateway) :
-compte -> classe et matière -> dossier -> validation -> paiement -> inscription -> notes -> calendrier -> appel
+compte -> classe et matière -> dossier -> frais d'étude -> validation -> frais d'inscription -> inscription -> notes
+-> calendrier -> appel
 -> notifications -> rapports. Chaque « attend » prouve qu'un événement RabbitMQ est bien arrivé.
 
 Usage : ./scripts/campus-flow.py           (variables : BASE_URL, MAILPIT_URL, ADMIN_EMAIL, ADMIN_PASSWORD)
 Les comptes, la filière et la matière de test restent en base : à éviter juste avant une démonstration."""
+import base64
 import json
 import os
 import re
@@ -108,14 +110,30 @@ cid = ok("POST", "/api/courses", admin, {
     "code": f"INF{RUN}", "title": f"Microservices {RUN}", "credits": 6, "semester": 1,
     "teacherId": lecturer_id, "teacherEmail": lecturer_email, **classroom})["id"]
 
+# Un PDF minimal suffit : le service vérifie le type annoncé et les premiers octets.
+pdf = base64.b64encode(b"%PDF-1.4\n% attestation de test\n%%EOF\n").decode()
 application = ok("POST", "/api/enrollments", student, {
-    "fullName": f"Étudiant {RUN}", "phone": "690000000", "lastDiploma": "Baccalauréat", **classroom})
+    "firstName": "Étudiant", "lastName": f"Test {RUN}", "phone": "690000000", "nationalId": f"CMT{RUN}",
+    "diploma": "BAC", "diplomaSeries": "C", **classroom,
+    "document": {"fileName": "attestation.pdf", "contentType": "application/pdf", "data": pdf}})
+assert application["status"] == "DRAFT", "un dossier attend ses frais d'étude"
+
+
+def bill(kind):
+    return only(ok("GET", "/api/payments/mine", student), enrollmentId=application["id"], kind=kind)
+
+
+def pay(kind, label):
+    found = wait(label, lambda: bill(kind))
+    ok("POST", f"/api/payments/{found['id']}/pay", student, {"method": "MOBILE_MONEY"})
+
+
+pay("DOSSIER", "facture des frais d'étude créée (enrollment.created)")
+wait("dossier transmis à l'administration (payment.succeeded)", lambda: only(
+    ok("GET", "/api/enrollments", admin), id=application["id"], status="SUBMITTED"))
 ok("POST", f"/api/enrollments/{application['id']}/approve", admin, {})
-bills = wait("factures créées (enrollment.approved)", lambda: {
-    i["kind"]: i for i in ok("GET", "/api/payments/mine", student)} or None)
-for kind in ("REGISTRATION", "TRANCHE_1"):
-    ok("POST", f"/api/payments/{bills[kind]['id']}/pay", student, {"method": "MOBILE_MONEY"})
-wait("inscription confirmée (payment.succeeded)", lambda: only(
+pay("REGISTRATION", "factures créées (enrollment.approved)")
+wait("inscription confirmée par les seuls frais d'inscription (payment.succeeded)", lambda: only(
     ok("GET", "/api/enrollments/mine", student), id=application["id"], status="ENROLLED"))
 wait("la personne devient étudiante, avec un matricule (enrollment.confirmed)", lambda: only(
     ok("GET", f"/api/students?q={student_email}", admin)["content"], emailVerified=True, status="ACTIVE"))
@@ -147,10 +165,11 @@ ok("PUT", f"/api/attendance/sessions/{meeting['sessionId']}", lecturer,
 wait("l'étudiant voit sa séance", lambda: only(
     ok("GET", f"/api/timetable/sessions?start={today}&end={today}", student), courseId=cid))
 
-expected = {"Dossier reçu", "Dossier validé", "Paiement reçu", "Inscription confirmée", "Nouvelle note", "Absence signalée"}
+expected = {"Dossier enregistré", "Dossier transmis", "Dossier validé", "Paiement reçu", "Inscription confirmée",
+            "Nouvelle note", "Absence signalée"}
 wait("notifications reçues", lambda: expected <= {n["title"] for n in ok("GET", "/api/notifications/mine", student)})
 report = wait("rapports à jour", lambda: (lambda r: r if only(
-    r["byClass"], name=f"{field['name']} · L1", students=1, revenue=150000, average=14.8, absences=1) else None)(
+    r["byClass"], name=f"{field['name']} · L1", students=1, revenue=52000, average=14.8, absences=1) else None)(
     ok("GET", "/api/reports/summary", admin)))
 print(f"Parcours réussi : {report['students']} inscrit(s), {report['courses']} matière(s), "
       f"{report['revenue']} FCFA encaissés.")

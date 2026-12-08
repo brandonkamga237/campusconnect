@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 
 /**
  * L'espace de l'utilisateur. Un compte reste « visiteur » (candidat) tant que l'inscription annuelle n'est pas
- * faite : dossier validé, puis frais d'inscription et 1re tranche réglés. Le personnel est créé par l'administration.
+ * faite : dossier validé, puis frais d'inscription réglés (les tranches de la pension n'y changent rien). Le personnel est créé par l'administration.
  */
 export type Space = 'loading' | 'candidate' | 'student' | 'lecturer' | 'admin';
 

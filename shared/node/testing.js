@@ -29,6 +29,9 @@ export async function testService(def) {
 
   return {
     ...service,
+    base,
+    /** En-têtes d'une requête faite au nom de `who`, pour lire une réponse qui n'est pas du JSON. */
+    headers: (who) => ({ authorization: `Bearer ${token(who)}` }),
     async call(method, path, { as, body } = {}) {
       const response = await fetch(base + path, {
         method,

@@ -5,8 +5,8 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import Float, Integer, String, Text, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
-STATUSES = ("SUBMITTED", "APPROVED", "ENROLLED", "REJECTED", "CANCELLED")
-KINDS = ("REGISTRATION", "TRANCHE_1", "TRANCHE_2")
+STATUSES = ("DRAFT", "SUBMITTED", "APPROVED", "ENROLLED", "REJECTED", "CANCELLED")
+KINDS = ("DOSSIER", "REGISTRATION", "TRANCHE_1", "TRANCHE_2")
 
 
 class Entry(Base):
@@ -43,10 +43,12 @@ def project(db: Session, data: dict, event: dict) -> None:
     elif kind == "enrollment":
         db.merge(Entry(kind="enrollment", key=data["enrollmentId"], parent=classroom(data), label=data["status"]))
         detail = f"{data['studentName']} · {classroom(data)}"
-    elif kind == "payment":
+    elif event["type"] == "payment.succeeded":  # un rappel d'échéance n'est pas une recette
         db.merge(Entry(kind="payment", key=data["paymentId"], parent=data["enrollmentId"], label=data["kind"],
                        value=data["amount"]))
         detail = data["label"]
+    elif kind == "payment":
+        detail = f"{data['label']} en retard"
     elif kind == "grade" and data["final"] is not None:
         db.merge(Entry(kind="grade", key=f"{data['courseId']}:{data['studentId']}", parent=data["courseId"],
                        value=data["final"]))

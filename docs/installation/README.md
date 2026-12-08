@@ -50,7 +50,7 @@ Le projet démarre sans réglage. Pour changer un port ou un secret, copier [`.e
 
 ---
 
-[← Présentation](../presentation.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](../README.md) &nbsp;·&nbsp; [Docker Compose →](docker-compose.md)
+[← Candidature](../candidature.md) &nbsp;·&nbsp; [↑ Haut de page](#) &nbsp;·&nbsp; [Sommaire](../README.md) &nbsp;·&nbsp; [Docker Compose →](docker-compose.md)
 
 </div>
 <!-- /nav-bas -->

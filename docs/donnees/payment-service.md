@@ -15,7 +15,7 @@
 
 Express · base `payment_db`
 
-Les tarifs et les trois versements de chaque dossier validé.
+Les tarifs, les frais d'étude de chaque dossier et les trois versements de chaque dossier validé.
 
 ![Modèle de données](../images/donnees-payment.png)
 
@@ -23,11 +23,12 @@ Les tarifs et les trois versements de chaque dossier validé.
 
 | Versement | Montant | Quand |
 |---|---|---|
-| Frais d'inscription | 50 000 FCFA | pour ouvrir l'espace étudiant |
-| 1re tranche de la pension | 100 000 FCFA | pour ouvrir l'espace étudiant |
-| 2e tranche de la pension | 100 000 FCFA | plus tard dans l'année |
+| Frais d'étude de dossier | 2 000 FCFA | dès le dépôt, pour transmettre le dossier ; jamais remboursés |
+| Frais d'inscription | 50 000 FCFA | après validation, pour ouvrir l'espace étudiant |
+| 1re tranche de la pension | 100 000 FCFA | avant son échéance |
+| 2e tranche de la pension | 100 000 FCFA | après la 1re, avant son échéance |
 
-L'administration peut changer les montants ; les versements déjà créés gardent le leur. La 2e tranche ne se paie qu'après la 1re.
+L'administration peut changer les montants ; les versements déjà créés gardent le leur. Elle fixe aussi l'**échéance** des deux tranches (`fee_settings.due_date`), recopiée sur chaque facture (`bills.due_date`) et appliquée aux tranches impayées quand elle change. Une tranche n'est due qu'à son échéance **et** 30 jours au moins après l'inscription confirmée (`bills.grace_until`, posé à la réception de `enrollment.confirmed`). Une tranche impayée après cette date est **en retard** : une tâche périodique publie `payment.overdue`, une seule fois par échéance (`bills.reminded_at`). La 2e tranche ne se paie qu'après la 1re.
 
 ## États
 
@@ -42,7 +43,7 @@ L'administration peut changer les montants ; les versements déjà créés garde
 
 ## Événements
 
-Publie `payment.succeeded`. Écoute `enrollment.approved`, `enrollment.cancelled`.
+Publie `payment.succeeded`, `payment.overdue`. Écoute `enrollment.created` (brouillon : frais d'étude), `enrollment.approved`, `enrollment.confirmed` (début du délai de grâce), `enrollment.cancelled`.
 
 <!-- nav-bas -->
 <div class="nav-md">
