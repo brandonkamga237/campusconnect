@@ -268,7 +268,7 @@ a.btn-primary, a.btn-primary:hover { color: #fff; text-decoration: none; }
 .tone-danger { background: var(--danger-tint); color: #7d221a; }
 .tone-violet { background: #ece6fb; color: #4b2a9a; }
 .tone-neutral { background: #e7ecea; color: #43534e; }
-.notif-text { display: grid; gap: 0.2rem; min-width: 0; }
+.notif-text { display: grid; gap: 0.2rem; flex: 1; min-width: 0; }
 .notif-text > span { color: var(--ink); overflow-wrap: anywhere; }
 .notif-text small { color: var(--ink-soft); }
 .notifs li:not(.is-unread) .notif-text strong { font-weight: 600; color: var(--ink-soft); }
