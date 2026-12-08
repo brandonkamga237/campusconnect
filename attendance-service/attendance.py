@@ -77,7 +77,7 @@ def my_attendance(db: Db, user: CurrentUser):
 
 
 def build(database_url: str | None = None) -> Service:
-    return Service("attendance-service", 8088, [router], roster.HANDLERS, database_url)
+    return Service("attendance-service", 8088, [router], roster.handlers_renaming(Attendance), database_url)
 
 
 if __name__ == "__main__":

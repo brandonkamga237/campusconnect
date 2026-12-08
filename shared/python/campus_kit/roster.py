@@ -38,6 +38,15 @@ HANDLERS = {
 }
 
 
+def handlers_renaming(model) -> dict:
+    """HANDLERS, plus le nouveau titre du cours dans les lignes déjà saisies de `model`."""
+    def course_updated(db: Session, data: dict, event: dict) -> None:
+        _course_updated(db, data, event)
+        db.execute(update(model).where(model.course_id == data["courseId"]).values(course_title=data["title"]))
+
+    return {**HANDLERS, "course.updated": course_updated}
+
+
 def students_of(db: Session, course_id: str, user: User) -> list[Enrolled]:
     """Les inscrits d'un cours, pour un administrateur ou l'enseignant du cours."""
     rows = list(db.scalars(select(Enrolled).where(Enrolled.course_id == course_id).order_by(Enrolled.student_email)))
