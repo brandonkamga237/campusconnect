@@ -44,7 +44,7 @@ Sur un campus, les démarches sont souvent éparpillées : un guichet pour s'ins
 **CampusConnect** réunit tout cela dans une seule application :
 
 - **l'étudiant** dépose son dossier, règle son inscription et sa pension, reçoit toutes les matières de sa classe, consulte son emploi du temps, ses notes et ses présences, et il est prévenu de ce qui le concerne ;
-- **l'enseignant** retrouve ses classes, fait l'appel sur les séances prévues et publie les notes de contrôle continu et d'examen ;
+- **l'enseignant** retrouve ses classes, fait l'appel sur les séances prévues et publie les notes de contrôle continu et de session normale ;
 - **l'administration** valide les dossiers, organise les filières, les matières et le calendrier, suit les paiements et garde une vue d'ensemble.
 
 C'est un projet open source, construit en équipe.
@@ -55,7 +55,7 @@ C'est un projet open source, construit en équipe.
 
 ### Un espace pour chacun
 
-Créer un compte ne suffit pas pour entrer sur le campus. Le visiteur dépose un dossier, l'administration le valide, et l'espace étudiant s'ouvre dès que les frais d'inscription et la première tranche de la pension sont réglés. Les enseignants, eux, ne s'inscrivent pas : l'administration crée leur compte.
+Créer un compte ne suffit pas pour entrer sur le campus. Le visiteur dépose sa candidature (identité, CNI, diplôme et justificatif) et paie les frais d'étude de dossier ; l'administration l'étudie et la valide, et l'espace étudiant s'ouvre dès que les frais d'inscription sont réglés. La pension se paie ensuite en deux tranches, chacune avec son échéance. Les enseignants, eux, ne s'inscrivent pas : l'administration crée leur compte.
 
 <img src="docs/images/espaces.png" alt="Les espaces visiteur, étudiant, enseignant et administration" width="100%"/>
 
@@ -78,7 +78,7 @@ Créer un compte ne suffit pas pour entrer sur le campus. Le visiteur dépose un
 | <img src="docs/images/icones/library.svg" width="28" alt=""/> | **Matières** | par filière et niveau, avec crédits, semestre et enseignant |
 | <img src="docs/images/icones/clipboard-check.svg" width="28" alt=""/> | **Inscriptions** | dossier annuel validé par l'administration, confirmé après paiement |
 | <img src="docs/images/icones/credit-card.svg" width="28" alt=""/> | **Paiements** | inscription et pension en deux tranches, Mobile Money et carte (paiement simulé) |
-| <img src="docs/images/icones/trophy.svg" width="28" alt=""/> | **Notes et présences** | contrôle continu 30 %, examen 70 %, appel sur les séances du calendrier |
+| <img src="docs/images/icones/trophy.svg" width="28" alt=""/> | **Notes et présences** | contrôle continu 30 %, session normale 70 %, appel sur les séances du calendrier |
 | <img src="docs/images/icones/calendar-days.svg" width="28" alt=""/> | **Emploi du temps** | calendrier de séances datées, sans conflit de salle, de classe ni d'enseignant |
 | <img src="docs/images/icones/bell.svg" width="28" alt=""/> | **Notifications** | dans l'application et par email |
 | <img src="docs/images/icones/chart-column.svg" width="28" alt=""/> | **Tableau de bord** | les chiffres clés du campus |

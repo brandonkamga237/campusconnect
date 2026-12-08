@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { attendanceApi, coursesApi, gradesApi, type History, type Person, type Scores } from '../../api/campus';
 import { useAuth } from '../../auth/useAuth';
+import { useTeacherClasses } from '../../lecturer/classes';
 import { Button, EmptyState, ErrorAlert, Loading, Modal, PageHeader, useToast } from '../../ui';
 import { formatLongDay } from '../../ui/format';
 import { useAction, useQuery, useTitle } from '../../ui/hooks';
@@ -12,15 +13,18 @@ type Row = Person & Scores & History;
 /** Une matière, sa classe, et le suivi de chaque étudiant : notes et assiduité. */
 export function TeachingPage() {
   const { isAdmin } = useAuth();
-  const title = isAdmin ? 'Classes et notes' : 'Mes classes';
-  useTitle(title);
+  const { current } = useTeacherClasses();
+  const title = isAdmin ? 'Classes et notes' : `Notes et suivi · ${current?.label ?? ''}`;
+  useTitle(isAdmin ? title : 'Notes et suivi');
   const [params, setParams] = useSearchParams();
-  const courses = useQuery('taught', () => coursesApi.list({ mine: !isAdmin }));
+  const all = useQuery('taught', () => coursesApi.list({ mine: !isAdmin }));
+  // L'enseignant travaille sur la classe choisie dans la barre latérale.
+  const courses = { ...all, data: isAdmin ? all.data : all.data?.filter((c) => current && `${c.fieldId}:${c.levelId}` === current.key) };
   const selected = courses.data?.find((c) => c.id === params.get('matiere')) ?? courses.data?.[0];
 
   return (
     <>
-      <PageHeader title={title}>Contrôle continu sur 30 %, examen sur 70 %. La note finale se calcule seule.</PageHeader>
+      <PageHeader title={title}>Contrôle continu (CC) sur 30 %, session normale (SN) sur 70 %. La note finale se calcule seule.</PageHeader>
       <ErrorAlert error={courses.error} onRetry={courses.reload} />
       {!courses.data && !courses.error && <Loading />}
       {courses.data?.length === 0 && <EmptyState title="Aucune matière ne vous est confiée" />}
@@ -28,7 +32,7 @@ export function TeachingPage() {
         <>
           <div className="toolbar">
             <select aria-label="Matière" value={selected.id} onChange={(e) => setParams({ matiere: e.target.value })}>
-              {courses.data?.map((c) => <option key={c.id} value={c.id}>{c.fieldName} {c.levelCode} · {c.title}</option>)}
+              {courses.data?.map((c) => <option key={c.id} value={c.id}>{isAdmin ? `${c.fieldName} ${c.levelCode} · ` : ''}{c.code} · {c.title}</option>)}
             </select>
             <p className="muted">Semestre {selected.semester} · {selected.credits} crédits</p>
           </div>
@@ -77,12 +81,12 @@ function ClassList({ courseId }: { courseId: string }) {
       {data?.length === 0 && <EmptyState title="Aucun étudiant inscrit">Les étudiants apparaissent dès que leur inscription est confirmée.</EmptyState>}
       {data && data.length > 0 && (
         <>
-          <Table head={['Étudiant', 'Contrôle continu', 'Examen', 'Note finale', 'Présences', '']}>
+          <Table head={['Étudiant', 'CC', 'SN', 'Note finale', 'Présences', '']}>
             {data.map((row) => (
               <tr key={row.studentId}>
                 <td><strong>{row.studentName}</strong><br /><small className="muted">{row.studentEmail}</small></td>
                 <td>{input(row, 'ca', 'Contrôle continu')}</td>
-                <td>{input(row, 'exam', 'Examen')}</td>
+                <td>{input(row, 'exam', 'Session normale')}</td>
                 <td className={row.final !== null && row.final < 10 ? 'fail' : undefined}><strong>{row.final?.toLocaleString('fr-FR') ?? '—'}</strong></td>
                 <td className="nowrap">{row.sessions ? `${row.present} / ${row.sessions}` : '—'}</td>
                 <td className="row-actions"><Button variant="ghost" onClick={() => setViewing(row)}>Suivi</Button></td>
@@ -107,7 +111,7 @@ function StudentModal({ student, onClose }: { student: Row; onClose: () => void 
         <p className="muted">{student.studentEmail}</p>
         <dl className="role-counts">
           <div><dt>Contrôle continu</dt><dd>{student.ca ?? '—'}</dd></div>
-          <div><dt>Examen</dt><dd>{student.exam ?? '—'}</dd></div>
+          <div><dt>Session normale</dt><dd>{student.exam ?? '—'}</dd></div>
           <div><dt>Note finale</dt><dd>{student.final ?? '—'}</dd></div>
         </dl>
         <h3>Assiduité</h3>

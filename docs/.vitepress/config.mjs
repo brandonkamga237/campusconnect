@@ -42,7 +42,7 @@ export default defineConfig({
       { text: 'API', link: '/api' },
     ],
     sidebar: [
-      { text: 'Découvrir', items: [{ text: 'Présentation', link: '/presentation' }, { text: 'Démonstration', link: '/demonstration' }] },
+      { text: 'Découvrir', items: [{ text: 'Présentation', link: '/presentation' }, { text: 'Candidature et inscription', link: '/candidature' }, { text: 'Démonstration', link: '/demonstration' }] },
       { text: 'Installation', collapsed: false, items: [
         { text: 'Choisir son mode', link: '/installation/README' },
         { text: 'Docker Compose', link: '/installation/docker-compose' },

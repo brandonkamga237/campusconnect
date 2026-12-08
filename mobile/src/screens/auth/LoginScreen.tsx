@@ -74,7 +74,7 @@ export function LoginScreen({ navigation }: NativeStackScreenProps<AuthStackPara
             </>
           )}
           <View style={s.links}>
-            <TextLink title="Créer un compte étudiant" onPress={() => navigation.navigate('Register')} />
+            <TextLink title="Déposer ma candidature" onPress={() => navigation.navigate('Register')} />
             <TextLink title="Mot de passe oublié ?" onPress={() => navigation.navigate('ForgotPassword')} />
           </View>
         </View>

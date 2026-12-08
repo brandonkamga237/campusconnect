@@ -53,10 +53,11 @@ Détail des corps : [README d'auth-service](../authservice/README.md).
 
 | Méthode et chemin | Accès | Corps |
 |---|---|---|
-| `POST /api/enrollments` | STUDENT | `fullName, phone, lastDiploma, fieldId, fieldName, levelId, levelCode` |
+| `POST /api/enrollments` | STUDENT | `firstName, lastName, phone, nationalId, diploma` (`BAC`, `GCE_AL`, `BTS_HND_DUT`, `LICENCE`, `MASTER`), `diplomaSeries` (Bac seulement), `fieldId, fieldName, levelId, levelCode`, `document: {fileName, contentType, data}` (PDF, JPEG ou PNG en base64, 2 Mo au plus ; absent pour une réinscription) |
 | `GET /api/enrollments/mine` | connecté | |
-| `GET /api/enrollments?status=` | ADMIN | |
-| `POST /api/enrollments/{id}/approve` | ADMIN | `fieldName?, levelCode?` |
+| `GET /api/enrollments?status=` | ADMIN | sans `status` : tous sauf les brouillons |
+| `GET /api/enrollments/{id}/document` | propriétaire, ADMIN | renvoie le justificatif (fichier) |
+| `POST /api/enrollments/{id}/approve` | ADMIN | `fieldName?, levelCode?`, `levelId?` (niveau accordé par équivalence, avec `levelCode`) |
 | `POST /api/enrollments/{id}/reject` | ADMIN | `reason` |
 | `DELETE /api/enrollments/{id}` | propriétaire avant l'inscription, ADMIN | |
 
@@ -65,7 +66,7 @@ Détail des corps : [README d'auth-service](../authservice/README.md).
 | Méthode et chemin | Accès | Corps |
 |---|---|---|
 | `GET /api/payments/fees` | connecté | |
-| `PUT /api/payments/fees` | ADMIN | `REGISTRATION, TRANCHE_1, TRANCHE_2` (FCFA) |
+| `PUT /api/payments/fees` | ADMIN | `DOSSIER, REGISTRATION, TRANCHE_1, TRANCHE_2` (FCFA), `dueDates: {TRANCHE_1, TRANCHE_2}` (`AAAA-MM-JJ` ou `null`) |
 | `GET /api/payments/mine` | connecté | |
 | `GET /api/payments` | ADMIN | |
 | `POST /api/payments/{id}/pay` | propriétaire, ADMIN | `method` : `MOBILE_MONEY`, `CARD` (`CASH` : ADMIN) |
@@ -96,7 +97,7 @@ Détail des corps : [README d'auth-service](../authservice/README.md).
 
 | Méthode et chemin | Accès |
 |---|---|
-| `GET /api/notifications/mine`, `POST /api/notifications/read-all`, `POST /api/notifications/{id}/read` | connecté |
+| `GET /api/notifications/mine?unread=`, `GET /api/notifications/mine/unread` (nombre), `POST /api/notifications/read-all`, `POST /api/notifications/{id}/read`, `DELETE /api/notifications/{id}`, `DELETE /api/notifications?read=` (vider : tout, ou les lues) | connecté |
 | `GET /api/reports/summary`, `/api/reports/events` | ADMIN |
 
 ## Documentation interactive

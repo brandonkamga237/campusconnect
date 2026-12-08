@@ -26,7 +26,7 @@ export function ResultsPage() {
       <PageHeader title="Mes résultats">
         {year.average !== null
           ? `Moyenne : ${year.average.toLocaleString('fr-FR')} / 20 · ${year.earned} crédits validés sur ${year.total}`
-          : 'Contrôle continu (30 %), examen (70 %) et assiduité, matière par matière.'}
+          : 'Contrôle continu (30 %), session normale (70 %) et assiduité, matière par matière.'}
       </PageHeader>
       <ErrorAlert error={error} onRetry={reload} />
       {!data && !error && <Loading />}
@@ -56,7 +56,7 @@ export function ResultsPage() {
                     <div className="gauge" aria-hidden="true"><span style={{ width: `${((s.final ?? 0) / 20) * 100}%` }} /><i /></div>
                     <dl className="parts">
                       <div><dt>Contrôle continu</dt><dd>{s.ca?.toLocaleString('fr-FR') ?? '—'}</dd></div>
-                      <div><dt>Examen</dt><dd>{s.exam?.toLocaleString('fr-FR') ?? '—'}</dd></div>
+                      <div><dt>Session normale</dt><dd>{s.exam?.toLocaleString('fr-FR') ?? '—'}</dd></div>
                     </dl>
                     {presence ? (
                       <div className="presence">

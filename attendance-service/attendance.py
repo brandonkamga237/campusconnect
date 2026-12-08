@@ -1,7 +1,11 @@
 """attendance-service : l'appel, séance par séance, sur le calendrier prévu à l'avance.
-Consomme timetable.session-*, enrollment.* et course.* ; publie attendance.absence-recorded."""
-from datetime import date
+L'enseignant fait l'appel de 15 minutes avant le début de la séance jusqu'à la fin de sa journée ; ensuite il est clos
+(l'administration peut encore corriger). Consomme timetable.session-*, enrollment.* et course.* ;
+publie attendance.absence-recorded."""
+import os
+from datetime import date, datetime, time, timedelta, timezone
 from typing import Annotated
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from campus_kit import ApiError, Base, CurrentUser, Db, Service, User, emit, require, roster
 from fastapi import APIRouter, Depends
@@ -32,6 +36,30 @@ class Presence(Base):
     present: Mapped[bool] = mapped_column(Boolean)
 
 
+try:
+    ZONE = ZoneInfo(os.getenv("CAMPUS_TZ", "Africa/Douala"))
+except ZoneInfoNotFoundError:  # image sans base des fuseaux : heure du Cameroun
+    ZONE = timezone(timedelta(hours=1), "WAT")
+OPENS_BEFORE = timedelta(minutes=15)
+
+
+def now() -> datetime:
+    """L'heure du campus (remplacée dans les tests)."""
+    return datetime.now(ZONE)
+
+
+def window(meeting: Meeting) -> tuple[datetime, datetime]:
+    """Ouverture et clôture de l'appel d'une séance, à l'heure du campus."""
+    starts = time.fromisoformat(meeting.starts_at) if meeting.starts_at else time.min
+    return (datetime.combine(meeting.day, starts, ZONE) - OPENS_BEFORE,
+            datetime.combine(meeting.day, time.max, ZONE))
+
+
+def roll_state(meeting: Meeting, at: datetime) -> str:
+    opens, closes = window(meeting)
+    return "UPCOMING" if at < opens else "OPEN" if at <= closes else "CLOSED"
+
+
 class Answer(BaseModel):
     studentId: str
     present: bool
@@ -42,10 +70,13 @@ class RollCall(BaseModel):
 
 
 def meeting_view(meeting: Meeting, subject: roster.Subject, called: bool) -> dict:
+    opens, closes = window(meeting)
     return {"sessionId": meeting.id, "courseId": subject.course_id, "courseCode": subject.code,
-            "courseTitle": subject.title, "fieldName": subject.field_name, "levelCode": subject.level_code,
+            "courseTitle": subject.title, "fieldId": subject.field_id, "fieldName": subject.field_name,
+            "levelId": subject.level_id, "levelCode": subject.level_code,
             "day": meeting.day.isoformat(), "startsAt": meeting.starts_at, "endsAt": meeting.ends_at,
-            "room": meeting.room, "called": called}
+            "room": meeting.room, "called": called, "state": roll_state(meeting, now()),
+            "opensAt": opens.isoformat(), "closesAt": closes.isoformat()}
 
 
 def meeting_for(db: Session, session_id: str, user: User) -> tuple[Meeting, roster.Subject]:
@@ -95,8 +126,12 @@ def call_roll(session_id: str, body: RollCall, db: Db, user: Teacher):
     meeting, subject = meeting_for(db, session_id, user)
     if meeting.cancelled:
         raise ApiError(409, "SESSION_CANCELLED", "This session was cancelled")
-    if meeting.day > date.today():
-        raise ApiError(409, "SESSION_NOT_STARTED", "This session has not taken place yet")
+    # L'appel suit le calendrier : pas avant la séance, et plus après sa journée (sauf correction par l'administration).
+    state = roll_state(meeting, now())
+    if state == "UPCOMING":
+        raise ApiError(409, "SESSION_NOT_STARTED", "Roll call opens 15 minutes before the session")
+    if state == "CLOSED" and not user.is_admin:
+        raise ApiError(409, "ROLL_CALL_CLOSED", "Roll call is closed for this session; ask the administration")
     students = {m.student_id: m for m in roster.members_of(db, subject)}
     saved = 0
     for answer in body.records:
