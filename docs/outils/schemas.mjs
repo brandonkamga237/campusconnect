@@ -186,7 +186,7 @@ export default {
     [['Services', 'comptes et visages', 'puzzle', 'vert']],
     [['Données', 'auth_db', 'database', 'bleu'], ['Sécurité', 'Argon2 et JWT', 'lock', 'violet'], ['Reconnaissance', 'OpenCV', 'scan-face', 'rose'], ['Emails et événements', 'SMTP et RabbitMQ', 'send', 'ambre']], 640),
   'composants-student': couches('student-service', 'Une entrée par HTTP, une entrée par événements.',
-    [['Contrôleurs REST', 'protégés par JWT et rôles', 'globe', 'bleu'], ['UserEventListener', 'événements des comptes', 'radio-tower', 'ambre']],
+    [['Contrôleurs REST', 'protégés par JWT et rôles', 'globe', 'bleu'], ['Écouteurs d’événements', 'comptes et inscriptions', 'radio-tower', 'ambre']],
     [['Services métier', 'référentiel académique', 'puzzle', 'vert'], ['StudentProjection', 'liste des étudiants', 'users', 'vert']],
     [['Repositories JPA', 'référentiel', 'layers', 'violet'], ['student_db', 'PostgreSQL', 'database', 'bleu']], 420),
   inscription: sequence('Du dossier à l’inscription', 'Aucun chef d’orchestre : chaque service réagit à l’étape précédente.',

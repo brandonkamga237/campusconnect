@@ -1,6 +1,7 @@
 import { BadgeCheck, ScanFace, Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { authApi } from '../api/auth';
+import { enrollmentsApi } from '../api/campus';
 import { clearSession } from '../api/session';
 import type { Me } from '../api/types';
 import { Button, ConfirmModal, ErrorAlert, Loading, PageHeader, PasswordField, RoleBadge, StatusBadge, useToast } from '../ui';
@@ -34,6 +35,8 @@ export function AccountPage() {
 }
 
 function Profile({ me }: { me: Me }) {
+  const applications = useQuery('my-matricule', async () => (me.roles.includes('STUDENT') ? enrollmentsApi.mine() : []));
+  const matricule = applications.data?.find((a) => a.status === 'ENROLLED')?.matricule;
   return (
     <section className="card">
       <header className="card-header"><h2>Profil</h2><StatusBadge status={me.status} /></header>
@@ -42,7 +45,7 @@ function Profile({ me }: { me: Me }) {
           <dt>Email</dt>
           <dd>{me.email} {me.emailVerified && <span className="verified"><BadgeCheck aria-hidden="true" />confirmé</span>}</dd>
         </div>
-        <div><dt>Rôles</dt><dd className="badges">{me.roles.map((r) => <RoleBadge key={r} role={r} />)}</dd></div>
+        <div><dt>Qualité</dt><dd className="badges">{me.roles.map((r) => <RoleBadge key={r} role={r} matricule={matricule} />)}</dd></div>
         <div><dt>Dernière connexion</dt><dd>{formatDateTime(me.lastLoginAt)}</dd></div>
         <div><dt>Compte créé le</dt><dd>{formatDate(me.createdAt)}</dd></div>
       </dl>

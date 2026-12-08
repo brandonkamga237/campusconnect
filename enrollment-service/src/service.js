@@ -26,6 +26,9 @@ const schema = `
   -- Un seul dossier en cours par personne et par année.
   CREATE UNIQUE INDEX IF NOT EXISTS ux_open_application
     ON applications (student_id, academic_year) WHERE status NOT IN ('REJECTED', 'CANCELLED');
+  -- Le matricule naît avec la première inscription et suit l'étudiant d'année en année.
+  ALTER TABLE applications ADD COLUMN IF NOT EXISTS matricule TEXT;
+  CREATE SEQUENCE IF NOT EXISTS matricule_seq;
 `;
 
 /** L'année universitaire commence en août. */
@@ -37,15 +40,25 @@ export function academicYear(now = new Date()) {
 const view = (a) => ({
   id: a.id, studentId: a.student_id, studentEmail: a.student_email, fullName: a.full_name, phone: a.phone,
   lastDiploma: a.last_diploma, fieldId: a.field_id, fieldName: a.field_name, levelId: a.level_id,
-  levelCode: a.level_code, academicYear: a.academic_year, status: a.status, reason: a.reason, createdAt: a.created_at,
+  levelCode: a.level_code, academicYear: a.academic_year, status: a.status, matricule: a.matricule, reason: a.reason,
+  createdAt: a.created_at,
 });
 
 async function publish(query, type, a) {
   await emit(query, type, {
     enrollmentId: a.id, studentId: a.student_id, studentEmail: a.student_email, studentName: a.full_name,
     fieldId: a.field_id, fieldName: a.field_name, levelId: a.level_id, levelCode: a.level_code,
-    academicYear: a.academic_year, status: a.status, reason: a.reason,
+    academicYear: a.academic_year, status: a.status, matricule: a.matricule, reason: a.reason,
   });
+}
+
+/** Le matricule de l'étudiant : le sien s'il en a déjà un, sinon le suivant (« 2026-0001 »). */
+async function matriculeFor(query, a) {
+  const [known] = await query('SELECT matricule FROM applications WHERE student_id = $1 AND matricule IS NOT NULL LIMIT 1',
+    [a.student_id]);
+  if (known) return known.matricule;
+  const [{ n }] = await query(`SELECT nextval('matricule_seq') AS n`);
+  return `${a.academic_year.slice(0, 4)}-${String(n).padStart(4, '0')}`;
 }
 
 /** Décision de l'administration sur un dossier en attente. */
@@ -143,10 +156,13 @@ const handlers = {
     if (!column) return; // la 2e tranche ne change rien à l'accès
     await query(`UPDATE applications SET ${column} = true WHERE id = $1`, [data.enrollmentId]);
     // Inscrit dès que les deux sont réglés. Un dossier annulé entre-temps reste annulé.
-    const [enrolled] = await query(
-      `UPDATE applications SET status = 'ENROLLED'
-       WHERE id = $1 AND status = 'APPROVED' AND registration_paid AND tranche1_paid RETURNING *`, [data.enrollmentId]);
-    if (enrolled) await publish(query, 'enrollment.confirmed', enrolled);
+    const [ready] = await query(
+      `SELECT * FROM applications
+       WHERE id = $1 AND status = 'APPROVED' AND registration_paid AND tranche1_paid FOR UPDATE`, [data.enrollmentId]);
+    if (!ready) return;
+    const [enrolled] = await query(`UPDATE applications SET status = 'ENROLLED', matricule = $2 WHERE id = $1 RETURNING *`,
+      [ready.id, await matriculeFor(query, ready)]);
+    await publish(query, 'enrollment.confirmed', enrolled);
   },
 };
 

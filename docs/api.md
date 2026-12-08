@@ -37,8 +37,9 @@ Détail des corps : [README d'auth-service](../authservice/README.md).
 
 `/api/faculties`, `/api/departments`, `/api/fields`, `/api/academic-cycles`, `/api/study-levels` : lecture pour tout utilisateur connecté, écriture (`POST`, `PUT`, `PATCH`, `DELETE`) pour ADMIN. Filières et cycles : `/api/fields/{id}/cycles`.
 
-| `GET /api/students?q=&status=` | ADMIN |
-|---|---|
+| Méthode et chemin | Accès | Réponse |
+|---|---|---|
+| `GET /api/students?q=&status=` | ADMIN | les personnes inscrites seulement : matricule, nom, email, filière, niveau, année ; `q` cherche dans l'email, le nom et le matricule |
 
 ## Matières
 

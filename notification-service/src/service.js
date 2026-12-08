@@ -28,7 +28,7 @@ const MESSAGES = {
   'enrollment.approved': (d) => ['Dossier validé',
     `Réglez les frais d’inscription et la 1re tranche pour entrer en ${classe(d)}.`, true],
   'enrollment.rejected': (d) => ['Dossier refusé', `Votre demande en ${classe(d)} n’est pas retenue : ${d.reason}.`, true],
-  'enrollment.confirmed': (d) => ['Inscription confirmée', `Vous êtes inscrit en ${classe(d)} pour ${d.academicYear}.`, true],
+  'enrollment.confirmed': (d) => ['Inscription confirmée', `Vous êtes inscrit en ${classe(d)} pour ${d.academicYear}. Votre matricule : ${d.matricule}.`, true],
   'enrollment.cancelled': (d) => ['Inscription annulée', `Votre inscription en ${classe(d)} est annulée.`, true],
   'payment.succeeded': (d) => ['Paiement reçu', `${d.label} : ${fcfa(d.amount)}. Référence ${d.reference}.`, true],
   'grade.published': (d) => ['Nouvelle note', `${ASSESSMENTS[d.assessment]} : ${d.score}/20 en « ${d.courseTitle} ».`, true],

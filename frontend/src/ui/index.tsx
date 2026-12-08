@@ -181,8 +181,10 @@ export function StatusBadge({ status }: { status: RecordStatus | UserStatus }) {
   return <span className={`badge badge-${status.toLowerCase()}`}>{label}</span>;
 }
 
-export function RoleBadge({ role }: { role: Role }) {
-  return <span className={`badge role-${role.toLowerCase()}`}>{ROLE_LABELS[role]}</span>;
+/** Un compte personnel ne devient « Étudiant » qu'avec un matricule, donc une inscription confirmée. */
+export function RoleBadge({ role, matricule }: { role: Role; matricule?: string | null }) {
+  const label = role === 'STUDENT' && matricule ? `Étudiant · ${matricule}` : ROLE_LABELS[role];
+  return <span className={`badge role-${role.toLowerCase()}`}>{label}</span>;
 }
 
 export const Code = ({ children }: { children: ReactNode }) => <span className="code">{children}</span>;

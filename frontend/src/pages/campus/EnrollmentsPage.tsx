@@ -58,12 +58,12 @@ export function EnrollmentsPage() {
       {!data && !error && <Loading />}
       {data && rows.length === 0 && <EmptyState title="Aucun dossier ici" />}
       {rows.length > 0 && (
-        <Table head={['Candidat', 'Classe demandée', 'Dernier diplôme', 'Déposé le', '']}>
+        <Table head={['Personne', 'Classe demandée', 'Dernier diplôme', 'Déposé le', '']}>
           {rows.map((a) => {
             const { fieldName, levelCode } = classOf(a);
             return (
               <tr key={a.id}>
-                <td><strong>{a.fullName}</strong><br /><small className="muted">{a.studentEmail} · {a.phone}</small></td>
+                <td><strong>{a.fullName}</strong><br /><small className="muted">{a.studentEmail} · {a.phone}</small>{a.matricule && <><br /><small>Matricule {a.matricule}</small></>}</td>
                 <td>{fieldName ?? <em>Filière inconnue</em>} · {levelCode ?? '?'}{a.reason && <><br /><small className="muted">{a.reason}</small></>}</td>
                 <td>{a.lastDiploma}</td>
                 <td className="nowrap">{formatDate(a.createdAt)}</td>

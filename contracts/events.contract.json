@@ -30,27 +30,27 @@
     "enrollment.created": {
       "producer": "enrollment-service",
       "consumers": ["notification-service", "reporting-service"],
-      "data": {"enrollmentId": "00000000-0000-0000-0000-00000000e001", "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "studentName": "Awa Ndiaye", "fieldId": "00000000-0000-0000-0000-00000000f001", "fieldName": "Informatique", "levelId": "00000000-0000-0000-0000-00000000d001", "levelCode": "L3", "academicYear": "2026-2027", "status": "SUBMITTED", "reason": null}
+      "data": {"enrollmentId": "00000000-0000-0000-0000-00000000e001", "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "studentName": "Awa Ndiaye", "fieldId": "00000000-0000-0000-0000-00000000f001", "fieldName": "Informatique", "levelId": "00000000-0000-0000-0000-00000000d001", "levelCode": "L3", "academicYear": "2026-2027", "status": "SUBMITTED", "matricule": null, "reason": null}
     },
     "enrollment.approved": {
       "producer": "enrollment-service",
       "consumers": ["payment-service", "notification-service", "reporting-service"],
-      "data": {"enrollmentId": "00000000-0000-0000-0000-00000000e001", "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "studentName": "Awa Ndiaye", "fieldId": "00000000-0000-0000-0000-00000000f001", "fieldName": "Informatique", "levelId": "00000000-0000-0000-0000-00000000d001", "levelCode": "L3", "academicYear": "2026-2027", "status": "APPROVED", "reason": null}
+      "data": {"enrollmentId": "00000000-0000-0000-0000-00000000e001", "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "studentName": "Awa Ndiaye", "fieldId": "00000000-0000-0000-0000-00000000f001", "fieldName": "Informatique", "levelId": "00000000-0000-0000-0000-00000000d001", "levelCode": "L3", "academicYear": "2026-2027", "status": "APPROVED", "matricule": null, "reason": null}
     },
     "enrollment.rejected": {
       "producer": "enrollment-service",
       "consumers": ["notification-service", "reporting-service"],
-      "data": {"enrollmentId": "00000000-0000-0000-0000-00000000e001", "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "studentName": "Awa Ndiaye", "fieldId": "00000000-0000-0000-0000-00000000f001", "fieldName": "Informatique", "levelId": "00000000-0000-0000-0000-00000000d001", "levelCode": "L3", "academicYear": "2026-2027", "status": "REJECTED", "reason": "Dossier incomplet"}
+      "data": {"enrollmentId": "00000000-0000-0000-0000-00000000e001", "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "studentName": "Awa Ndiaye", "fieldId": "00000000-0000-0000-0000-00000000f001", "fieldName": "Informatique", "levelId": "00000000-0000-0000-0000-00000000d001", "levelCode": "L3", "academicYear": "2026-2027", "status": "REJECTED", "matricule": null, "reason": "Dossier incomplet"}
     },
     "enrollment.confirmed": {
       "producer": "enrollment-service",
-      "consumers": ["grade-service", "attendance-service", "timetable-service", "notification-service", "reporting-service"],
-      "data": {"enrollmentId": "00000000-0000-0000-0000-00000000e001", "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "studentName": "Awa Ndiaye", "fieldId": "00000000-0000-0000-0000-00000000f001", "fieldName": "Informatique", "levelId": "00000000-0000-0000-0000-00000000d001", "levelCode": "L3", "academicYear": "2026-2027", "status": "ENROLLED", "reason": null}
+      "consumers": ["student-service", "grade-service", "attendance-service", "timetable-service", "notification-service", "reporting-service"],
+      "data": {"enrollmentId": "00000000-0000-0000-0000-00000000e001", "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "studentName": "Awa Ndiaye", "fieldId": "00000000-0000-0000-0000-00000000f001", "fieldName": "Informatique", "levelId": "00000000-0000-0000-0000-00000000d001", "levelCode": "L3", "academicYear": "2026-2027", "status": "ENROLLED", "matricule": "2026-0001", "reason": null}
     },
     "enrollment.cancelled": {
       "producer": "enrollment-service",
-      "consumers": ["payment-service", "grade-service", "attendance-service", "timetable-service", "notification-service", "reporting-service"],
-      "data": {"enrollmentId": "00000000-0000-0000-0000-00000000e001", "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "studentName": "Awa Ndiaye", "fieldId": "00000000-0000-0000-0000-00000000f001", "fieldName": "Informatique", "levelId": "00000000-0000-0000-0000-00000000d001", "levelCode": "L3", "academicYear": "2026-2027", "status": "CANCELLED", "reason": null}
+      "consumers": ["student-service", "payment-service", "grade-service", "attendance-service", "timetable-service", "notification-service", "reporting-service"],
+      "data": {"enrollmentId": "00000000-0000-0000-0000-00000000e001", "studentId": "00000000-0000-0000-0000-0000000000c3", "studentEmail": "student@campusconnect.dev", "studentName": "Awa Ndiaye", "fieldId": "00000000-0000-0000-0000-00000000f001", "fieldName": "Informatique", "levelId": "00000000-0000-0000-0000-00000000d001", "levelCode": "L3", "academicYear": "2026-2027", "status": "CANCELLED", "matricule": "2026-0001", "reason": null}
     },
     "payment.succeeded": {
       "producer": "payment-service",

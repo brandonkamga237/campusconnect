@@ -1,6 +1,7 @@
 import { Lock, MailWarning, Pencil, Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
+import { enrollmentsApi } from '../api/campus';
 import { authApi } from '../api/auth';
 import type { Role, User, UserStatus } from '../api/types';
 import { useAuth } from '../auth/useAuth';
@@ -24,11 +25,14 @@ export function UsersPage() {
   const query = { q: search, role, status, page };
   const { data, error, loading, reload } = useQuery(JSON.stringify(query), () => authApi.users(query));
   const filter = (set: (v: string) => void) => (value: string) => { set(value); setPage(0); };
+  // Qui est réellement étudiant : ceux dont l'inscription est confirmée.
+  const applications = useQuery('users-matricules', enrollmentsApi.all);
+  const matricules = new Map(applications.data?.filter((a) => a.status === 'ENROLLED').map((a) => [a.studentId, a.matricule]));
 
   return (
     <>
       <PageHeader title="Comptes" actions={<Button icon={<Plus />} onClick={() => setEditing('new')}>Ajouter un enseignant</Button>}>
-        Les étudiants s’inscrivent eux-mêmes ; les enseignants et administrateurs sont créés ici.
+        Chacun crée son compte personnel et devient étudiant par une inscription. Les enseignants et administrateurs sont créés ici.
       </PageHeader>
 
       <div className="toolbar">
@@ -58,7 +62,7 @@ export function UsersPage() {
                     <td>
                       <span className="cell-user"><span className="avatar avatar-sm">{user.email[0].toUpperCase()}</span>{user.email}</span>
                     </td>
-                    <td><span className="badges">{user.roles.map((r) => <RoleBadge key={r} role={r} />)}</span></td>
+                    <td><span className="badges">{user.roles.map((r) => <RoleBadge key={r} role={r} matricule={matricules.get(user.id)} />)}</span></td>
                     <td>
                       <span className="badges">
                         <StatusBadge status={user.status} />

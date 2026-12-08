@@ -46,8 +46,8 @@ Le contenu de `data` est fixé par les contrats : [`events.contract.json`](../..
 | `course.created`, `course.updated` | course | grade, attendance, timetable, reporting |
 | `enrollment.created`, `enrollment.rejected` | enrollment | notification, reporting |
 | `enrollment.approved` | enrollment | payment, notification, reporting |
-| `enrollment.confirmed` | enrollment | grade, attendance, timetable, notification, reporting |
-| `enrollment.cancelled` | enrollment | payment, grade, attendance, timetable, notification, reporting |
+| `enrollment.confirmed` | enrollment | student, grade, attendance, timetable, notification, reporting |
+| `enrollment.cancelled` | enrollment | student, payment, grade, attendance, timetable, notification, reporting |
 | `payment.succeeded` | payment | enrollment, notification, reporting |
 | `grade.published` | grade | course, notification, reporting |
 | `attendance.absence-recorded` | attendance | notification, reporting |

@@ -39,9 +39,9 @@ Utiliser une fenêtre normale pour l'administration et une fenêtre privée pour
 | # | Qui | Action dans http://localhost:3000 | Ce que cela démontre |
 |---|---|---|---|
 | 1 | Visiteur | le site de l'université : formations, vie de campus, **Mon espace** | la plateforme n'est qu'un accès, l'université est au premier plan |
-| 2 | Nadia | **Faire ma demande d'inscription** : filière et niveau | la filière n'est demandée qu'à ce moment |
+| 2 | Nadia | **M'inscrire à l'université** : filière et niveau | un compte n'est pas encore un étudiant ; la filière n'est demandée qu'à ce moment |
 | 3 | Admin | **Dossiers d'inscription** : valider celui de Nadia | l'administration décide |
-| 4 | Nadia | **Régler mes frais** : inscription puis 1re tranche | l'espace étudiant s'ouvre tout seul, avec toutes ses matières |
+| 4 | Nadia | **Régler mes frais** : inscription puis 1re tranche | l'espace étudiant s'ouvre tout seul, avec son matricule et toutes ses matières |
 | 5 | Paul | **Appel** : décocher un absent, enregistrer | l'appel suit le calendrier |
 | 6 | Paul | **Mes classes**, matière « Génie logiciel » : saisir la note d'examen d'Awa | la note finale se calcule seule |
 | 7 | Awa | **Mes résultats**, **Notifications** | l'information arrive d'elle-même |

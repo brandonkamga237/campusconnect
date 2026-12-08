@@ -8,7 +8,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** Compte ayant le rôle STUDENT, tel que le dernier événement d'auth-service l'a décrit. */
+/** Compte personnel, tel que le dernier événement d'auth-service l'a décrit. Étudiant seulement s'il a une {@link Enrolment}. */
 @Entity
 @Table(name = "students")
 public class Student {

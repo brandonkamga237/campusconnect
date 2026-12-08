@@ -1,6 +1,6 @@
 import { Check, Settings2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { money, paymentsApi, type Fee, type FeeKind, type Invoice, type PaymentMethod } from '../../api/campus';
+import { enrollmentsApi, money, paymentsApi, type Fee, type FeeKind, type Invoice, type PaymentMethod } from '../../api/campus';
 import { useAuth } from '../../auth/useAuth';
 import { Button, EmptyState, ErrorAlert, Loading, Modal, PageHeader, SearchInput, SelectField, TextField, useToast } from '../../ui';
 import { formatDate } from '../../ui/format';
@@ -24,12 +24,15 @@ function MyFees() {
   useTitle('Frais et paiements');
   const [paying, setPaying] = useState<Invoice | null>(null);
   const { data, error, reload } = useQuery('my-fees', async () => {
-    const [fees, invoices] = await Promise.all([paymentsApi.fees(), paymentsApi.mine()]);
-    return { fees, invoices: invoices.filter((i) => i.status !== 'CANCELLED') };
+    const [fees, invoices, applications] = await Promise.all([paymentsApi.fees(), paymentsApi.mine(), enrollmentsApi.mine()]);
+    return { fees, invoices: invoices.filter((i) => i.status !== 'CANCELLED'), applications };
   });
   useRefresh(reload);
-  const lines: (Fee & Partial<Invoice>)[] = data ? (data.invoices.length ? data.invoices : data.fees) : [];
-  const firstPaid = data?.invoices.some((i) => i.kind === 'TRANCHE_1' && i.status === 'PAID');
+  // Une liste par inscription, la plus récente d'abord ; avant validation du dossier, les tarifs seuls.
+  const ids = [...new Set(data?.invoices.map((i) => i.enrollmentId))];
+  const groups: { id: string; lines: (Fee & Partial<Invoice>)[] }[] = !data ? [] : ids.length
+    ? ids.map((id) => ({ id, lines: data.invoices.filter((i) => i.enrollmentId === id) }))
+    : [{ id: 'tarifs', lines: data.fees }];
 
   return (
     <>
@@ -39,21 +42,30 @@ function MyFees() {
       <ErrorAlert error={error} onRetry={reload} />
       {!data && !error && <Loading />}
       {data && data.invoices.length === 0 && <p className="muted">Vos factures seront créées dès que votre dossier sera validé. Voici les montants.</p>}
-      <ol className="fees">
-        {lines.map((line) => (
-          <li key={line.kind} className={line.status === 'PAID' ? 'is-paid' : undefined}>
-            <span className="enrol-mark" aria-hidden="true">{line.status === 'PAID' ? <Check /> : lines.indexOf(line) + 1}</span>
-            <div>
-              <h2>{line.label}</h2>
-              <p>{line.status === 'PAID' ? `Payé le ${formatDate(line.paidAt!)} · reçu ${line.reference}` : line.status === 'REFUND_DUE' ? 'À rembourser' : line.id ? 'À payer' : ''}</p>
-            </div>
-            <strong>{money(line.amount)}</strong>
-            {line.status === 'PENDING' && (
-              <Button disabled={line.kind === 'TRANCHE_2' && !firstPaid} onClick={() => setPaying(line as Invoice)}>Payer</Button>
-            )}
-          </li>
-        ))}
-      </ol>
+      {groups.map((group) => {
+        const application = data!.applications.find((a) => a.id === group.id);
+        const firstPaid = group.lines.some((l) => l.kind === 'TRANCHE_1' && l.status === 'PAID');
+        return (
+          <section key={group.id}>
+            {groups.length > 1 && application && <h2>Année {application.academicYear} · {application.levelCode}</h2>}
+            <ol className="fees">
+              {group.lines.map((line, index) => (
+                <li key={line.kind} className={line.status === 'PAID' ? 'is-paid' : undefined}>
+                  <span className="enrol-mark" aria-hidden="true">{line.status === 'PAID' ? <Check /> : index + 1}</span>
+                  <div>
+                    <h2>{line.label}</h2>
+                    <p>{line.status === 'PAID' ? `Payé le ${formatDate(line.paidAt!)} · reçu ${line.reference}` : line.status === 'REFUND_DUE' ? 'À rembourser' : line.id ? 'À payer' : ''}</p>
+                  </div>
+                  <strong>{money(line.amount)}</strong>
+                  {line.status === 'PENDING' && (
+                    <Button disabled={line.kind === 'TRANCHE_2' && !firstPaid} onClick={() => setPaying(line as Invoice)}>Payer</Button>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
+        );
+      })}
       {paying && <PayModal invoice={paying} onClose={() => setPaying(null)} onPaid={reload} />}
     </>
   );

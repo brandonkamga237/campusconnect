@@ -24,6 +24,8 @@ L'inscription annuelle : un dossier par personne, validé par l'administration.
 - Un seul dossier en cours par personne et par année universitaire (index unique partiel). L'année commence en août.
 - L'inscription est confirmée quand les frais d'inscription **et** la première tranche sont payés.
 - Une fois inscrit, seul l'administration peut annuler.
+- Le **matricule** (`2026-0001`) est attribué à la première inscription confirmée, puis conservé les années suivantes.
+- La réinscription est un nouveau dossier pour la nouvelle année.
 
 ![Cycle de vie d'un dossier](../images/cycle-inscription.png)
 
