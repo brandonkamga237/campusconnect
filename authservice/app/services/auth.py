@@ -257,10 +257,11 @@ def register(db: Session, email: str, password: str) -> tuple[User, str]:
     return user, token
 
 
-def verify_email(db: Session, raw: str) -> None:
+def verify_email(db: Session, raw: str) -> User:
     row = _consume_one_time_token(db, EmailVerificationToken, raw)
     row.user.email_verified = True
     db.commit()
+    return row.user
 
 
 def resend_verification(db: Session, email: str) -> str | None:

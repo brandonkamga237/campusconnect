@@ -39,6 +39,11 @@ DEFAULTS = {
     "mail.username": "",
     "mail.password": "",
     "mail.starttls": "false",
+    "rabbitmq.enabled": "true",
+    "rabbitmq.host": "localhost",
+    "rabbitmq.port": "5672",
+    "rabbitmq.username": "guest",
+    "rabbitmq.password": "guest",
 }
 
 # clé de config -> variable d'environnement qui la surcharge
@@ -59,6 +64,11 @@ ENV_OVERRIDES = {
     "mail.username": "MAIL_USERNAME",
     "mail.password": "MAIL_PASSWORD",
     "mail.starttls": "MAIL_STARTTLS",
+    "rabbitmq.enabled": "RABBITMQ_ENABLED",
+    "rabbitmq.host": "RABBITMQ_HOST",
+    "rabbitmq.port": "RABBITMQ_PORT",
+    "rabbitmq.username": "RABBITMQ_USER",
+    "rabbitmq.password": "RABBITMQ_PASSWORD",
 }
 
 _PLACEHOLDER = re.compile(r"\$\{([^}:]+)(?::([^}]*))?\}")
@@ -123,6 +133,11 @@ class Settings:
     mail_username: str
     mail_password: str
     mail_starttls: bool
+    rabbitmq_enabled: bool
+    rabbitmq_host: str
+    rabbitmq_port: int
+    rabbitmq_user: str
+    rabbitmq_password: str
 
     @classmethod
     def from_raw(cls, c: dict) -> "Settings":
@@ -153,6 +168,11 @@ class Settings:
             mail_username=c["mail.username"],
             mail_password=c["mail.password"],
             mail_starttls=_bool(c["mail.starttls"]),
+            rabbitmq_enabled=_bool(c["rabbitmq.enabled"]),
+            rabbitmq_host=c["rabbitmq.host"],
+            rabbitmq_port=int(c["rabbitmq.port"]),
+            rabbitmq_user=c["rabbitmq.username"],
+            rabbitmq_password=c["rabbitmq.password"],
         )
 
 
