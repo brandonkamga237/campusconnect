@@ -1,28 +1,24 @@
 <div align="center">
 
-# CampusConnect
+<img src="docs/images/banniere.png" alt="CampusConnect — toute la vie du campus au même endroit" width="100%"/>
 
-**La gestion d'un campus en microservices, pilotée par les événements.**
+<br/><br/>
 
-[![Étoiles](https://img.shields.io/github/stars/brandonkamga237/campusconnect?style=for-the-badge&logo=github&label=%C3%89toiles)](https://github.com/brandonkamga237/campusconnect/stargazers)
-[![Forks](https://img.shields.io/github/forks/brandonkamga237/campusconnect?style=for-the-badge&logo=github&label=Forks)](https://github.com/brandonkamga237/campusconnect/forks)
-[![Issues](https://img.shields.io/github/issues/brandonkamga237/campusconnect?style=for-the-badge&label=Issues)](https://github.com/brandonkamga237/campusconnect/issues)
-[![CI](https://img.shields.io/github/actions/workflow/status/brandonkamga237/campusconnect/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/brandonkamga237/campusconnect/actions)
+[![Étoiles](https://img.shields.io/github/stars/brandonkamga237/campusconnect?style=for-the-badge&logo=github&label=%C3%89toiles&color=0f6b57)](https://github.com/brandonkamga237/campusconnect/stargazers)
+[![Forks](https://img.shields.io/github/forks/brandonkamga237/campusconnect?style=for-the-badge&logo=github&label=Forks&color=0f6b57)](https://github.com/brandonkamga237/campusconnect/forks)
+[![Issues](https://img.shields.io/github/issues/brandonkamga237/campusconnect?style=for-the-badge&label=Issues&color=0f6b57)](https://github.com/brandonkamga237/campusconnect/issues)
+[![CI](https://img.shields.io/badge/CI-GitHub_Actions-0f6b57?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/brandonkamga237/campusconnect/actions)
 
-![Java](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2-6DB33F?logo=springboot&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-Python_3.12-009688?logo=fastapi&logoColor=white)
-![Express](https://img.shields.io/badge/Express_5-Node_22-000000?logo=express&logoColor=white)
-![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
-![RabbitMQ](https://img.shields.io/badge/RabbitMQ-events-FF6600?logo=rabbitmq&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Prometheus](https://img.shields.io/badge/Prometheus-metrics-E6522C?logo=prometheus&logoColor=white)
-![Grafana](https://img.shields.io/badge/Grafana-dashboards-F46800?logo=grafana&logoColor=white)
+<img src="docs/images/icones/star.svg" width="18" alt=""/> **Le projet vous plaît ? Laissez-lui une étoile, cela nous encourage beaucoup.**
 
-⭐ **Le projet vous plaît ? Laissez-lui une étoile, cela nous encourage beaucoup !** ⭐
+[**Documentation**](docs/README.md) &nbsp;·&nbsp; [**Installation**](docs/installation/README.md) &nbsp;·&nbsp; [**Signaler un bug**](https://github.com/brandonkamga237/campusconnect/issues/new) &nbsp;·&nbsp; [**Proposer une idée**](https://github.com/brandonkamga237/campusconnect/issues/new)
 
-[Documentation](docs/README.md) · [Installation](docs/installation/README.md) · [Signaler un bug](https://github.com/brandonkamga237/campusconnect/issues/new) · [Proposer une idée](https://github.com/brandonkamga237/campusconnect/issues/new)
+</div>
+
+<div align="center">
+
+| [Présentation](docs/presentation.md) | [Installation](docs/installation/README.md) | [Architecture](docs/architecture/README.md) | [Données](docs/donnees/README.md) | [API](docs/api.md) | [Démonstration](docs/demonstration.md) | [Tests](docs/tests-et-ci.md) | [Contribuer](docs/contribuer.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 
 </div>
 
@@ -31,59 +27,53 @@
 ## Sommaire
 
 - [À propos](#à-propos)
+- [Aperçu](#aperçu)
 - [Fonctionnalités](#fonctionnalités)
-- [Architecture](#architecture)
+- [Comment ça marche](#comment-ça-marche)
 - [Démarrage rapide](#démarrage-rapide)
+- [Architecture](#architecture)
+- [Technologies](#technologies)
 - [Documentation](#documentation)
 - [Contribuer](#contribuer)
 - [Équipe](#équipe)
 
 ## À propos
 
-**CampusConnect** est un projet open source réalisé en équipe. Il réunit au même endroit la vie d'un campus : les comptes, l'organisation des études, les cours, les inscriptions, les paiements et le suivi des étudiants.
+Sur un campus, les démarches sont souvent éparpillées : un guichet pour s'inscrire, un autre pour payer, des listes affichées pour les horaires, et des résultats que l'on attend longtemps.
 
-L'application est découpée en **10 services métier** et 3 services d'infrastructure. Chaque service a une responsabilité claire et sa propre base de données. Entre eux, ils communiquent par **événements RabbitMQ** : si l'un s'arrête, les autres continuent.
+**CampusConnect** réunit tout cela dans une seule application :
+
+- **l'étudiant** choisit ses cours, règle ses frais, consulte son emploi du temps, ses notes et ses présences, et il est prévenu de ce qui le concerne ;
+- **l'enseignant** retrouve ses classes, fait l'appel et publie les notes ;
+- **l'administration** organise les facultés et les cours, suit les inscriptions et les paiements, et garde une vue d'ensemble.
+
+C'est un projet open source, construit en équipe.
+
+## Aperçu
+
+| Connexion, par mot de passe ou par le visage | Le catalogue des cours |
+|:---:|:---:|
+| <img src="docs/images/ecrans/ecran-connexion.png" alt="Écran de connexion" width="100%"/> | <img src="docs/images/ecrans/ecran-cours.png" alt="Catalogue des cours" width="100%"/> |
+| **Les inscriptions d'un étudiant** | **Le tableau de bord de l'administration** |
+| <img src="docs/images/ecrans/ecran-inscriptions.png" alt="Inscriptions d'un étudiant" width="100%"/> | <img src="docs/images/ecrans/ecran-rapports.png" alt="Rapports" width="100%"/> |
 
 ## Fonctionnalités
 
-| | |
-|---|---|
-| 🔐 **Comptes** | inscription, vérification par email, connexion par mot de passe ou par le visage |
-| 🏛️ **Référentiel** | facultés, départements, filières, cycles et niveaux |
-| 📚 **Cours** | catalogue, enseignant, capacité, frais, performance |
-| 📝 **Inscriptions** | contrôle des places, confirmation automatique après paiement |
-| 💳 **Paiements** | factures, Mobile Money et carte (simulés) |
-| 🎯 **Notes et présences** | saisie par l'enseignant, taux d'assiduité |
-| 🗓️ **Emploi du temps** | séances hebdomadaires sans conflit |
-| 🔔 **Notifications** | dans l'application et par email |
-| 📊 **Rapports** | chiffres clés et journal des événements |
+| | Fonctionnalité | Ce qu'elle apporte |
+|:---:|---|---|
+| <img src="docs/images/icones/shield-check.svg" width="28" alt=""/> | **Compte personnel** | inscription, vérification par email, connexion par mot de passe ou par le visage |
+| <img src="docs/images/icones/landmark.svg" width="28" alt=""/> | **Organisation des études** | facultés, départements, filières, cycles et niveaux |
+| <img src="docs/images/icones/library.svg" width="28" alt=""/> | **Catalogue des cours** | enseignant, nombre de places, frais |
+| <img src="docs/images/icones/clipboard-check.svg" width="28" alt=""/> | **Inscriptions** | places limitées, confirmation automatique après paiement |
+| <img src="docs/images/icones/credit-card.svg" width="28" alt=""/> | **Paiements** | factures, Mobile Money et carte (paiement simulé) |
+| <img src="docs/images/icones/trophy.svg" width="28" alt=""/> | **Notes et présences** | publiées par l'enseignant, visibles par l'étudiant |
+| <img src="docs/images/icones/calendar-days.svg" width="28" alt=""/> | **Emploi du temps** | séances de la semaine, sans conflit de salle |
+| <img src="docs/images/icones/bell.svg" width="28" alt=""/> | **Notifications** | dans l'application et par email |
+| <img src="docs/images/icones/chart-column.svg" width="28" alt=""/> | **Tableau de bord** | les chiffres clés du campus |
 
-## Architecture
+## Comment ça marche
 
-```mermaid
-flowchart LR
-  UI["Web React<br/>Mobile Expo"] --> GW["API Gateway"]
-  GW --> S["10 services métier<br/>FastAPI · Express · Spring Boot"]
-  S <-. événements .-> MQ["RabbitMQ"]
-  S --> DB[("PostgreSQL<br/>une base par service")]
-  P["Prometheus + Grafana"] -. mesure .-> S
-```
-
-| Service | Technologie | Port |
-|---|---|---|
-| auth | FastAPI | 8081 |
-| course | Express | 8082 |
-| student | Spring Boot | 8083 |
-| enrollment | Express | 8084 |
-| payment | Express | 8085 |
-| notification | Express | 8086 |
-| grade | FastAPI | 8087 |
-| attendance | FastAPI | 8088 |
-| timetable | FastAPI | 8089 |
-| reporting | FastAPI | 8090 |
-| api-gateway, discovery-server, config-server | Spring | 8080, 8761, 8888 |
-
-Pour aller plus loin : [vue composants](docs/architecture/composants.md) · [événements](docs/architecture/evenements.md) · [modèles de données](docs/donnees/README.md).
+<img src="docs/images/parcours.png" alt="Le parcours d'un cours, de sa publication aux résultats" width="100%"/>
 
 ## Démarrage rapide
 
@@ -98,22 +88,48 @@ docker compose up -d --build
 | Adresse | Contenu | Identifiants |
 |---|---|---|
 | http://localhost:3000 | l'application | `admin@campusconnect.dev` / `Admin123!` |
-| http://localhost:15672 | RabbitMQ | `campus` / `campus` |
-| http://localhost:8025 | emails envoyés | |
+| http://localhost:8025 | les emails envoyés | |
+| http://localhost:15672 | le bus d'événements | `campus` / `campus` |
 
-Autres méthodes et aide au démarrage : [installation](docs/installation/README.md) · [dépannage](docs/installation/depannage.md).
+Autres méthodes et aide : [installation](docs/installation/README.md) · [dépannage](docs/installation/depannage.md).
+
+## Architecture
+
+L'application est découpée en services indépendants, un par métier. Ils s'informent par événements : si l'un s'arrête, les autres continuent.
+
+<img src="docs/images/architecture.png" alt="Architecture de CampusConnect" width="100%"/>
+
+<details>
+<summary><b>Exemple : de l'inscription à la place confirmée</b></summary>
+<br/>
+<img src="docs/images/inscription.png" alt="Séquence d'une inscription" width="100%"/>
+</details>
+
+## Technologies
+
+<div align="center">
+
+<img src="https://skillicons.dev/icons?i=java,spring,python,fastapi,nodejs,express,react,ts,rabbitmq,postgres,docker,prometheus,grafana,githubactions&perline=7" alt="Java, Spring, Python, FastAPI, Node.js, Express, React, TypeScript, RabbitMQ, PostgreSQL, Docker, Prometheus, Grafana, GitHub Actions"/>
+
+</div>
 
 ## Documentation
 
-| Rubrique | Contenu |
-|---|---|
-| [Présentation](docs/presentation.md) | rôles, parcours et vocabulaire |
-| [Installation](docs/installation/README.md) | Docker, développement local, mobile, supervision |
-| [Architecture](docs/architecture/README.md) | composants, événements, sécurité, limites connues |
-| [Données](docs/donnees/README.md) | le modèle de chaque service |
-| [API](docs/api.md) | toutes les routes |
-| [Démonstration](docs/demonstration.md) | un scénario pas à pas |
-| [Tests et CI](docs/tests-et-ci.md) | lancer et comprendre les tests |
+| | Rubrique | Contenu |
+|:---:|---|---|
+| <img src="docs/images/icones/book-open.svg" width="24" alt=""/> | [Présentation](docs/presentation.md) | rôles, parcours et vocabulaire |
+| <img src="docs/images/icones/download.svg" width="24" alt=""/> | [Installation](docs/installation/README.md) | Docker, développement local, mobile, supervision |
+| <img src="docs/images/icones/blocks.svg" width="24" alt=""/> | [Architecture](docs/architecture/README.md) | composants, événements, sécurité, limites connues |
+| <img src="docs/images/icones/database.svg" width="24" alt=""/> | [Données](docs/donnees/README.md) | le modèle de chaque service |
+| <img src="docs/images/icones/plug.svg" width="24" alt=""/> | [API](docs/api.md) | toutes les routes |
+| <img src="docs/images/icones/play.svg" width="24" alt=""/> | [Démonstration](docs/demonstration.md) | un scénario pas à pas |
+| <img src="docs/images/icones/flask-conical.svg" width="24" alt=""/> | [Tests et CI](docs/tests-et-ci.md) | lancer et comprendre les tests |
+
+La documentation existe aussi sous forme de site, avec recherche et mode sombre :
+
+```bash
+cd docs && npm install && npm run dev
+```
 
 ## Contribuer
 
@@ -132,7 +148,5 @@ Les règles sont détaillées dans le [guide de contribution](docs/contribuer.md
 
 | [<img src="https://github.com/brandonkamga237.png" width="80" alt=""/><br/>brandonkamga237](https://github.com/brandonkamga237) | [<img src="https://github.com/juniorpointeu.png" width="80" alt=""/><br/>juniorpointeu](https://github.com/juniorpointeu) | [<img src="https://github.com/confort12.png" width="80" alt=""/><br/>confort12](https://github.com/confort12) | [<img src="https://github.com/laura-dev97.png" width="80" alt=""/><br/>laura-dev97](https://github.com/laura-dev97) | [<img src="https://github.com/florinda-237-bits.png" width="80" alt=""/><br/>florinda-237-bits](https://github.com/florinda-237-bits) |
 |:---:|:---:|:---:|:---:|:---:|
-
-**Fait avec ❤️ en équipe**
 
 </div>
