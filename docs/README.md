@@ -1,12 +1,6 @@
 # Documentation de CampusConnect
 
-## Par où commencer
-
-| Vous êtes… | Lisez dans l'ordre |
-|---|---|
-| nouveau sur le projet | [présentation](presentation.md) → [installation](installation/README.md) → [vue d'ensemble](architecture/README.md) |
-| développeur | [composants](architecture/composants.md) → [événements](architecture/evenements.md) → [données](donnees/README.md) → [contribuer](contribuer.md) |
-| évaluateur | [vue d'ensemble](architecture/README.md) → [événements](architecture/evenements.md) → [démonstration](demonstration.md) → [choix et limites](architecture/decisions-et-limites.md) |
+[← Retour au projet](../README.md)
 
 ## Sommaire
 

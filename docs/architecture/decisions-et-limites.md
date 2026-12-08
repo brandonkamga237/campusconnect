@@ -10,7 +10,7 @@
 | Un serveur PostgreSQL, une base par service | isolation des données sans huit conteneurs |
 | Chorégraphie plutôt qu'orchestrateur | simple, et aucun service central |
 | Copies locales plutôt qu'appels HTTP | un service continue si un autre est arrêté |
-| Paiement simulé | aucun fournisseur à contracter pour un projet de TP |
+| Paiement simulé | aucun fournisseur de paiement à contracter |
 | Tests sur PostgreSQL embarqué (Node) ou SQLite (Python) | rapides et sans Docker |
 
 ## Limites connues
