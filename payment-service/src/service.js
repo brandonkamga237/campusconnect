@@ -175,5 +175,5 @@ const handlers = {
 
 export const payment = {
   name: 'payment-service', port: 8085, schema, routes, handlers,
-  tasks: [{ every: 15 * 60 * 1000, run: remindOverdue }],
+  tasks: [{ every: 60 * 1000, run: remindOverdue }], // requête légère : un retard est signalé dans la minute
 };
