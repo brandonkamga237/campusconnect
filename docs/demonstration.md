@@ -15,7 +15,20 @@ Durée : environ 10 minutes. La pile doit être démarrée ([Docker Compose](ins
 
 ## Préparer
 
-Rien à lancer : au premier démarrage, le service `seed` remplit le campus (facultés et filières, matières, calendrier, enseignants, étudiants, notes et présences), puis s'arrête.
+Rien à lancer : au premier démarrage, le service `seed` remplit le campus, puis s'arrête. Tout passe par l'API, en suivant les vraies règles (dossier, justificatif, frais d'étude, validation, paiements) :
+
+| Contenu | Volume |
+|---|---|
+| Facultés, départements, filières | 2, 4, 5 (Génie logiciel, Réseaux, Maths-info, Gestion, Économie) |
+| Classes | 19, de la L1 au M2 |
+| Matières | 114, avec crédits et semestre |
+| Enseignants | 16 |
+| Étudiants inscrits | environ 230, et une trentaine de candidatures à tous les stades |
+| Emploi du temps | tout le 1er semestre, sans conflit de salle, de classe ni d'enseignant |
+| Notes | contrôle continu partout, session normale dans deux matières par classe |
+| Appels | les trois dernières semaines |
+
+Comptez une dizaine de minutes au premier démarrage (`SEED_WORKERS` règle le nombre de requêtes en parallèle, 8 par défaut).
 
 ```bash
 docker compose logs -f seed     # attendre « Démonstration prête »
@@ -28,7 +41,7 @@ docker compose logs -f seed     # attendre « Démonstration prête »
 | `awa.ndiaye` | étudiante en Génie logiciel L3, 2e tranche à payer avant son échéance | `Demo-Passw0rd!` |
 | `mireille.abena` | étudiante, 1re tranche à payer | `Demo-Passw0rd!` |
 | `franck.mvondo`, `linda.ekani` | dossiers transmis (frais d'étude payés), à étudier | `Demo-Passw0rd!` |
-| `paul.mbarga` | enseignant, a cours chaque jour de semaine | `Demo-Passw0rd!` |
+| `paul.mbarga` | enseignant en Génie logiciel L1, L3 et M1 : il change de classe dans la barre latérale | `Demo-Passw0rd!` |
 | `admin` | administration | `Admin123!` |
 
 > Les redémarrages suivants gardent vos données. Pour repartir de zéro avant une présentation : `docker compose down -v` (**efface toutes les données**), puis `docker compose up -d`.
