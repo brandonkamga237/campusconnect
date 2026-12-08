@@ -115,9 +115,11 @@ export function auth(...roles) {
  * @param {(app, db) => void} def.routes
  * @param {Record<string, (data, query, event) => Promise<void | (() => unknown)>>} [def.handlers]
  *   une fonction renvoyée est exécutée après le commit (effet externe : email…)
+ * @param {string} [def.bodyLimit] taille maximale d'un corps JSON (100 ko par défaut)
+ * @param {{ every: number, run: (db) => Promise<unknown> }[]} [def.tasks] travaux périodiques (en ms), lancés par start()
  */
 export async function createService(def, db) {
-  const { name, schema, routes, handlers = {} } = def;
+  const { name, schema, routes, handlers = {}, bodyLimit = '100kb' } = def;
   await db.exec(BASE_SCHEMA + schema);
 
   const registry = new client.Registry();
@@ -165,7 +167,7 @@ export async function createService(def, db) {
     });
     next();
   });
-  app.use(express.json({ limit: '100kb' }));
+  app.use(express.json({ limit: bodyLimit }));
   app.get('/actuator/health', async (_req, res) => {
     let database = 'UP';
     try {
@@ -185,7 +187,8 @@ export async function createService(def, db) {
     const known = error.code === '23505' ? new HttpError(409, 'ALREADY_EXISTS', 'This record already exists')
       : error.code === '22P02' ? new HttpError(400, 'VALIDATION_ERROR', 'Malformed identifier')
         : error.type === 'entity.parse.failed' ? new HttpError(400, 'VALIDATION_ERROR', 'Malformed JSON')
-          : error;
+          : error.type === 'entity.too.large' ? new HttpError(413, 'PAYLOAD_TOO_LARGE', 'Request body is too large')
+            : error;
     const status = known instanceof HttpError ? known.status : 500;
     if (status === 500) log(name, error.stack);
     res.status(status).type('application/problem+json').send(JSON.stringify({
@@ -339,8 +342,15 @@ export async function start(def) {
   let stopping = false;
   retryBroker(def.name, service, () => stopping);
   const unregister = eureka(def.name, port);
+  // Plusieurs instances peuvent lancer le même travail : il doit rester sans effet s'il est déjà fait.
+  const timers = (def.tasks ?? []).map(({ every, run }) => {
+    const once = () => run(db).catch((error) => log(def.name, `tâche périodique échouée : ${error.message}`));
+    once();
+    return setInterval(once, every);
+  });
   const stop = async () => {
     stopping = true;
+    timers.forEach(clearInterval);
     await unregister();
     await service.close?.().catch(() => {});
     server.close();
