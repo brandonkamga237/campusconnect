@@ -61,4 +61,6 @@ command -v newman >/dev/null || NEWMAN=(npx --yes newman@6)
 "${NEWMAN[@]}" run "$COLLECTION" "${folders[@]}" \
   --reporters cli,junit --reporter-junit-export "$REPORTS/e2e-newman.xml" \
   --timeout-request 20000 --color on
+echo "==> Parcours campus (événements entre les services)"
+python3 scripts/campus-flow.py
 echo "Parcours complet réussi."

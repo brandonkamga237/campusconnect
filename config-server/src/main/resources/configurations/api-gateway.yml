@@ -15,3 +15,43 @@ spring:
             uri: lb://student-service
             predicates:
             - Path=/api/faculties/**,/api/departments/**,/api/fields/**,/api/academic-cycles/**,/api/study-levels/**,/api/students/**
+
+          - id: course-service
+            uri: lb://course-service
+            predicates:
+            - Path=/api/courses/**
+
+          - id: enrollment-service
+            uri: lb://enrollment-service
+            predicates:
+            - Path=/api/enrollments/**
+
+          - id: payment-service
+            uri: lb://payment-service
+            predicates:
+            - Path=/api/payments/**
+
+          - id: notification-service
+            uri: lb://notification-service
+            predicates:
+            - Path=/api/notifications/**
+
+          - id: grade-service
+            uri: lb://grade-service
+            predicates:
+            - Path=/api/grades/**
+
+          - id: attendance-service
+            uri: lb://attendance-service
+            predicates:
+            - Path=/api/attendance/**
+
+          - id: timetable-service
+            uri: lb://timetable-service
+            predicates:
+            - Path=/api/timetable/**
+
+          - id: reporting-service
+            uri: lb://reporting-service
+            predicates:
+            - Path=/api/reports/**

@@ -2,7 +2,7 @@ groups:
   - name: campusconnect
     rules:
       - alert: ServiceDown
-        expr: up{job=~"auth-service|student-service"} == 0
+        expr: up{job!="prometheus"} == 0
         for: 1m
         labels: { severity: critical }
         annotations:
@@ -31,3 +31,9 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: "Plus d'une connexion refusée par seconde : attaque par force brute possible"
+
+      - alert: EventsInDeadLetter
+        expr: sum by (application) (increase(campus_events_total{outcome="dead-letter"}[5m])) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.application }} n'arrive pas à traiter des événements (file .dlq)"
