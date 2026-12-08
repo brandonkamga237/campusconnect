@@ -1,5 +1,6 @@
 import { Lock, MailWarning, Pencil, Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router';
 import { authApi } from '../api/auth';
 import type { Role, User, UserStatus } from '../api/types';
 import { useAuth } from '../auth/useAuth';
@@ -16,7 +17,8 @@ export function UsersPage() {
   const [role, setRole] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(0);
-  const [editing, setEditing] = useState<User | 'new' | null>(null);
+  const [params] = useSearchParams();
+  const [editing, setEditing] = useState<User | 'new' | null>(params.has('nouveau') ? 'new' : null);
   const search = useDebounced(q.trim());
 
   const query = { q: search, role, status, page };
@@ -25,8 +27,8 @@ export function UsersPage() {
 
   return (
     <>
-      <PageHeader title="Comptes" actions={<Button icon={<Plus />} onClick={() => setEditing('new')}>Créer un compte</Button>}>
-        Étudiants, enseignants et administrateurs de la plateforme.
+      <PageHeader title="Comptes" actions={<Button icon={<Plus />} onClick={() => setEditing('new')}>Ajouter un enseignant</Button>}>
+        Les étudiants s’inscrivent eux-mêmes ; les enseignants et administrateurs sont créés ici.
       </PageHeader>
 
       <div className="toolbar">
@@ -121,7 +123,7 @@ function CreateUserModal({ onClose, onSaved }: ModalProps) {
   }
 
   return (
-    <Modal title="Créer un compte" onClose={onClose}>
+    <Modal title="Ajouter un compte du personnel" onClose={onClose}>
       <form onSubmit={submit}>
         <div className="modal-body stack">
           <p className="muted">Le compte est utilisable tout de suite, sans confirmation d’email.</p>

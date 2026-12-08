@@ -3,6 +3,8 @@ import '@fontsource-variable/instrument-sans';
 import './styles/base.css';
 import './styles/components.css';
 import './styles/pages.css';
+import './styles/campus.css';
+import './styles/landing.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

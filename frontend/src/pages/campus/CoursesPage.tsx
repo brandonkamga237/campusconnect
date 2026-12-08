@@ -6,19 +6,22 @@ import { useAuth } from '../../auth/useAuth';
 import { Button, Code, EmptyState, ErrorAlert, IconButton, Loading, Modal, PageHeader, SelectField, TextArea, TextField, useToast } from '../../ui';
 import { useAction, useQuery, useTitle } from '../../ui/hooks';
 import { Table, Tag } from './shared';
+import { displayName } from '../../ui/format';
+import { SeatMap } from '../../ui/SeatMap';
 
 export function CoursesPage() {
-  useTitle('Cours');
   const { isAdmin, hasRole, user } = useAuth();
+  const lecturer = !isAdmin && hasRole('LECTURER');
+  useTitle(lecturer ? 'Mes cours' : 'Cours');
   const toast = useToast();
   const action = useAction();
   const [editing, setEditing] = useState<Course | 'new' | null>(null);
   const [viewing, setViewing] = useState<Course | null>(null);
-  const isStudent = hasRole('STUDENT');
+  const isStudent = !isAdmin && !lecturer;
 
   const { data, error, reload } = useQuery('courses', async () => {
     const [courses, seats, mine] = await Promise.all([
-      coursesApi.list(), enrollmentsApi.seats(), isStudent ? enrollmentsApi.mine() : Promise.resolve([]),
+      coursesApi.list(lecturer), enrollmentsApi.seats(), isStudent ? enrollmentsApi.mine() : Promise.resolve([]),
     ]);
     return {
       courses,
@@ -35,13 +38,36 @@ export function CoursesPage() {
 
   return (
     <>
-      <PageHeader title="Cours" actions={isAdmin && <Button icon={<Plus />} onClick={() => setEditing('new')}>Créer un cours</Button>}>
-        Le catalogue des cours et les places disponibles.
+      <PageHeader title={lecturer ? 'Mes cours' : 'Cours'} actions={isAdmin && <Button icon={<Plus />} onClick={() => setEditing('new')}>Créer un cours</Button>}>
+        {isStudent ? 'Réservez votre place : elle est confirmée dès le paiement.' : lecturer ? 'Les cours que l’administration vous a confiés.' : 'Les cours, leurs enseignants et leurs places.'}
       </PageHeader>
       <ErrorAlert error={error ?? action.error} onRetry={reload} />
       {!data && !error && <Loading />}
       {data?.courses.length === 0 && <EmptyState title="Aucun cours pour le moment" />}
-      {data && data.courses.length > 0 && (
+      {isStudent && data && data.courses.length > 0 && (
+        <ul className="catalog">
+          {data.courses.map((course) => {
+            const taken = data.taken.get(course.id) ?? 0;
+            const mine = data.enrolled.has(course.id);
+            const closed = course.status === 'CLOSED';
+            return (
+              <li key={course.id} className={mine ? 'is-mine' : undefined}>
+                <p className="catalog-code">{course.code}</p>
+                <h2>{course.title}</h2>
+                <p className="catalog-teacher">{course.teacherEmail ? displayName(course.teacherEmail) : 'Enseignant à confirmer'}</p>
+                {course.description && <p className="catalog-text">{course.description}</p>}
+                <SeatMap taken={taken} capacity={course.capacity} mine={mine} />
+                <footer>
+                  <strong>{money(course.fee)}</strong>
+                  {mine ? <Tag tone="good">Inscrit</Tag>
+                    : <Button disabled={closed || taken >= course.capacity} busy={action.busy} onClick={() => void enroll(course)}>{closed ? 'Fermé' : taken >= course.capacity ? 'Complet' : 'S’inscrire'}</Button>}
+                </footer>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {!isStudent && data && data.courses.length > 0 && (
         <Table head={['Code', 'Intitulé', 'Enseignant', 'Frais', 'Places', 'État', '']}>
           {data.courses.map((course) => {
             const taken = data.taken.get(course.id) ?? 0;
@@ -51,13 +77,11 @@ export function CoursesPage() {
               <tr key={course.id}>
                 <td><Code>{course.code}</Code></td>
                 <td><strong>{course.title}</strong></td>
-                <td>{course.teacherEmail ?? '—'}</td>
+                <td>{course.teacherEmail ? displayName(course.teacherEmail) : '—'}</td>
                 <td className="nowrap">{money(course.fee)}</td>
                 <td className="nowrap">{taken} / {course.capacity}</td>
                 <td>{course.status === 'CLOSED' ? <Tag tone="off">Fermé</Tag> : full ? <Tag tone="wait">Complet</Tag> : <Tag tone="good">Ouvert</Tag>}</td>
                 <td className="row-actions">
-                  {isStudent && (data.enrolled.has(course.id) ? <Tag tone="good">Inscrit</Tag>
-                    : <Button variant="secondary" disabled={full || course.status === 'CLOSED'} busy={action.busy} onClick={() => void enroll(course)}>S’inscrire</Button>)}
                   {(isAdmin || teaches) && <IconButton label={`Performance de ${course.code}`} onClick={() => setViewing(course)}><BarChart3 /></IconButton>}
                   {isAdmin && <IconButton label={`Modifier ${course.code}`} onClick={() => setEditing(course)}><Pencil /></IconButton>}
                 </td>
@@ -104,9 +128,9 @@ function CourseForm({ course, onClose, onSaved }: { course: Course | null; onClo
           <TextArea label="Description" value={form.description} maxLength={1000} onChange={(description) => setForm({ ...form, description })} />
           <TextField label="Capacité" type="number" min={1} required value={form.capacity} onChange={set('capacity')} />
           <TextField label="Frais (FCFA)" type="number" min={0} required value={form.fee} onChange={set('fee')} hint="0 : inscription confirmée sans paiement" />
-          <SelectField label="Enseignant" value={form.teacherId} onChange={set('teacherId')} hint="Les comptes avec le rôle Enseignant">
+          <SelectField label="Enseignant" value={form.teacherId} onChange={set('teacherId')} hint="Les comptes enseignants du campus">
             <option value="">Non assigné</option>
-            {lecturers.data?.map((l) => <option key={l.id} value={l.id}>{l.email}</option>)}
+            {lecturers.data?.map((l) => <option key={l.id} value={l.id}>{displayName(l.email)} ({l.email})</option>)}
           </SelectField>
           <SelectField label="Inscriptions" value={form.status} onChange={set('status')}>
             <option value="OPEN">Ouvertes</option>

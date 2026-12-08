@@ -1,8 +1,10 @@
-import { Route, Routes } from 'react-router';
-import { RequireAuth, RequireRole } from './auth/guards';
+import { Route, Routes, useLocation } from 'react-router';
+import { RequireAuth, RequireEnrolled, RequireRole } from './auth/guards';
+import { useAuth } from './auth/useAuth';
 import { AccountPage } from './pages/AccountPage';
 import { AppLayout } from './pages/AppLayout';
 import { DashboardPage } from './pages/DashboardPage';
+import { LandingPage } from './pages/LandingPage';
 import { NotFoundPage } from './pages/MessagePages';
 import { UsersPage } from './pages/UsersPage';
 import { CyclesPage } from './pages/academic/CyclesPage';
@@ -22,6 +24,13 @@ import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
 import { VerifyEmailPage } from './pages/auth/VerifyEmailPage';
 
+/** À la racine, un visiteur découvre le produit ; un utilisateur connecté arrive chez lui. */
+function Gate() {
+  const { user } = useAuth();
+  const { pathname } = useLocation();
+  return !user && pathname === '/' ? <LandingPage /> : <RequireAuth />;
+}
+
 export function App() {
   return (
     <Routes>
@@ -34,7 +43,7 @@ export function App() {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       </Route>
 
-      <Route element={<RequireAuth />}>
+      <Route element={<Gate />}>
         <Route element={<AppLayout />}>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/plan" element={<PlanPage />} />
@@ -46,9 +55,11 @@ export function App() {
           <Route path="/account" element={<AccountPage />} />
           <Route path="/courses" element={<CoursesPage />} />
           <Route path="/enrollments" element={<EnrollmentsPage />} />
-          <Route path="/results" element={<ResultsPage />} />
           <Route path="/teaching" element={<TeachingPage />} />
-          <Route path="/timetable" element={<TimetablePage />} />
+          <Route element={<RequireEnrolled />}>
+            <Route path="/results" element={<ResultsPage />} />
+            <Route path="/timetable" element={<TimetablePage />} />
+          </Route>
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route element={<RequireRole role="ADMIN" />}>
             <Route path="/users" element={<UsersPage />} />
