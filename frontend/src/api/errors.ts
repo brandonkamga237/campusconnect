@@ -12,6 +12,8 @@ export class ApiError extends Error {
   }
 }
 
+const UNAVAILABLE = 'CampusConnect est momentanément indisponible. Réessayez dans un instant.';
+
 // Le champ `code` des services est stable : c'est lui qu'on traduit, pas le texte anglais.
 const MESSAGES: Record<string, string> = {
   // connexion, compte
@@ -69,9 +71,9 @@ const MESSAGES: Record<string, string> = {
   COURSE_CONFLICT: 'Ce cours a déjà une séance à cet horaire.',
   TEACHER_CONFLICT: 'L’enseignant donne déjà un cours à cet horaire.',
   VALIDATION_ERROR: 'Certains champs sont invalides.',
-  // infrastructure
-  GATEWAY_UNREACHABLE: 'La gateway ne répond pas. Lancez docker compose up -d puis réessayez.',
-  SERVICE_UNAVAILABLE: 'Le service est indisponible. Il démarre peut-être encore : réessayez dans un instant.',
+  // indisponibilité : jamais de détail technique à l'écran
+  GATEWAY_UNREACHABLE: UNAVAILABLE,
+  SERVICE_UNAVAILABLE: UNAVAILABLE,
 };
 
 export function errorMessage(error: unknown): string {
@@ -79,7 +81,8 @@ export function errorMessage(error: unknown): string {
   if (error.code === 'VALIDATION_FAILED' && error.fields.length > 0) {
     return `Certains champs sont invalides : ${error.fields.map((f) => `${f.field} (${f.message})`).join(', ')}.`;
   }
-  return MESSAGES[error.code] ?? (error.detail || `Erreur ${error.status}.`);
+  if (error.status >= 500) return MESSAGES[error.code] ?? UNAVAILABLE;
+  return MESSAGES[error.code] ?? 'Cette action n’a pas pu aboutir.';
 }
 
 export function hasCode(error: unknown, code: string): error is ApiError {
