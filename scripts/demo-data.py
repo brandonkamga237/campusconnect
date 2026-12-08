@@ -96,7 +96,10 @@ def until(label, probe, seconds=60):
     """La synchronisation entre services est asynchrone : on réessaie."""
     deadline = time.time() + seconds
     while time.time() < deadline:
-        result = probe()
+        try:
+            result = probe()
+        except OSError:  # l'application n'écoute pas encore
+            result = None
         if result:
             return result
         time.sleep(0.7)
@@ -124,7 +127,15 @@ def person(name):
     return " ".join(part.capitalize() for part in name.split("."))
 
 
+# Rien n'est créé tant que tous les services ne répondent pas : juste après un démarrage, la passerelle
+# met un moment à les découvrir.
+print("Attente des services…")
+until("auth-service", lambda: call("GET", "/api/auth/ping")[0] == 200, seconds=300)
 admin = login(os.getenv("ADMIN_EMAIL", f"admin@{DOMAIN}"), os.getenv("ADMIN_PASSWORD", "Admin123!"))
+for path in ("/api/faculties", "/api/students", "/api/courses", "/api/enrollments/mine", "/api/payments/fees",
+             "/api/notifications/mine", "/api/grades/mine", "/api/attendance/mine", "/api/timetable",
+             "/api/reports/summary"):
+    until(path, lambda: call("GET", path, admin)[0] == 200, seconds=300)
 if ok("GET", f"/api/auth/users?q={email('awa.ndiaye')}", admin)["content"]:
     sys.exit("La démonstration est déjà chargée.")
 
