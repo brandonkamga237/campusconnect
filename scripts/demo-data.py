@@ -6,12 +6,14 @@ Lancé tout seul par le service « seed » de Docker Compose (SEED_DEMO=false po
 Une fois la démonstration chargée, le relancer ne change rien ; un chargement interrompu reprend.
 
 Mot de passe de tous les comptes : Demo-Passw0rd!
-  awa.ndiaye        étudiante inscrite en Génie logiciel L3 (2e tranche à payer)
-  junior.tchamba    dossier validé, doit payer pour entrer sur le campus
+  awa.ndiaye        étudiante inscrite en Génie logiciel L3 (2e tranche à payer avant son échéance)
+  mireille.abena    étudiante inscrite, 1re tranche en retard
+  junior.tchamba    dossier validé, doit payer ses frais d'inscription pour entrer sur le campus
   nadia.essomba     vient de créer son compte, aucun dossier
-  franck.mvondo     dossier déposé, à valider par l'administration
+  franck.mvondo     dossier transmis (frais d'étude payés), à étudier par l'administration
   paul.mbarga       enseignant
 """
+import base64
 import json
 import os
 import sys
@@ -57,16 +59,18 @@ SLOTS = [  # matière, jour (0 = lundi), début, fin, salle
     ("INF101", 1, "14:00", "16:00", "Amphi A"), ("MAT101", 2, "10:15", "12:15", "Salle C03"),
     ("GES101", 0, "14:00", "16:00", "Salle D01"), ("ECO101", 3, "14:00", "16:00", "Salle D01"),
 ]
-# étudiant : (filière, niveau, état visé, versements déjà faits)
-ENTRY, FULL = ["REGISTRATION", "TRANCHE_1"], ["REGISTRATION", "TRANCHE_1", "TRANCHE_2"]
+# étudiant : (filière, niveau, état visé, versements faits après validation). Le niveau d'entrée vient du diplôme :
+# Bac pour la L1, BTS / HND / DUT pour la L3 (docs/candidature.md).
+REG, ENTRY, FULL = ["REGISTRATION"], ["REGISTRATION", "TRANCHE_1"], ["REGISTRATION", "TRANCHE_1", "TRANCHE_2"]
 STUDENTS = {
     "awa.ndiaye": ("GL", "L3", "ENROLLED", ENTRY), "eric.nkoulou": ("GL", "L3", "ENROLLED", FULL),
-    "mireille.abena": ("GL", "L3", "ENROLLED", ENTRY), "serge.manga": ("GL", "L3", "ENROLLED", ENTRY),
+    "mireille.abena": ("GL", "L3", "ENROLLED", REG), "serge.manga": ("GL", "L3", "ENROLLED", ENTRY),
     "grace.ewane": ("GL", "L3", "ENROLLED", FULL), "yannick.djomo": ("GL", "L1", "ENROLLED", ENTRY),
     "clarisse.ngono": ("GL", "L1", "ENROLLED", FULL), "boris.talla": ("GES", "L1", "ENROLLED", ENTRY),
     "junior.tchamba": ("GL", "L3", "APPROVED", []), "franck.mvondo": ("GL", "L3", "SUBMITTED", []),
     "linda.ekani": ("GES", "L1", "SUBMITTED", []), "nadia.essomba": None,
 }
+SERIES = "CDACDCAD"  # séries du Bac des bacheliers, à tour de rôle
 # matière : {étudiant : (contrôle continu, examen ou None)}
 MARKS = {
     "INF301": {"awa.ndiaye": (15, 17), "eric.nkoulou": (12, 13), "mireille.abena": (14, 15), "serge.manga": (8, 9), "grace.ewane": (16, 18)},
@@ -139,6 +143,30 @@ def person(name):
     return " ".join(part.capitalize() for part in name.split("."))
 
 
+def certificate(lines):
+    """Un PDF d'une page, assez vrai pour s'afficher dans l'aperçu de l'administration."""
+    def escape(text):
+        return text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+    text = "BT /F1 13 Tf 72 770 Td 22 TL " + " ".join(f"({escape(line)}) Tj T*" for line in lines) + " ET"
+    stream = text.encode("cp1252")
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+        b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"\nendstream",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+    ]
+    pdf, offsets = bytearray(b"%PDF-1.4\n"), []
+    for number, body in enumerate(objects, 1):
+        offsets.append(len(pdf))
+        pdf += b"%d 0 obj\n" % number + body + b"\nendobj\n"
+    xref = len(pdf)
+    pdf += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1)
+    pdf += b"".join(b"%010d 00000 n \n" % offset for offset in offsets)
+    pdf += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objects) + 1, xref)
+    return base64.b64encode(bytes(pdf)).decode()
+
+
 # Rien n'est créé tant que tous les services ne répondent pas : juste après un démarrage, la passerelle
 # met un moment à les découvrir.
 print("Attente des services…")
@@ -176,6 +204,13 @@ def classroom(field, level):
     return {"fieldId": fields[field], "fieldName": FIELDS[field][1], "levelId": levels[level], "levelCode": level}
 
 
+print("Frais et échéances…")
+# La 1re tranche est déjà échue (un étudiant en retard le montre), la 2e tombe plus tard dans l'année.
+fees = {f["kind"]: f["amount"] for f in ok("GET", "/api/payments/fees", admin)}
+ok("PUT", "/api/payments/fees", admin, {**fees, "dueDates": {
+    "TRANCHE_1": (date.today() - timedelta(days=20)).isoformat(),
+    "TRANCHE_2": (date.today() + timedelta(days=70)).isoformat()}})
+
 print("Matières et calendrier…")
 courses = {c["code"]: c["id"] for c in ok("GET", "/api/courses", admin)}
 for code, title, field, level, semester, credit, teacher, description in COURSES:
@@ -200,31 +235,58 @@ for code, weekday, start, end, room in SLOTS:
     until(f"créneau {code}", lambda: call("POST", "/api/timetable", admin, slot)[0] == 201)
 
 def apply(name):
-    """L'étudiant dépose son dossier avec la classe visée, s'il n'en a pas déjà un."""
+    """Le candidat dépose son dossier (identité, CNI, diplôme et justificatif), s'il n'en a pas déjà un."""
     field, level = STUDENTS[name][:2]
     token = login(email(name))
     for current in ok("GET", "/api/enrollments/mine", token):
         if current["status"] not in ("REJECTED", "CANCELLED"):
             return token, current
-    phone = 690000000 + 1117 * list(STUDENTS).index(name)
+    rank = list(STUDENTS).index(name)
+    first, last = person(name).split(" ", 1)
+    diploma = {"diploma": "BAC", "diplomaSeries": SERIES[rank % len(SERIES)]} if level == "L1" \
+        else {"diploma": "BTS_HND_DUT", "diplomaSeries": None}
+    title = f"Baccalauréat série {diploma['diplomaSeries']}" if level == "L1" else "BTS Informatique de gestion"
+    document = certificate([
+        "Document fictif, créé pour la démonstration de CampusConnect", "", f"Attestation de réussite : {title}",
+        f"Titulaire : {last.upper()} {first}", "Session : juin " + str(date.today().year - 1), "Mention : Assez bien"])
     application = ok("POST", "/api/enrollments", token, {
-        "fullName": person(name), "phone": str(phone), "lastDiploma": "Baccalauréat" if level == "L1" else "Licence 2",
-        **classroom(field, level)})
+        "firstName": first, "lastName": last, "phone": str(690000000 + 1117 * rank), "nationalId": f"CM{110204500 + rank}",
+        **diploma, **classroom(field, level),
+        "document": {"fileName": f"attestation-{name.replace('.', '-')}.pdf", "contentType": "application/pdf", "data": document}})
     return token, application
 
 
-print("Dossiers d'inscription et paiements…")
+def pay(token, application, kinds):
+    """Règle les versements demandés du dossier ; les factures naissent d'événements, on les attend."""
+    def bills():
+        found = {i["kind"]: i for i in ok("GET", "/api/payments/mine", token) if i["enrollmentId"] == application["id"]}
+        return found if all(kind in found for kind in kinds) else None
+    found = until(f"factures {kinds}", bills)
+    for kind in kinds:
+        if found[kind]["status"] == "PENDING":
+            ok("POST", f"/api/payments/{found[kind]['id']}/pay", token, {"method": "MOBILE_MONEY"})
+
+
+def submit(name):
+    """Dépose le dossier et paie les frais d'étude : il arrive chez l'administration."""
+    token, application = apply(name)
+    if application["status"] == "DRAFT":
+        pay(token, application, ["DOSSIER"])
+        until(f"dossier transmis de {name}",
+              lambda: ok("GET", "/api/enrollments/mine", token)[0]["status"] != "DRAFT")
+    return token, ok("GET", "/api/enrollments/mine", token)[0]
+
+
+print("Dossiers de candidature et paiements…")
 for name, plan in STUDENTS.items():
     if plan is None or plan[2] == "SUBMITTED":
         continue
     target, payments = plan[2:]
-    token, application = apply(name)
+    token, application = submit(name)
     if application["status"] == "SUBMITTED":
         ok("POST", f"/api/enrollments/{application['id']}/approve", admin, {})
-    bills = until("factures", lambda: {i["kind"]: i for i in ok("GET", "/api/payments/mine", token)} or None)
-    for kind in payments:
-        if bills[kind]["status"] == "PENDING":
-            ok("POST", f"/api/payments/{bills[kind]['id']}/pay", token, {"method": "MOBILE_MONEY"})
+    if payments:
+        pay(token, application, payments)
     if target == "ENROLLED":
         until(f"inscription de {name}", lambda: ok("GET", "/api/enrollments/mine", token)[0]["status"] == "ENROLLED")
 
@@ -245,9 +307,9 @@ for index, meeting in enumerate(meetings):
                for s in sheet["students"]]
     ok("PUT", f"/api/attendance/sessions/{meeting['sessionId']}", admin, {"records": records})
 
-# Les dossiers à valider arrivent en dernier : ils sont en tête de l'activité de l'administration.
+# Les dossiers à étudier arrivent en dernier : ils sont en tête de l'activité de l'administration.
 for name, plan in STUDENTS.items():
     if plan and plan[2] == "SUBMITTED":
-        apply(name)
+        submit(name)
 
 print(f"Démonstration prête sur {os.getenv('PUBLIC_URL', BASE)} (mot de passe des comptes : {PASSWORD}).")
