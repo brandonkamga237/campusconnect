@@ -64,3 +64,10 @@ contracts/generated/
 
 ### Rapports de tests (e2e, charge) ###
 reports/
+
+### Services Express et FastAPI ###
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
