@@ -24,7 +24,7 @@ import jakarta.servlet.http.HttpServletResponse;
 /**
  * Le service vérifie lui-même le JWT émis par auth-service (HS256, même secret que la gateway),
  * car son port est joignable sans passer par la gateway.
- * Lecture : tout utilisateur connecté. Écriture : rôle ADMIN.
+ * Lecture : tout utilisateur connecté. Écriture : rôle ADMIN. La liste des étudiants (/api/students) : ADMIN.
  */
 @Configuration
 public class SecurityConfig {
@@ -36,6 +36,7 @@ public class SecurityConfig {
 				.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers("/actuator/**", "/error", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+						.requestMatchers("/api/students/**").hasRole("ADMIN")
 						.requestMatchers(HttpMethod.GET, "/api/**").authenticated()
 						.requestMatchers("/api/**").hasRole("ADMIN")
 						.anyRequest().denyAll())

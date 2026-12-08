@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 USE_POSTGRES = os.environ.get("AUTH_TEST_POSTGRES") == "1"
 
-os.environ.update(AUTH_SKIP_CONFIG_SERVER="1", AUTH_REQUIRE_VERIFIED_EMAIL="true")
+os.environ.update(AUTH_SKIP_CONFIG_SERVER="1", AUTH_REQUIRE_VERIFIED_EMAIL="true", RABBITMQ_ENABLED="false")
 
 if USE_POSTGRES:
     from testcontainers.community.postgres import PostgresContainer
@@ -26,7 +26,7 @@ import numpy as np  # noqa: E402
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app import face, mailer  # noqa: E402
+from app import events, face, mailer  # noqa: E402
 from app.db import Base, SessionLocal, engine  # noqa: E402
 from app.errors import ApiError  # noqa: E402
 from app.main import create_app  # noqa: E402
@@ -129,6 +129,14 @@ def _db(request):
 @pytest.fixture(autouse=True)
 def fake_face(monkeypatch):
     monkeypatch.setattr(face, "_engine", FakeFaceEngine())
+
+
+@pytest.fixture
+def published(monkeypatch):
+    """Les événements que le service publierait sur RabbitMQ (aucun courtier en test)."""
+    sent = []
+    monkeypatch.setattr(events, "publish", sent.append)
+    return sent
 
 
 @pytest.fixture

@@ -17,6 +17,12 @@ LOGINS = Counter(
     ["method", "outcome"],
 )
 
+EVENTS = Counter(
+    "auth_events_published_total",
+    "Événements publiés sur RabbitMQ, par type et résultat (published ou failed)",
+    ["event", "outcome"],
+)
+
 _SKIPPED = {"/metrics", "/actuator/health"}
 
 
@@ -43,3 +49,7 @@ def install(app: FastAPI) -> None:
 
 def login_attempt(method: str, success: bool, reason: str | None) -> None:
     LOGINS.labels(method, "success" if success else (reason or "failure")).inc()
+
+
+def event_published(event: str, ok: bool) -> None:
+    EVENTS.labels(event, "published" if ok else "failed").inc()

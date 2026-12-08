@@ -2,8 +2,9 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, BackgroundTasks, Query, status
 
+from app import events
 from app.deps import AdminUser, DbSession
 from app.models import Role, UserStatus
 from app.schemas import CreateUserRequest, Page, UpdateUserRequest, UserResponse
@@ -26,9 +27,11 @@ def list_users(
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=UserResponse)
-def create_user(body: CreateUserRequest, _: AdminUser, db: DbSession):
+def create_user(body: CreateUserRequest, _: AdminUser, db: DbSession, background: BackgroundTasks):
     """Crée un compte déjà vérifié (enseignants, administrateurs…)."""
-    return user_service.admin_create_user(db, body.email, body.password, body.roles)
+    user = user_service.admin_create_user(db, body.email, body.password, body.roles)
+    background.add_task(events.publish, events.user_event(events.USER_REGISTERED, user))
+    return user
 
 
 @router.get("/{user_id}", response_model=UserResponse)
@@ -37,6 +40,10 @@ def get_user(user_id: uuid.UUID, _: AdminUser, db: DbSession):
 
 
 @router.patch("/{user_id}", response_model=UserResponse)
-def update_user(user_id: uuid.UUID, body: UpdateUserRequest, admin: AdminUser, db: DbSession):
+def update_user(
+    user_id: uuid.UUID, body: UpdateUserRequest, admin: AdminUser, db: DbSession, background: BackgroundTasks
+):
     """Change le statut et/ou les rôles. Passer à ACTIVE lève aussi un verrouillage temporaire."""
-    return user_service.update_user(db, admin, user_id, body.status, body.roles)
+    user = user_service.update_user(db, admin, user_id, body.status, body.roles)
+    background.add_task(events.publish, events.user_event(events.USER_UPDATED, user))
+    return user

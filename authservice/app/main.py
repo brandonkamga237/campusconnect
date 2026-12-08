@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app import errors, eureka, face, metrics
+from app import errors, eureka, events, face, metrics
 from app.config import APP_NAME, settings
 from app.db import SessionLocal
 from app.routers import auth, me, users
@@ -25,6 +25,7 @@ async def lifespan(_: FastAPI):
     await eureka.register()
     yield
     await eureka.unregister()
+    events.shutdown()
 
 
 def create_app(use_lifespan: bool = True) -> FastAPI:
