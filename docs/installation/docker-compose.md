@@ -1,0 +1,48 @@
+# Tout avec Docker Compose
+
+## Démarrer
+
+```bash
+docker compose up -d --build
+```
+
+Le premier lancement télécharge images et dépendances : comptez plusieurs minutes. Les suivants sont rapides.
+
+```bash
+docker compose ps                    # état ; tout doit devenir "healthy" ou "running"
+./scripts/campus-flow.py             # vérifie que tous les services communiquent
+```
+
+## Adresses
+
+| Adresse | Contenu |
+|---|---|
+| http://localhost:3000 | application web |
+| http://localhost:8080 | gateway (API) |
+| http://localhost:8761 | Eureka : services enregistrés |
+| http://localhost:15672 | RabbitMQ (`campus` / `campus`) |
+| http://localhost:8025 | Mailpit : emails envoyés |
+
+Compte : `admin@campusconnect.dev` / `Admin123!`.
+
+## Ce qui démarre
+
+`config-server` puis `discovery-server` d'abord ; les autres attendent qu'ils soient prêts, ainsi que leur base et RabbitMQ. La gateway peut mettre environ 30 secondes de plus à découvrir un service qui vient de s'enregistrer.
+
+## Au quotidien
+
+```bash
+docker compose logs -f enrollment-service     # suivre un service
+docker compose up -d --build course-service   # reconstruire un service après modification
+docker compose stop                           # arrêter en gardant les données
+docker compose down                           # supprimer les conteneurs, garder les données
+docker compose down -v                        # tout effacer, données comprises
+```
+
+## Démarrer seulement une partie
+
+Compose démarre aussi les dépendances du service demandé :
+
+```bash
+docker compose up -d frontend auth-service student-service course-service
+```
