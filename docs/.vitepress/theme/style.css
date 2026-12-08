@@ -1,0 +1,30 @@
+/* Couleurs de l'application. */
+:root {
+  --vp-c-brand-1: #0f6b57;
+  --vp-c-brand-2: #12806a;
+  --vp-c-brand-3: #0f6b57;
+  --vp-c-brand-soft: rgba(20, 145, 122, 0.14);
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #0f6b57, #1db295);
+}
+.dark {
+  --vp-c-brand-1: #45c9ac;
+  --vp-c-brand-2: #2bb094;
+  --vp-c-brand-3: #14796a;
+}
+.vp-doc img[src$='.png'] { width: 100%; margin: 1.5rem 0; border-radius: 16px; cursor: zoom-in; }
+.VPFeature { border-radius: 16px; transition: transform 0.2s, border-color 0.2s; }
+.VPFeature:hover { transform: translateY(-4px); border-color: var(--vp-c-brand-1); }
+
+/* Le site a son propre menu : la navigation écrite pour GitHub est masquée. */
+.nav-md { display: none; }
+
+/* Plus de place pour les grands diagrammes. */
+@media (min-width: 960px) {
+  .VPDoc.has-aside .content-container { max-width: 900px !important; }
+  .VPDoc .container .content { max-width: 980px; }
+}
+:root { --vp-layout-max-width: 1600px; }
+.medium-zoom-overlay, .medium-zoom-image--opened { z-index: 100; }
+.VPHero .image-src { max-width: 560px; max-height: none; width: 100%; border-radius: 14px; box-shadow: 0 24px 60px rgba(7, 51, 42, 0.28); }
+.VPHero .image-bg { display: none; }
