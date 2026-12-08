@@ -29,3 +29,29 @@ export const initials = (email: string) => displayName(email).split(' ').slice(0
 export const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 /** 0 = lundi, comme dans l'emploi du temps. */
 export const todayIndex = () => (new Date().getDay() + 6) % 7;
+
+// Les jours du calendrier sont des dates locales « AAAA-MM-JJ », sans fuseau.
+export function isoDay(value: Date = new Date()): string {
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${value.getFullYear()}-${two(value.getMonth() + 1)}-${two(value.getDate())}`;
+}
+export const parseDay = (day: string) => new Date(`${day}T12:00:00`);
+export function addDays(day: string, count: number): string {
+  const value = parseDay(day);
+  value.setDate(value.getDate() + count);
+  return isoDay(value);
+}
+export const mondayOf = (day: string) => addDays(day, -((parseDay(day).getDay() + 6) % 7));
+
+const longDay = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const shortDay = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
+export const formatLongDay = (day: string) => longDay.format(parseDay(day));
+export const formatShortDay = (day: string) => shortDay.format(parseDay(day));
+
+/** Dates habituelles d'un semestre de l'année universitaire en cours (modifiables à la planification). */
+export function semesterDates(semester: 1 | 2, now = new Date()): { startsOn: string; endsOn: string } {
+  const year = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
+  return semester === 1
+    ? { startsOn: `${year}-10-05`, endsOn: `${year + 1}-01-29` }
+    : { startsOn: `${year + 1}-02-15`, endsOn: `${year + 1}-06-25` };
+}

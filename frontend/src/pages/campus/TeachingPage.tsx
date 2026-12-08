@@ -1,108 +1,119 @@
 import { useState } from 'react';
-import { attendanceApi, coursesApi, gradesApi } from '../../api/campus';
+import { useSearchParams } from 'react-router';
+import { attendanceApi, coursesApi, gradesApi, type History, type Person, type Scores } from '../../api/campus';
 import { useAuth } from '../../auth/useAuth';
-import { Button, EmptyState, ErrorAlert, Loading, PageHeader, useToast } from '../../ui';
-import { displayName } from '../../ui/format';
+import { Button, EmptyState, ErrorAlert, Loading, Modal, PageHeader, useToast } from '../../ui';
+import { formatLongDay } from '../../ui/format';
 import { useAction, useQuery, useTitle } from '../../ui/hooks';
 import { Table } from './shared';
 
-const today = () => new Date().toISOString().slice(0, 10);
+type Row = Person & Scores & History;
 
+/** Une matière, sa classe, et le suivi de chaque étudiant : notes et assiduité. */
 export function TeachingPage() {
-  useTitle('Notes et présences');
   const { isAdmin } = useAuth();
-  const courses = useQuery('taught', () => coursesApi.list(!isAdmin));
-  const [courseId, setCourseId] = useState('');
-  const [tab, setTab] = useState<'grades' | 'attendance'>('grades');
-  const selected = courseId || courses.data?.[0]?.id || '';
+  const title = isAdmin ? 'Classes et notes' : 'Mes classes';
+  useTitle(title);
+  const [params, setParams] = useSearchParams();
+  const courses = useQuery('taught', () => coursesApi.list({ mine: !isAdmin }));
+  const selected = courses.data?.find((c) => c.id === params.get('matiere')) ?? courses.data?.[0];
 
   return (
     <>
-      <PageHeader title="Notes et présences">Choisissez un cours, puis saisissez les notes ou faites l’appel.</PageHeader>
+      <PageHeader title={title}>Contrôle continu sur 30 %, examen sur 70 %. La note finale se calcule seule.</PageHeader>
       <ErrorAlert error={courses.error} onRetry={courses.reload} />
-      {courses.data?.length === 0 && <EmptyState title="Aucun cours ne vous est assigné" />}
+      {!courses.data && !courses.error && <Loading />}
+      {courses.data?.length === 0 && <EmptyState title="Aucune matière ne vous est confiée" />}
       {selected && (
         <>
           <div className="toolbar">
-            <select aria-label="Cours" value={selected} onChange={(e) => setCourseId(e.target.value)}>
-              {courses.data?.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}
+            <select aria-label="Matière" value={selected.id} onChange={(e) => setParams({ matiere: e.target.value })}>
+              {courses.data?.map((c) => <option key={c.id} value={c.id}>{c.fieldName} {c.levelCode} · {c.title}</option>)}
             </select>
-            <div className="segmented">
-              <button type="button" aria-pressed={tab === 'grades'} onClick={() => setTab('grades')}>Notes</button>
-              <button type="button" aria-pressed={tab === 'attendance'} onClick={() => setTab('attendance')}>Appel</button>
-            </div>
+            <p className="muted">Semestre {selected.semester} · {selected.credits} crédits</p>
           </div>
-          {tab === 'grades' ? <Grades key={selected} courseId={selected} /> : <RollCall key={selected} courseId={selected} />}
+          <ClassList key={selected.id} courseId={selected.id} />
         </>
       )}
     </>
   );
 }
 
-const nobody = <EmptyState title="Aucun étudiant confirmé">Les étudiants apparaissent dès que leur inscription est confirmée.</EmptyState>;
-
-function Grades({ courseId }: { courseId: string }) {
-  const { data, error, reload } = useQuery(courseId, () => gradesApi.ofCourse(courseId));
-  const [scores, setScores] = useState<Record<string, string>>({});
+function ClassList({ courseId }: { courseId: string }) {
+  const { data, error, reload } = useQuery(`class:${courseId}`, async () => {
+    const [marks, attendance] = await Promise.all([gradesApi.ofCourse(courseId), attendanceApi.ofCourse(courseId)]);
+    const history = new Map(attendance.map((a) => [a.studentId, a]));
+    return marks.map((m): Row => ({ sessions: 0, present: 0, absences: [], ...history.get(m.studentId), ...m }));
+  });
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [viewing, setViewing] = useState<Row | null>(null);
   const action = useAction();
   const toast = useToast();
-  const publish = (studentId: string) => action.run(async () => {
-    await gradesApi.publish(courseId, studentId, Number(scores[studentId]));
-    toast('Note publiée.');
+
+  const field = (row: Row, key: 'ca' | 'exam') => drafts[`${row.studentId}:${key}`] ?? String(row[key] ?? '');
+  const changed = Object.keys(drafts).length > 0;
+  const save = () => action.run(async () => {
+    for (const row of data!) {
+      const marks: { ca?: number; exam?: number } = {};
+      for (const key of ['ca', 'exam'] as const) {
+        const draft = drafts[`${row.studentId}:${key}`];
+        if (draft !== undefined && draft !== '') marks[key] = Number(draft);
+      }
+      if (Object.keys(marks).length) await gradesApi.publish(courseId, row.studentId, marks);
+    }
+    toast('Notes publiées aux étudiants.');
+    setDrafts({});
     reload();
   });
+  const input = (row: Row, key: 'ca' | 'exam', label: string) => (
+    <input type="number" className="mark" min={0} max={20} step={0.25} aria-label={`${label} de ${row.studentName}`}
+      value={field(row, key)} onChange={(e) => setDrafts({ ...drafts, [`${row.studentId}:${key}`]: e.target.value })} />
+  );
+
   return (
     <>
       <ErrorAlert error={error ?? action.error} onRetry={reload} />
       {!data && !error && <Loading />}
-      {data?.length === 0 && nobody}
+      {data?.length === 0 && <EmptyState title="Aucun étudiant inscrit">Les étudiants apparaissent dès que leur inscription est confirmée.</EmptyState>}
       {data && data.length > 0 && (
-        <Table head={['Étudiant', 'Note sur 20', '']}>
-          {data.map((s) => (
-            <tr key={s.studentId}>
-              <td><strong>{displayName(s.studentEmail)}</strong><br /><small className="muted">{s.studentEmail}</small></td>
-              <td><input type="number" min={0} max={20} step={0.25} aria-label={`Note de ${s.studentEmail}`}
-                value={scores[s.studentId] ?? s.score ?? ''} onChange={(e) => setScores({ ...scores, [s.studentId]: e.target.value })} /></td>
-              <td className="row-actions"><Button variant="secondary" disabled={!scores[s.studentId]} busy={action.busy} onClick={() => void publish(s.studentId)}>Publier</Button></td>
-            </tr>
-          ))}
-        </Table>
+        <>
+          <Table head={['Étudiant', 'Contrôle continu', 'Examen', 'Note finale', 'Présences', '']}>
+            {data.map((row) => (
+              <tr key={row.studentId}>
+                <td><strong>{row.studentName}</strong><br /><small className="muted">{row.studentEmail}</small></td>
+                <td>{input(row, 'ca', 'Contrôle continu')}</td>
+                <td>{input(row, 'exam', 'Examen')}</td>
+                <td className={row.final !== null && row.final < 10 ? 'fail' : undefined}><strong>{row.final?.toLocaleString('fr-FR') ?? '—'}</strong></td>
+                <td className="nowrap">{row.sessions ? `${row.present} / ${row.sessions}` : '—'}</td>
+                <td className="row-actions"><Button variant="ghost" onClick={() => setViewing(row)}>Suivi</Button></td>
+              </tr>
+            ))}
+          </Table>
+          <div className="roll-bar">
+            <p>{data.length} étudiants</p>
+            <Button disabled={!changed} busy={action.busy} onClick={() => void save()}>Publier les notes saisies</Button>
+          </div>
+        </>
       )}
+      {viewing && <StudentModal student={viewing} onClose={() => setViewing(null)} />}
     </>
   );
 }
 
-function RollCall({ courseId }: { courseId: string }) {
-  const [day, setDay] = useState(today());
-  const { data, error, reload } = useQuery(`${courseId}:${day}`, () => attendanceApi.sheet(courseId, day));
-  const [absent, setAbsent] = useState<Record<string, boolean>>({});
-  const action = useAction();
-  const toast = useToast();
-  const isAbsent = (s: { studentId: string; present: boolean | null }) => absent[s.studentId] ?? s.present === false;
-  const save = () => action.run(async () => {
-    await attendanceApi.save(courseId, day, data!.map((s) => ({ studentId: s.studentId, present: !isAbsent(s) })));
-    toast('Appel enregistré.');
-    reload();
-  });
+function StudentModal({ student, onClose }: { student: Row; onClose: () => void }) {
   return (
-    <>
-      <div className="toolbar">
-        <input type="date" aria-label="Date de l’appel" value={day} max={today()} onChange={(e) => { setDay(e.target.value); setAbsent({}); }} />
-        <Button disabled={!data?.length} busy={action.busy} onClick={() => void save()}>Enregistrer l’appel</Button>
+    <Modal title={student.studentName} onClose={onClose}>
+      <div className="modal-body">
+        <p className="muted">{student.studentEmail}</p>
+        <dl className="role-counts">
+          <div><dt>Contrôle continu</dt><dd>{student.ca ?? '—'}</dd></div>
+          <div><dt>Examen</dt><dd>{student.exam ?? '—'}</dd></div>
+          <div><dt>Note finale</dt><dd>{student.final ?? '—'}</dd></div>
+        </dl>
+        <h3>Assiduité</h3>
+        <p>{student.sessions ? `Présent à ${student.present} séances sur ${student.sessions}.` : 'Aucun appel enregistré.'}</p>
+        {student.absences.length > 0 && <ul>{student.absences.map((day) => <li key={day}>Absent le {formatLongDay(day)}</li>)}</ul>}
       </div>
-      <ErrorAlert error={error ?? action.error} onRetry={reload} />
-      {!data && !error && <Loading />}
-      {data?.length === 0 && nobody}
-      {data && data.length > 0 && (
-        <Table head={['Étudiant', 'Absent']}>
-          {data.map((s) => (
-            <tr key={s.studentId}>
-              <td><strong>{displayName(s.studentEmail)}</strong><br /><small className="muted">{s.studentEmail}</small></td>
-              <td><input type="checkbox" aria-label={`${s.studentEmail} absent`} checked={isAbsent(s)} onChange={(e) => setAbsent({ ...absent, [s.studentId]: e.target.checked })} /></td>
-            </tr>
-          ))}
-        </Table>
-      )}
-    </>
+    </Modal>
   );
 }

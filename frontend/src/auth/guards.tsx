@@ -22,14 +22,14 @@ export function RequireAuth() {
   return <Outlet />;
 }
 
-/** Emploi du temps et résultats n'ont de sens qu'une fois inscrit. */
+/** Matières, emploi du temps et résultats n'ont de sens qu'une fois inscrit. */
 export function RequireEnrolled() {
   const space = useSpace();
   if (space === 'loading') return <Loading />;
   if (space !== 'candidate') return <Outlet />;
   return (
     <EmptyState title="Accessible après votre inscription">
-      Choisissez un cours et réglez les frais : cette page s’ouvrira aussitôt. <Link to="/">Voir mes étapes</Link>
+      Cette page s’ouvre dès que votre inscription est confirmée. <Link to="/">Voir mes étapes</Link>
     </EmptyState>
   );
 }
@@ -38,4 +38,10 @@ export function RequireEnrolled() {
 export function RequireRole({ role }: { role: Role }) {
   const { hasRole } = useAuth();
   return hasRole(role) ? <Outlet /> : <ForbiddenPage />;
+}
+
+/** Appel et notes : enseignants et administration. */
+export function RequireStaff() {
+  const { hasRole } = useAuth();
+  return hasRole('LECTURER') || hasRole('ADMIN') ? <Outlet /> : <ForbiddenPage />;
 }

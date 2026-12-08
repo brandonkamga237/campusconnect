@@ -23,23 +23,23 @@ function Phone({ src, alt }: { src: string; alt: string }) {
 }
 
 const SEMESTER = [
-  { when: 'La rentrée', title: 'Créez votre compte, choisissez vos cours', image: 'cours', alt: 'Catalogue des cours avec les places restantes',
-    text: 'Chaque cours montre son enseignant, ses frais et les places encore libres. Vous savez où vous mettez les pieds avant de vous engager.' },
-  { when: 'Dans la minute', title: 'Réglez, la place est à vous', image: 'inscriptions', alt: 'Inscriptions et factures d’un étudiant',
-    text: 'La facture est prête aussitôt. Payez par Mobile Money ou par carte : votre place est confirmée et le campus s’ouvre à vous, sans guichet ni reçu à rapporter.' },
-  { when: 'Chaque semaine', title: 'Ne cherchez plus votre salle', image: 'emploi', alt: 'Emploi du temps hebdomadaire',
-    text: 'Vos séances tiennent sur une seule semaine lisible : le jour, l’heure, la salle. Seuls vos cours confirmés y figurent.' },
-  { when: 'En fin de parcours', title: 'Vos résultats, sans attendre', image: 'resultats', alt: 'Notes et assiduité par cours',
-    text: 'La note apparaît dès que l’enseignant la publie, avec votre assiduité. Une absence vous est signalée le jour même.' },
+  { when: 'Avant la rentrée', title: 'Déposez votre dossier en ligne', image: 'candidat', alt: 'Les étapes d’une inscription',
+    text: 'Créez votre compte, choisissez votre filière et votre niveau, envoyez le dossier. Vous suivez chaque étape jusqu’à la réponse de l’administration, sans vous déplacer.' },
+  { when: 'Dossier accepté', title: 'Réglez, le campus s’ouvre', image: 'paiements', alt: 'Frais d’inscription et tranches de la pension',
+    text: 'Les frais d’inscription et la première tranche vous ouvrent tout : matières, emploi du temps, notes. La seconde tranche se règle plus tard.' },
+  { when: 'Chaque semaine', title: 'Ne cherchez plus votre salle', image: 'emploi', alt: 'Emploi du temps de la semaine',
+    text: 'Les cours de votre classe sont au calendrier, avec leur date, leur heure et leur salle. Une séance annulée se voit tout de suite.' },
+  { when: 'Fin de semestre', title: 'Vos résultats, sans attendre', image: 'resultats', alt: 'Relevé de notes par semestre',
+    text: 'Contrôle continu, examen, crédits validés et assiduité : votre relevé se remplit dès que les enseignants publient.' },
 ];
 
 const ROLES = [
   { key: 'etudiant', name: 'Étudiant', image: 'accueil', title: 'Tout ce qui vous attend, en arrivant',
-    points: ['La prochaine séance et sa salle', 'Ce qu’il reste à payer', 'Les dernières notes publiées'] },
+    points: ['La prochaine séance et sa salle', 'Les matières de votre classe', 'Ce qu’il reste à payer et les dernières notes'] },
   { key: 'enseignant', name: 'Enseignant', image: 'enseignant', title: 'Vos classes, sans feuilles volantes',
-    points: ['Un compte ouvert par l’administration, un espace à part', 'La liste à jour des inscrits', 'L’appel en quelques clics', 'Les notes publiées aux étudiants concernés'] },
+    points: ['Un compte ouvert par l’administration, un espace à part', 'L’appel de la séance du jour en quelques clics', 'La liste de chaque classe et le suivi de chaque étudiant', 'Les notes publiées aux étudiants concernés'] },
   { key: 'administration', name: 'Administration', image: 'admin', title: 'Le campus d’un seul regard',
-    points: ['Le remplissage de chaque cours', 'Les encaissements et les paiements en attente', 'Les facultés, filières et comptes au même endroit'] },
+    points: ['Les dossiers à valider', 'Les encaissements, tranche par tranche', 'Les filières, les matières, les enseignants et le calendrier'] },
 ];
 
 export function LandingPage() {
@@ -67,7 +67,7 @@ export function LandingPage() {
             <h1>Votre place<br />est ici.</h1>
             <p>Inscription, frais, emploi du temps, notes : toute votre année universitaire tient dans un seul compte.</p>
             <div className="landing-cta">
-              <Link to="/register" className="btn btn-sun btn-lg">Créer mon compte étudiant<ArrowRight aria-hidden="true" /></Link>
+              <Link to="/register" className="btn btn-sun btn-lg">Créer mon compte<ArrowRight aria-hidden="true" /></Link>
               <Link to="/login" className="landing-signin">J’ai déjà un compte</Link>
             </div>
           </div>
