@@ -1,72 +1,97 @@
-/* Page d'accueil publique : la nuit de l'amphithéâtre, les places qui s'allument. */
-.landing { background: var(--night); color: var(--on-night); }
-.landing h1, .landing h2, .landing h3 { color: inherit; }
+/* Le site public de l'université : clair, institutionnel, les photos au premier plan. */
 .btn-sun { background: var(--sun); color: #231600; }
 .btn-sun:hover { background: #ffc359; }
 .btn-lg { min-height: 3.4rem; padding: 0.8rem 1.6rem; font-size: 1.05rem; }
-.landing .btn-sun { color: #231600; text-decoration: none; }
 
-.landing-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 80rem; margin: 0 auto; padding: 1.3rem clamp(1.2rem, 4vw, 3rem); }
-.landing-nav a { color: var(--on-night); text-decoration: none; }
-.landing-signin { font-weight: 600; text-underline-offset: 4px; }
-.landing-signin:hover { text-decoration: underline !important; }
+.uni { background: var(--surface); }
+.uni section[id] { scroll-margin-top: 1rem; }
+.uni .btn { text-decoration: none; }
+.uni .btn-sun { color: #231600; }
+.uni .btn-primary { color: #fff; }
 
-.landing-hero { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: 3rem; max-width: 80rem; margin: 0 auto; padding: clamp(2rem, 5vw, 4.5rem) clamp(1.2rem, 4vw, 3rem) clamp(4rem, 7vw, 6rem); }
-.landing-amphi { position: absolute; top: 0; right: -18rem; width: 56rem; color: #1d4a41; -webkit-mask-image: linear-gradient(90deg, transparent 8%, #000 55%); mask-image: linear-gradient(90deg, transparent 8%, #000 55%); }
-.landing-pitch { position: relative; display: grid; justify-items: start; gap: 1.8rem; }
-.landing-pitch h1 { font-size: clamp(2.8rem, 7vw, 6rem); line-height: 0.98; letter-spacing: -0.045em; font-weight: 750; }
-.landing-pitch em { font-style: normal; color: var(--sun); }
-.landing-pitch p { max-width: 32rem; font-size: clamp(1.1rem, 1.6vw, 1.35rem); color: var(--on-night-soft); }
-.phone { position: relative; justify-self: center; width: min(19rem, 100%); margin: 0; padding: 10px; border-radius: 40px; background: #05140f; box-shadow: 0 40px 70px -20px rgb(0 0 0 / 0.65), 0 0 0 1px #2f5c52; }
-.phone img { display: block; width: 100%; height: auto; border-radius: 31px; }
+.uni-brand { display: flex; align-items: center; gap: 0.8rem; }
+.uni-brand > span { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 50% 50% 12px 12px; background: var(--night); color: var(--sun); font: 750 1.05rem/1 var(--display); }
+.uni-brand strong { display: grid; font: 700 1.12rem/1.2 var(--display); color: var(--ink); }
+.uni-brand small { font: 500 0.8rem/1.4 var(--body); color: var(--ink-soft); }
 
-.landing-pains, .landing-gains, .landing-steps, .landing-faq { padding: clamp(4rem, 8vw, 7rem) clamp(1.2rem, 4vw, 3rem); }
-.landing-pains h2, .landing-gains h2, .landing-steps h2, .landing-faq h2 { max-width: 74rem; margin: 0 auto 3rem; font-size: clamp(2rem, 4.2vw, 3.2rem); letter-spacing: -0.03em; }
+.uni-nav { display: flex; align-items: center; gap: 1.5rem; padding: 1rem clamp(1.2rem, 4vw, 3rem); }
+.uni-nav > a { text-decoration: none; }
+.uni-nav nav { display: flex; gap: 1.8rem; margin-left: auto; }
+.uni-nav nav a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.uni-nav nav a:hover { color: var(--brand); text-decoration: underline; }
+.uni-signin { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--line-strong); border-radius: var(--radius); color: var(--ink); font-weight: 600; white-space: nowrap; }
+.uni-signin:hover { border-color: var(--brand); color: var(--brand); }
+.uni-signin svg { width: 1.1rem; height: 1.1rem; }
 
-/* à gauche ce qui agace, à droite ce qui le remplace */
-.landing-pains, .landing-steps { background: var(--page); color: var(--ink); }
-.landing-pains ul { max-width: 74rem; margin: 0 auto; }
-.landing-pains li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(1rem, 4vw, 3.5rem); padding: 2.2rem 0; border-top: 1px solid var(--line-strong); }
-.landing-pains h3 { font-size: clamp(1.5rem, 2.8vw, 2.3rem); letter-spacing: -0.025em; color: var(--ink-soft) !important; }
-.landing-pains li > svg { width: 2rem; height: 2rem; color: #d98f0a; }
-.landing-pains p { font-size: clamp(1.1rem, 1.6vw, 1.3rem); font-weight: 600; }
+/* la photo porte la page ; le voile garde le texte lisible */
+.uni-hero { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: min(40rem, 78vh); padding: clamp(2rem, 6vw, 5rem) clamp(1.2rem, 4vw, 3rem); }
+.uni-hero > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+.uni-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(9 32 28 / 0.92) 18%, rgb(9 32 28 / 0.55) 48%, rgb(9 32 28 / 0) 78%); }
+.uni-hero > div { display: grid; gap: 1.4rem; max-width: 40rem; color: #fff; }
+.uni-hero h1 { color: #fff; font-size: clamp(2.5rem, 5.6vw, 4.6rem); line-height: 1.02; letter-spacing: -0.04em; font-weight: 750; }
+.uni-hero p { font-size: clamp(1.1rem, 1.6vw, 1.3rem); }
+.uni-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 0.6rem; }
+.uni-btn-light { background: #fff; color: var(--ink) !important; }
+.uni-btn-light:hover { background: var(--page); }
 
-.landing-gains ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; max-width: 74rem; margin: 0 auto; }
-.landing-gains li { display: flex; flex-direction: column; gap: 0.7rem; padding: 2rem; border-radius: 24px; background: var(--night-2); }
-.landing-gains li:first-child { grid-row: span 2; }
-.landing-gains h3 { font-size: clamp(1.4rem, 2.2vw, 1.9rem); letter-spacing: -0.02em; }
-.landing-gains p { margin-bottom: 0.8rem; color: var(--on-night-soft); font-size: 1.05rem; }
-.landing-gains img { width: min(22rem, 100%); height: auto; margin: auto; border-radius: 16px; filter: drop-shadow(0 24px 30px rgb(0 0 0 / 0.4)); }
+.uni-section { max-width: 80rem; margin: 0 auto; padding: clamp(3.5rem, 7vw, 6.5rem) clamp(1.2rem, 4vw, 3rem) 0; }
+.uni h2 { font-size: clamp(1.9rem, 3.6vw, 2.9rem); letter-spacing: -0.03em; }
+.uni-lead { max-width: 38rem; margin-top: 0.8rem; color: var(--ink-soft); font-size: 1.15rem; }
 
-.landing-steps ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; max-width: 74rem; margin: 0 auto; counter-reset: etape; }
-.landing-steps li { counter-increment: etape; padding-top: 1.4rem; border-top: 4px solid var(--brand); }
-.landing-steps li::before { content: counter(etape); display: block; margin-bottom: 0.8rem; font: 750 3.6rem/1 var(--display); color: var(--brand); }
-.landing-steps h3 { margin-bottom: 0.5rem; font-size: 1.5rem; }
-.landing-steps p { color: var(--ink-soft); font-size: 1.05rem; }
+.uni-faculty { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2rem; margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+.uni-faculty > h3 { font-size: 1.25rem; color: var(--brand); }
+.uni-faculty ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.2rem; }
+.uni-faculty li { display: flex; flex-direction: column; gap: 0.6rem; padding: 1.6rem; border-radius: var(--radius-lg); background: var(--page); }
+.uni-degrees { font-size: 0.85rem; font-weight: 700; color: var(--sun-ink); }
+.uni-faculty h4 { margin: 0; font: 700 1.45rem/1.2 var(--display); letter-spacing: -0.02em; }
+.uni-subjects { color: var(--ink-soft); font-size: 0.95rem; }
+.uni-faculty li > a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; margin-top: auto; font-weight: 700; }
+.uni-faculty li > a svg { width: 1.1rem; height: 1.1rem; }
 
-.landing-faq > div { max-width: 74rem; margin: 0 auto; }
-.landing-faq details { border-top: 1px solid #2a5a50; }
-.landing-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 4.5rem; padding: 1rem 0; cursor: pointer; list-style: none; font: 600 clamp(1.1rem, 1.8vw, 1.35rem)/1.35 var(--display); }
-.landing-faq summary::-webkit-details-marker { display: none; }
-.landing-faq summary svg { flex: none; width: 1.5rem; height: 1.5rem; color: var(--sun); transition: transform 0.2s; }
-.landing-faq details[open] summary svg { transform: rotate(45deg); }
-.landing-faq details p { max-width: 44rem; padding-bottom: 1.4rem; color: var(--on-night-soft); font-size: 1.05rem; }
+.uni-why { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: clamp(3.5rem, 7vw, 6.5rem); background: var(--night); color: var(--on-night); }
+.uni-why > img { width: 100%; height: 100%; min-height: 20rem; object-fit: cover; }
+.uni-why > div { max-width: 40rem; padding: clamp(3rem, 6vw, 5rem) clamp(1.2rem, 4vw, 4rem); }
+.uni-why h2 { color: #fff; }
+.uni-why dl { display: grid; margin-top: 2rem; }
+.uni-why dl div { padding: 1.3rem 0; border-top: 1px solid #2a5a50; }
+.uni-why dt { font: 650 1.25rem/1.3 var(--display); color: var(--sun); }
+.uni-why dd { margin-top: 0.3rem; color: var(--on-night-soft); }
 
-.landing-end { display: grid; justify-items: center; gap: 1.8rem; padding: 3rem 1.5rem 6rem; text-align: center; border-top: 1px solid #1d4a41; }
-.landing-end-seats { width: min(34rem, 100%); color: #2a5a50; }
-.landing-end h2 { font-size: clamp(2.2rem, 5vw, 4rem); letter-spacing: -0.035em; }
-.landing-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.5rem; padding: 2rem clamp(1.2rem, 4vw, 3rem); border-top: 1px solid #1d4a41; color: var(--on-night-soft); }
-.landing-footer nav { display: flex; gap: 1.5rem; margin-left: auto; }
-.landing-footer a { color: var(--on-night); }
+.uni-gallery { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.2rem; margin-top: 2rem; }
+.uni-gallery img { width: 100%; height: 26rem; object-fit: cover; border-radius: var(--radius-lg); }
 
-@media (max-width: 860px) {
-  .landing-hero { grid-template-columns: minmax(0, 1fr); }
-  .landing-amphi { width: 34rem; right: -17rem; top: -1rem; opacity: 0.35; }
-  .phone { width: min(16rem, 80%); }
-  .landing-pains li { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
-  .landing-pains li > svg { transform: rotate(90deg); width: 1.5rem; height: 1.5rem; }
-  .landing-gains ul, .landing-steps ol { grid-template-columns: minmax(0, 1fr); }
-  .landing-gains li:first-child { grid-row: auto; }
-  .landing-footer nav { margin-left: 0; }
+.uni-admission ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin: 2.5rem 0; counter-reset: etape; }
+.uni-admission li { counter-increment: etape; padding-top: 1.2rem; border-top: 4px solid var(--brand); }
+.uni-admission li::before { content: counter(etape); display: block; margin-bottom: 0.4rem; font: 750 2.6rem/1 var(--display); color: var(--brand); }
+.uni-admission h3 { margin-bottom: 0.4rem; font-size: 1.25rem; }
+.uni-admission p { color: var(--ink-soft); }
+
+/* l'accès à la plateforme : présent, mais discret */
+.uni-services { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 3rem; max-width: 74rem; margin: clamp(3.5rem, 7vw, 6.5rem) auto; padding: 1.8rem 2rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--page); }
+.uni .uni-services h2 { font-size: 1.35rem; letter-spacing: -0.01em; }
+.uni-services p { color: var(--ink-soft); }
+.uni-services ul { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.uni-services a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-weight: 600; text-decoration: none; }
+.uni-services a:hover { border-color: var(--brand); }
+.uni-services svg { width: 1.1rem; height: 1.1rem; color: var(--brand); }
+
+.uni-footer { display: grid; gap: 1.2rem; padding: 2.5rem clamp(1.2rem, 4vw, 3rem); border-top: 1px solid var(--line); background: var(--page); color: var(--ink-soft); font-size: 0.9rem; }
+.uni-footer nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1.8rem; font-size: 1rem; }
+.uni-footer nav a { color: var(--ink); font-weight: 600; }
+
+@media (max-width: 960px) {
+  .uni-nav nav { display: none; }
+  .uni-signin { margin-left: auto; }
+  .uni-faculty, .uni-why, .uni-gallery, .uni-admission ol { grid-template-columns: minmax(0, 1fr); }
+  .uni-faculty { gap: 1.2rem; }
+  .uni-why > img { max-height: 22rem; }
+  .uni-gallery img { height: 16rem; }
+  .uni-services { margin-inline: 1.2rem; }
 }
-@media (prefers-reduced-motion: reduce) { .landing-faq summary svg { transition: none; } }
+@media (max-width: 560px) {
+  .uni-brand small { display: none; }
+  .uni-brand strong { font-size: 0.98rem; }
+  .uni-hero { min-height: 34rem; }
+  .uni-hero::after { background: linear-gradient(0deg, rgb(9 32 28 / 0.94) 38%, rgb(9 32 28 / 0.1)); }
+  .uni-actions > * { flex: 1 1 100%; justify-content: center; }
+}
