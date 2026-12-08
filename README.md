@@ -51,7 +51,7 @@ C'est un projet open source, construit en équipe.
 
 ## Aperçu
 
-<img src="docs/images/ecrans/vitrine.png" alt="La page d’accueil de CampusConnect" width="100%"/>
+<img src="docs/images/ecrans/vitrine.png" alt="Le site public de l’université" width="100%"/>
 
 ### Un espace pour chacun
 

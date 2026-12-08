@@ -38,7 +38,7 @@ Utiliser une fenêtre normale pour l'administration et une fenêtre privée pour
 
 | # | Qui | Action dans http://localhost:3000 | Ce que cela démontre |
 |---|---|---|---|
-| 1 | Personne | la page d'accueil | le produit en une minute |
+| 1 | Visiteur | le site de l'université : formations, vie de campus, **Mon espace** | la plateforme n'est qu'un accès, l'université est au premier plan |
 | 2 | Nadia | **Faire ma demande d'inscription** : filière et niveau | la filière n'est demandée qu'à ce moment |
 | 3 | Admin | **Dossiers d'inscription** : valider celui de Nadia | l'administration décide |
 | 4 | Nadia | **Régler mes frais** : inscription puis 1re tranche | l'espace étudiant s'ouvre tout seul, avec toutes ses matières |

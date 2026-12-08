@@ -1,120 +1,143 @@
-import { ArrowRight, Plus } from 'lucide-react';
+import { ArrowRight, CalendarDays, CreditCard, GraduationCap, LogIn, Trophy } from 'lucide-react';
+import { useEffect } from 'react';
 import { Link } from 'react-router';
-import { useTitle } from '../ui/hooks';
-import { Logo, Seats } from '../ui/Seats';
+import { FACULTIES, PHOTO_CREDITS, UNIVERSITY } from '../university';
 
-// La page s'adresse à l'étudiant : ce qui l'agace aujourd'hui, ce qui change pour lui, et comment commencer.
+// Le site de l'université : il parle de l'établissement à ceux qui le découvrent. La plateforme
+// de scolarité n'y est qu'un accès (« Mon espace »).
 
-const PAINS = [
-  { pain: 'La file devant la scolarité', fix: 'Tu déposes ton dossier d’où tu es, et tu suis sa réponse.' },
-  { pain: '« Je suis inscrit, oui ou non ? »', fix: 'C’est écrit noir sur blanc : dossier reçu, accepté, payé, inscrit.' },
-  { pain: 'Vingt minutes à chercher la salle', fix: 'Le jour, l’heure, la salle : ta semaine est à jour, annulations comprises.' },
-  { pain: 'Courir après ses notes', fix: 'Dès qu’un enseignant les publie, elles sont chez toi et tu es prévenu.' },
+const REASONS = [
+  { title: 'Chaque étudiant est suivi', text: 'Présences et notes sont tenues matière par matière : une difficulté se voit tôt.' },
+  { title: 'Une évaluation sur toute l’année', text: 'Le contrôle continu compte pour 30 %, l’examen pour 70 %. Deux semestres, des crédits clairs.' },
+  { title: 'Un calendrier connu à l’avance', text: 'Les séances, leurs horaires et leurs salles sont fixés pour tout le semestre.' },
+  { title: 'Une pension en deux tranches', text: 'La première à l’inscription, la seconde plus tard dans l’année.' },
 ];
 
-const GAINS = [
-  { title: 'Ta pension, sans reçu à perdre', image: 'paiements', width: 716, height: 1026, alt: 'Frais d’inscription et tranches de la pension sur téléphone',
-    text: 'Deux tranches, payées par Mobile Money ou par carte. Chaque versement garde son reçu.' },
-  { title: 'Ton prochain cours, d’un coup d’œil', image: 'seance', width: 716, height: 572, alt: 'La prochaine séance, son heure et sa salle',
-    text: 'Tu ouvres l’application, tu sais où aller.' },
-  { title: 'Tes résultats, matière par matière', image: 'note', width: 716, height: 588, alt: 'Note d’une matière avec contrôle continu, examen et présences',
-    text: 'Contrôle continu, examen, crédits validés et présences.' },
+const ADMISSION = [
+  { title: 'Créez votre compte', text: 'Un email et un mot de passe suffisent.' },
+  { title: 'Déposez votre dossier', text: 'Vous indiquez la filière, le niveau et votre dernier diplôme.' },
+  { title: 'Confirmez votre inscription', text: 'Une fois le dossier accepté, réglez les frais d’inscription et la première tranche.' },
 ];
 
-const STEPS = [
-  { title: 'Crée ton compte', text: 'Un email et un mot de passe. C’est gratuit.' },
-  { title: 'Dépose ton dossier', text: 'Ta filière, ton niveau, ton dernier diplôme. Il est examiné puis validé.' },
-  { title: 'Paie et entre', text: 'Frais d’inscription et première tranche : tout ton semestre s’ouvre.' },
+const SERVICES = [
+  { label: 'Inscriptions', icon: GraduationCap },
+  { label: 'Emploi du temps', icon: CalendarDays },
+  { label: 'Notes', icon: Trophy },
+  { label: 'Paiements', icon: CreditCard },
 ];
 
-const QUESTIONS = [
-  { q: 'Est-ce que je dois choisir mes cours un par un ?', a: 'Non. Ta filière et ton niveau suffisent : toutes les matières de ta classe sont déjà là.' },
-  { q: 'Créer un compte, c’est payant ?', a: 'Non. Tu ne paies qu’une fois ton dossier accepté. Les montants sont affichés dans ton espace.' },
-  { q: 'Je dois payer toute la pension d’un coup ?', a: 'Non. Elle se règle en deux tranches. La première, avec les frais d’inscription, t’ouvre le campus.' },
-  { q: 'Je n’ai ni Mobile Money ni carte.', a: 'Tu paies au guichet. Dès que ton versement est enregistré, ton espace se met à jour.' },
-  { q: 'Et si mon dossier est refusé ?', a: 'Tu reçois le motif et tu peux en déposer un nouveau.' },
-  { q: 'Ça marche sur mon téléphone ?', a: 'Oui, dans ton navigateur, sans rien installer.' },
-];
+function Brand() {
+  return (
+    <span className="uni-brand">
+      <span aria-hidden="true">{UNIVERSITY.initials}</span>
+      <strong>{UNIVERSITY.name}<small>{UNIVERSITY.motto}</small></strong>
+    </span>
+  );
+}
 
 export function LandingPage() {
-  useTitle('Ta place est en cours, pas dans la file');
+  useEffect(() => {
+    document.title = UNIVERSITY.name;
+  }, []);
   return (
-    <div className="landing">
+    <div className="uni">
       <a className="skip-link" href="#contenu">Aller au contenu</a>
-      <header className="landing-nav">
-        <Link to="/" aria-label="CampusConnect, accueil"><Logo /></Link>
-        <Link to="/login" className="landing-signin">Se connecter</Link>
+      <header className="uni-nav">
+        <Link to="/" aria-label={`${UNIVERSITY.name}, accueil`}><Brand /></Link>
+        <nav aria-label="Rubriques">
+          <a href="#formations">Formations</a>
+          <a href="#pourquoi">Pourquoi nous</a>
+          <a href="#campus">Vie de campus</a>
+          <a href="#admission">Admission</a>
+        </nav>
+        <Link to="/login" className="uni-signin"><LogIn aria-hidden="true" />Mon espace</Link>
       </header>
 
       <main id="contenu">
-        <section className="landing-hero">
-          <Seats rows={16} lit={22} className="landing-amphi" />
-          <div className="landing-pitch">
-            <h1>Ta place est en cours, <em>pas dans la file.</em></h1>
-            <p>Inscription, pension, emploi du temps, notes : toute ton année universitaire, depuis ton téléphone.</p>
-            <Link to="/register" className="btn btn-sun btn-lg">Créer mon compte<ArrowRight aria-hidden="true" /></Link>
-          </div>
-          <figure className="phone">
-            <img src="/apercu/mobile.webp" alt="L’accueil d’un étudiant sur téléphone" width={780} height={1600} />
-          </figure>
-        </section>
-
-        <section className="landing-pains" aria-labelledby="galeres">
-          <h2 id="galeres">Les galères que tu connais déjà</h2>
-          <ul>
-            {PAINS.map((p) => (
-              <li key={p.pain}>
-                <h3>{p.pain}</h3>
-                <ArrowRight aria-hidden="true" />
-                <p>{p.fix}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="landing-gains" aria-labelledby="gains">
-          <h2 id="gains">Ce que ça change pour toi</h2>
-          <ul>
-            {GAINS.map((g) => (
-              <li key={g.title}>
-                <h3>{g.title}</h3>
-                <p>{g.text}</p>
-                <img src={`/apercu/${g.image}.webp`} alt={g.alt} width={g.width} height={g.height} loading="lazy" />
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="landing-steps" aria-labelledby="commencer">
-          <h2 id="commencer">Trois étapes, et tu y es</h2>
-          <ol>
-            {STEPS.map((s) => <li key={s.title}><h3>{s.title}</h3><p>{s.text}</p></li>)}
-          </ol>
-        </section>
-
-        <section className="landing-faq" aria-labelledby="questions">
-          <h2 id="questions">Tu te demandes peut-être</h2>
+        <section className="uni-hero">
+          <img src="/campus/salle.webp" alt="Des étudiants enthousiastes en salle de cours" width={1920} height={1372} />
           <div>
-            {QUESTIONS.map((item) => (
-              <details key={item.q}>
-                <summary>{item.q}<Plus aria-hidden="true" /></summary>
-                <p>{item.a}</p>
-              </details>
-            ))}
+            <h1>Apprendre ensemble, construire la suite.</h1>
+            <p>Informatique, réseaux et gestion : des études où chaque étudiant compte, de la première année au diplôme.</p>
+            <p className="uni-actions">
+              <a href="#formations" className="btn btn-lg uni-btn-light">Découvrir nos formations</a>
+              <Link to="/register" className="btn btn-lg btn-sun">Candidater<ArrowRight aria-hidden="true" /></Link>
+            </p>
           </div>
         </section>
 
-        <section className="landing-end">
-          <Seats rows={9} lit={1} className="landing-end-seats" />
-          <h2>Il reste une place pour toi.</h2>
-          <Link to="/register" className="btn btn-sun btn-lg">Créer mon compte<ArrowRight aria-hidden="true" /></Link>
+        <section id="formations" className="uni-section" aria-labelledby="t-formations">
+          <h2 id="t-formations">Nos formations</h2>
+          {FACULTIES.map((faculty) => (
+            <div key={faculty.name} className="uni-faculty">
+              <h3>{faculty.name}</h3>
+              <ul>
+                {faculty.programmes.map((p) => (
+                  <li key={p.name}>
+                    <p className="uni-degrees">{p.degrees}</p>
+                    <h4>{p.name}</h4>
+                    <p>{p.text}</p>
+                    {p.subjects.length > 0 && <p className="uni-subjects">Au programme : {p.subjects.join(', ').toLowerCase()}.</p>}
+                    <Link to="/register">Candidater<span className="sr-only"> en {p.name}</span><ArrowRight aria-hidden="true" /></Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+
+        <section id="pourquoi" className="uni-why" aria-labelledby="t-pourquoi">
+          <img src="/campus/etudiant.webp" alt="Un étudiant souriant en salle informatique" width={1280} height={915} loading="lazy" />
+          <div>
+            <h2 id="t-pourquoi">Pourquoi nous choisir</h2>
+            <dl>
+              {REASONS.map((r) => <div key={r.title}><dt>{r.title}</dt><dd>{r.text}</dd></div>)}
+            </dl>
+          </div>
+        </section>
+
+        <section id="campus" className="uni-section" aria-labelledby="t-campus">
+          <h2 id="t-campus">La vie de campus</h2>
+          <p className="uni-lead">On y vient pour les cours, on y reste pour les projets menés à plusieurs, les clubs et les amitiés.</p>
+          <div className="uni-gallery">
+            <img src="/campus/campus.webp" alt="Un groupe d’étudiants réunis sous les arbres du campus" width={1400} height={1050} loading="lazy" />
+            <img src="/campus/groupe.webp" alt="Des étudiants participant ensemble à un jeu de piste" width={1280} height={915} loading="lazy" />
+          </div>
+        </section>
+
+        <section id="admission" className="uni-section uni-admission" aria-labelledby="t-admission">
+          <h2 id="t-admission">Rejoindre l’université</h2>
+          <ol>
+            {ADMISSION.map((s) => <li key={s.title}><h3>{s.title}</h3><p>{s.text}</p></li>)}
+          </ol>
+          <Link to="/register" className="btn btn-lg btn-primary">Candidater<ArrowRight aria-hidden="true" /></Link>
+        </section>
+
+        <section className="uni-services" aria-labelledby="t-services">
+          <div>
+            <h2 id="t-services">Déjà des nôtres ?</h2>
+            <p>Toutes vos démarches se font sur votre espace étudiant.</p>
+          </div>
+          <ul>
+            {SERVICES.map(({ label, icon: Icon }) => <li key={label}><Link to="/login"><Icon aria-hidden="true" />{label}</Link></li>)}
+          </ul>
         </section>
       </main>
 
-      <footer className="landing-footer">
-        <Logo />
-        <p>La plateforme de ta vie universitaire.</p>
-        <nav aria-label="Compte"><Link to="/login">Se connecter</Link><Link to="/register">Créer un compte</Link></nav>
+      <footer className="uni-footer">
+        <Brand />
+        <nav aria-label="Pied de page">
+          <a href="#formations">Formations</a>
+          <a href="#admission">Admission</a>
+          <Link to="/register">Candidater</Link>
+          <Link to="/login">Mon espace</Link>
+        </nav>
+        <p>
+          Site de démonstration. Photos d’illustration (Wikimedia Commons,{' '}
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, redimensionnées) :{' '}
+          {PHOTO_CREDITS.map((c, i) => <span key={c.url}>{i > 0 && ', '}<a href={c.url}>{c.author}</a></span>)}.
+        </p>
+        <p>Services numériques assurés par CampusConnect.</p>
       </footer>
     </div>
   );
