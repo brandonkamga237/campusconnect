@@ -146,19 +146,33 @@ export function LandingPage() {
       </main>
 
       <footer className="uni-footer">
-        <Brand />
-        <nav aria-label="Pied de page">
-          <a href="#formations">Formations</a>
-          <a href="#admission">Admission</a>
-          <Link to="/register">Candidater</Link>
-          <Link to="/login">Mon espace</Link>
-        </nav>
-        <p>
-          Site de démonstration. Photos d’illustration (Wikimedia Commons,{' '}
-          <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, redimensionnées) :{' '}
-          {PHOTO_CREDITS.map((c, i) => <span key={c.url}>{i > 0 && ', '}<a href={c.url}>{c.author}</a></span>)}.
-        </p>
-        <p>Services numériques assurés par CampusConnect.</p>
+        <div className="uni-footer-main">
+          <div className="uni-footer-about">
+            <Link to="/" aria-label={`${UNIVERSITY.name}, accueil`}><Brand /></Link>
+            <p>Retrouvez les informations sur les formations, l’admission et la vie étudiante.</p>
+          </div>
+          <nav aria-label="Découvrir l’université">
+            <h2>Découvrir</h2>
+            <a href="#formations">Formations</a>
+            <a href="#pourquoi">Pourquoi nous</a>
+            <a href="#campus">Vie de campus</a>
+            <a href="#admission">Admission</a>
+            <a href="#faq">Questions fréquentes</a>
+          </nav>
+          <nav aria-label="Services aux étudiants">
+            <h2>Services étudiants</h2>
+            <Link to="/register">Candidater</Link>
+            <Link to="/login">Mon espace</Link>
+          </nav>
+        </div>
+        <div className="uni-footer-bottom">
+          <p>Site de démonstration. Services numériques assurés par CampusConnect.</p>
+          <p className="uni-photo-credits">
+            Photos d’illustration (Wikimedia Commons,{' '}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, redimensionnées) :{' '}
+            {PHOTO_CREDITS.map((c, i) => <span key={c.url}>{i > 0 && ', '}<a href={c.url}>{c.author}</a></span>)}.
+          </p>
+        </div>
       </footer>
     </div>
   );
