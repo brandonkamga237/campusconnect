@@ -23,7 +23,9 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
+import com.groupetp1.student_service.account.EnrolmentRepository;
 import com.groupetp1.student_service.account.RabbitConfig;
 import com.groupetp1.student_service.account.StudentRepository;
 
@@ -42,6 +44,8 @@ class UserEventsIT {
 	@Autowired
 	StudentRepository students;
 	@Autowired
+	EnrolmentRepository enrolments;
+	@Autowired
 	MockMvc mvc;
 
 	UUID user;
@@ -49,6 +53,7 @@ class UserEventsIT {
 	@BeforeEach
 	void cleanUp() {
 		students.deleteAll();
+		enrolments.deleteAll();
 		user = UUID.randomUUID();
 	}
 
@@ -59,6 +64,20 @@ class UserEventsIT {
 				.formatted(UUID.randomUUID(), type, occurredAt, user, roles, status, verified);
 	}
 
+	String enrollment(String type, String occurredAt, UUID enrollmentId) {
+		return """
+				{"eventId":"%s","type":"%s","version":1,"occurredAt":"%s","data":{"enrollmentId":"%s",
+				"studentId":"%s","studentName":"Alice Ngo","fieldName":"Génie logiciel","levelCode":"L3",
+				"academicYear":"2026-2027","matricule":"2026-0001"}}"""
+				.formatted(UUID.randomUUID(), type, occurredAt, enrollmentId, user);
+	}
+
+	ResultActions list(String q) throws Exception {
+		return mvc.perform(get("/api/students").param("q", q)
+				.with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
+				.andExpect(status().isOk());
+	}
+
 	void publish(String routingKey, String json) {
 		MessageProperties props = new MessageProperties();
 		props.setContentType("application/json");
@@ -67,7 +86,7 @@ class UserEventsIT {
 	}
 
 	@Test
-	void aPublishedRegistrationAppearsInTheStudentList() throws Exception {
+	void anAccountBecomesAStudentOnlyOnceEnrolled() throws Exception {
 		publish("user.registered", event("user.registered", "2026-12-01T10:00:00Z", "ACTIVE", false, "[\"STUDENT\"]"));
 
 		await().atMost(Duration.ofSeconds(15)).untilAsserted(() -> assertThat(students.findById(user)).isPresent());
@@ -77,12 +96,23 @@ class UserEventsIT {
 		await().atMost(Duration.ofSeconds(15))
 				.untilAsserted(() -> assertThat(students.findById(user).orElseThrow().isEmailVerified()).isTrue());
 
-		mvc.perform(get("/api/students").param("q", "ALICE")
-				.with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.content[0].userId").value(user.toString()))
-				.andExpect(jsonPath("$.content[0].emailVerified").value(true))
-				.andExpect(jsonPath("$.content[0].status").value("ACTIVE"));
+		// un compte n'est pas un étudiant
+		list("ALICE").andExpect(jsonPath("$.content").isEmpty());
+
+		UUID enrollmentId = UUID.randomUUID();
+		publish("enrollment.confirmed", enrollment("enrollment.confirmed", "2026-12-01T11:00:00Z", enrollmentId));
+		await().atMost(Duration.ofSeconds(15)).untilAsserted(() -> assertThat(enrolments.findById(user)).isPresent());
+		list("2026-0001").andExpect(jsonPath("$.content[0].userId").value(user.toString()))
+				.andExpect(jsonPath("$.content[0].matricule").value("2026-0001"))
+				.andExpect(jsonPath("$.content[0].levelCode").value("L3"))
+				.andExpect(jsonPath("$.content[0].emailVerified").value(true));
+
+		// retirer un autre dossier (réinscription abandonnée) ne change rien ; annuler l'inscription, si
+		publish("enrollment.cancelled", enrollment("enrollment.cancelled", "2026-12-01T12:00:00Z", UUID.randomUUID()));
+		publish("enrollment.cancelled", enrollment("enrollment.cancelled", "2026-12-01T13:00:00Z", enrollmentId));
+		await().atMost(Duration.ofSeconds(15))
+				.untilAsserted(() -> assertThat(enrolments.findById(user).orElseThrow().isActive()).isFalse());
+		list("ALICE").andExpect(jsonPath("$.content").isEmpty());
 	}
 
 	@Test
