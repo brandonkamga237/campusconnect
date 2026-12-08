@@ -1,0 +1,80 @@
+{
+  "contract": "campusconnect-user-event",
+  "version": 1,
+  "description": "L'événement que auth-service publie sur RabbitMQ à chaque changement d'un compte, et que student-service consomme pour tenir la liste des étudiants. Si l'un change sa part sans l'autre, un test de contrat échoue avant le déploiement.",
+  "producer": "auth-service",
+  "consumers": ["student-service"],
+  "transport": {
+    "broker": "RabbitMQ",
+    "exchange": "campusconnect.events",
+    "exchangeType": "topic",
+    "contentType": "application/json",
+    "deliveryMode": "persistent",
+    "routingKeys": ["user.registered", "user.email-verified", "user.updated"]
+  },
+  "semantics": {
+    "user.registered": "Compte créé (inscription ou création par un administrateur).",
+    "user.email-verified": "L'email du compte vient d'être confirmé.",
+    "user.updated": "Rôles ou statut modifiés par un administrateur.",
+    "delivery": "Au moins une fois : un consommateur doit être idempotent. Chaque événement porte l'état complet du compte (pas un delta) et occurredAt : un événement plus ancien que le dernier appliqué est ignoré."
+  },
+  "eventSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": ["eventId", "type", "version", "occurredAt", "data"],
+    "additionalProperties": false,
+    "properties": {
+      "eventId": { "type": "string", "format": "uuid" },
+      "type": { "enum": ["user.registered", "user.email-verified", "user.updated"] },
+      "version": { "const": 1 },
+      "occurredAt": { "type": "string", "format": "date-time" },
+      "data": {
+        "type": "object",
+        "required": ["userId", "email", "roles", "status", "emailVerified"],
+        "additionalProperties": false,
+        "properties": {
+          "userId": { "type": "string", "format": "uuid" },
+          "email": { "type": "string", "pattern": "^[^@\\s]+@[^@\\s]+$" },
+          "roles": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "enum": ["STUDENT", "LECTURER", "ADMIN"] }
+          },
+          "status": { "enum": ["ACTIVE", "DISABLED"] },
+          "emailVerified": { "type": "boolean" }
+        }
+      }
+    }
+  },
+  "examples": {
+    "registered": {
+      "eventId": "7d3f5c1e-0b7a-4c55-9a52-1f6d7e8a9b01",
+      "type": "user.registered",
+      "version": 1,
+      "occurredAt": "2026-12-01T10:00:00Z",
+      "data": { "userId": "00000000-0000-0000-0000-0000000000c3", "email": "student@campusconnect.dev", "roles": ["STUDENT"], "status": "ACTIVE", "emailVerified": false }
+    },
+    "emailVerified": {
+      "eventId": "7d3f5c1e-0b7a-4c55-9a52-1f6d7e8a9b02",
+      "type": "user.email-verified",
+      "version": 1,
+      "occurredAt": "2026-12-01T10:05:00Z",
+      "data": { "userId": "00000000-0000-0000-0000-0000000000c3", "email": "student@campusconnect.dev", "roles": ["STUDENT"], "status": "ACTIVE", "emailVerified": true }
+    },
+    "disabled": {
+      "eventId": "7d3f5c1e-0b7a-4c55-9a52-1f6d7e8a9b03",
+      "type": "user.updated",
+      "version": 1,
+      "occurredAt": "2026-12-01T11:00:00Z",
+      "data": { "userId": "00000000-0000-0000-0000-0000000000c3", "email": "student@campusconnect.dev", "roles": ["STUDENT"], "status": "DISABLED", "emailVerified": true }
+    },
+    "promotedToLecturer": {
+      "eventId": "7d3f5c1e-0b7a-4c55-9a52-1f6d7e8a9b04",
+      "type": "user.updated",
+      "version": 1,
+      "occurredAt": "2026-12-01T12:00:00Z",
+      "data": { "userId": "00000000-0000-0000-0000-0000000000c3", "email": "student@campusconnect.dev", "roles": ["LECTURER"], "status": "ACTIVE", "emailVerified": true }
+    }
+  }
+}
