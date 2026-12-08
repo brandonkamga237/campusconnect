@@ -1,0 +1,18 @@
+# Contexte des images construites depuis la racine (services Express et FastAPI) : seulement leur code.
+*
+!package.json
+!package-lock.json
+!shared
+!course-service
+!enrollment-service
+!payment-service
+!notification-service
+!grade-service
+!attendance-service
+!timetable-service
+!reporting-service
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/test
+**/tests
