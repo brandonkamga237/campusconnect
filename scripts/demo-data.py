@@ -447,8 +447,9 @@ def main():
 
     print("Notes du 1er semestre…", flush=True)
     members = {}
-    for name, (field, level, *_rest) in plan.items():
-        members.setdefault((field, level), []).append(name)
+    for name, (field, level, target, _payments) in plan.items():
+        if target == "ENROLLED":  # un dossier seulement validé n'est pas encore dans la classe
+            members.setdefault((field, level), []).append(name)
     marks = []
     for (field, level), rows in COURSES.items():
         for rank, (code, *_rest) in enumerate(r for r in rows if r[3] == 1):
