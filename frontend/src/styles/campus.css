@@ -238,3 +238,4 @@ a.btn-primary, a.btn-primary:hover { color: #fff; text-decoration: none; }
 .late { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--danger); font-weight: 600; }
 .late svg { width: 1rem; height: 1rem; flex: none; }
 .fees li.is-late { border-color: var(--danger); }
+.due p.late { color: var(--danger); }
