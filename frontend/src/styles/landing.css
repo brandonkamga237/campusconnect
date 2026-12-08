@@ -75,6 +75,14 @@
 .uni-services a:hover { border-color: var(--brand); }
 .uni-services svg { width: 1.1rem; height: 1.1rem; color: var(--brand); }
 
+.uni-faq { max-width: 56rem; padding-bottom: clamp(3.5rem, 7vw, 6.5rem); }
+.uni-faq-list { display: grid; margin-top: 1.5rem; border-top: 1px solid var(--line); }
+.uni-faq-list details { border-bottom: 1px solid var(--line); }
+.uni-faq-list summary { padding: 1.2rem 0; color: var(--ink); font: 650 1.1rem/1.4 var(--display); cursor: pointer; }
+.uni-faq-list summary:hover { color: var(--brand); }
+.uni-faq-list summary:focus-visible { outline: 3px solid var(--brand); outline-offset: 4px; }
+.uni-faq-list details p { max-width: 48rem; padding: 0 0 1.2rem; color: var(--ink-soft); }
+
 .uni-footer { display: grid; gap: 1.2rem; padding: 2.5rem clamp(1.2rem, 4vw, 3rem); border-top: 1px solid var(--line); background: var(--page); color: var(--ink-soft); font-size: 0.9rem; }
 .uni-footer nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1.8rem; font-size: 1rem; }
 .uni-footer nav a { color: var(--ink); font-weight: 600; }
