@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 
-const TONES = { good: 'badge-active', wait: 'badge-warning', off: 'badge-disabled' };
+const TONES = { good: 'badge-active', wait: 'badge-warning', off: 'badge-disabled', info: 'badge-neutral' };
 
 export const Tag = ({ tone, children }: { tone: keyof typeof TONES; children: ReactNode }) =>
   <span className={`badge ${TONES[tone]}`}>{children}</span>;

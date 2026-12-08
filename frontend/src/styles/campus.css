@@ -33,7 +33,7 @@
 .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--line); }
 .figures > div { display: grid; gap: 0.3rem; padding: 1.3rem 1.5rem; background: var(--surface); }
 .figures dt { color: var(--ink-soft); }
-.figures dd { font: 700 2.4rem/1.1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.figures dd { font: 700 clamp(1.7rem, 2.3vw, 2.4rem)/1.2 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .figures dd small { margin-left: 0.4rem; font-size: 0.95rem; font-weight: 600; color: var(--ink-soft); }
 .figures > .figure-strong { background: var(--night); color: var(--on-night); }
 .figure-strong dt, .figure-strong dd small { color: var(--on-night-soft); }
@@ -73,9 +73,20 @@
 .done svg, .inline-icon { width: 1.05rem; height: 1.05rem; }
 .inline-icon { display: inline; vertical-align: -0.15rem; margin-right: 0.2rem; }
 .back { justify-self: start; align-self: flex-start; }
-tr.is-today td { background: #fffaf0; }
+.meetings { display: grid; gap: 0.6rem; }
+.meetings li { display: grid; grid-template-columns: 13rem minmax(0, 1fr) 7rem 9.5rem; align-items: center; gap: 1rem; padding: 0.9rem 1.2rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.meetings li.is-today { border-color: var(--sun); background: #fffaf0; }
+.meetings li > .badge { justify-self: start; }
+.meetings p { display: grid; color: var(--ink-soft); font-size: 0.92rem; }
+.meetings p strong { color: var(--ink); font-size: 1rem; }
+.meeting-when strong::first-letter { text-transform: uppercase; }
+.rows li > strong { white-space: nowrap; }
 input.mark { width: 5.5rem; }
 td.fail strong { color: var(--danger); }
+.toolbar select[aria-label='Matière'] { flex-basis: 26rem; }
+.toolbar > p { align-self: center; }
+.badge-neutral { background: var(--page); color: var(--ink-soft); border: 1px solid var(--line-strong); }
+.score-wait { font: 600 1.4rem/2 var(--display); color: var(--ink-soft); }
 .segmented-wrap { display: flex; flex-wrap: wrap; align-self: flex-start; }
 .segmented-wrap button { padding: 0 1rem; }
 .segmented-wrap span { margin-left: 0.25rem; opacity: 0.65; }
@@ -138,6 +149,8 @@ a.btn-primary, a.btn-primary:hover { color: #fff; text-decoration: none; }
 @media (max-width: 560px) {
   .welcome { padding: 1.4rem; }
   .activity small { display: none; }
+  .meetings li { grid-template-columns: minmax(0, 1fr) auto; }
+  .meetings p { grid-column: 1 / -1; }
   .fees li { grid-template-columns: auto minmax(0, 1fr); }
   .fees li > strong, .fees li > .btn { grid-column: 2; justify-self: start; }
 }
@@ -170,7 +183,7 @@ a.btn-primary, a.btn-primary:hover { color: #fff; text-decoration: none; }
 .enrol .btn { text-decoration: none; color: #fff; }
 .locked h2 { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.9rem; color: var(--ink-soft); font-size: 1rem; }
 .locked h2 svg { width: 1rem; height: 1rem; }
-.locked ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+.locked ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; }
 .locked li { display: grid; gap: 0.3rem; padding: 1.2rem; border: 1px dashed var(--line-strong); border-radius: var(--radius-lg); color: var(--ink-soft); }
 .locked li svg { width: 1.4rem; height: 1.4rem; margin-bottom: 0.3rem; }
 

@@ -5,7 +5,7 @@ import { attendanceApi, type Meeting } from '../../api/campus';
 import { Button, EmptyState, ErrorAlert, IconButton, Loading, PageHeader, useToast } from '../../ui';
 import { addDays, formatLongDay, formatShortDay, isoDay, mondayOf } from '../../ui/format';
 import { useAction, useQuery, useTitle } from '../../ui/hooks';
-import { Table, Tag } from './shared';
+import { Tag } from './shared';
 
 /** L'appel se fait sur une séance du calendrier : on choisit la séance, puis on décoche les absents. */
 export function RollCallPage() {
@@ -23,7 +23,7 @@ function Week({ onOpen }: { onOpen: (sessionId: string) => void }) {
   const { data, error, reload } = useQuery(`rollcall:${monday}`, () => attendanceApi.meetings(monday, sunday));
   const today = isoDay();
   const state = (m: Meeting) => (m.called ? <Tag tone="good">Appel fait</Tag>
-    : m.day > today ? <Tag tone="off">À venir</Tag> : <Tag tone="wait">À faire</Tag>);
+    : m.day > today ? <Tag tone="info">À venir</Tag> : <Tag tone="wait">À faire</Tag>);
 
   return (
     <>
@@ -38,20 +38,18 @@ function Week({ onOpen }: { onOpen: (sessionId: string) => void }) {
       {!data && !error && <Loading />}
       {data?.length === 0 && <EmptyState title="Aucune séance cette semaine" />}
       {data && data.length > 0 && (
-        <Table head={['Séance', 'Matière', 'Classe', 'Salle', 'État', '']}>
+        <ul className="meetings">
           {data.map((m) => (
-            <tr key={m.sessionId} className={m.day === today ? 'is-today' : undefined}>
-              <td className="nowrap"><strong>{formatLongDay(m.day)}</strong><br /><small className="muted">{m.startsAt} – {m.endsAt}</small></td>
-              <td>{m.courseTitle}</td>
-              <td className="nowrap">{m.fieldName} · {m.levelCode}</td>
-              <td>{m.room}</td>
-              <td>{state(m)}</td>
-              <td className="row-actions">
-                {m.day <= today && <Button variant={m.called ? 'ghost' : 'primary'} onClick={() => onOpen(m.sessionId)}>{m.called ? 'Corriger' : 'Faire l’appel'}</Button>}
-              </td>
-            </tr>
+            <li key={m.sessionId} className={m.day === today ? 'is-today' : undefined}>
+              <p className="meeting-when"><strong>{formatLongDay(m.day)}</strong>{m.startsAt} – {m.endsAt}</p>
+              <p className="meeting-what"><strong>{m.courseTitle}</strong>{m.fieldName} · {m.levelCode} · {m.room}</p>
+              {state(m)}
+              {m.day <= today
+                ? <Button variant={m.called ? 'ghost' : 'primary'} onClick={() => onOpen(m.sessionId)}>{m.called ? 'Corriger' : 'Faire l’appel'}</Button>
+                : <span />}
+            </li>
           ))}
-        </Table>
+        </ul>
       )}
     </>
   );

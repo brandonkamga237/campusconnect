@@ -50,7 +50,9 @@ export function ResultsPage() {
                       <h3>{s.title}</h3>
                       {s.final !== null && (s.final >= 10 ? <Tag tone="good">Validé</Tag> : <Tag tone="wait">Non validé</Tag>)}
                     </header>
-                    <p className="score">{s.final?.toLocaleString('fr-FR') ?? '—'}<small>/ 20 · {s.credits} crédits</small></p>
+                    {s.final !== null
+                      ? <p className="score">{s.final.toLocaleString('fr-FR')}<small>/ 20 · {s.credits} crédits</small></p>
+                      : <p className="score-wait">En attente · {s.credits} crédits</p>}
                     <div className="gauge" aria-hidden="true"><span style={{ width: `${((s.final ?? 0) / 20) * 100}%` }} /><i /></div>
                     <dl className="parts">
                       <div><dt>Contrôle continu</dt><dd>{s.ca?.toLocaleString('fr-FR') ?? '—'}</dd></div>

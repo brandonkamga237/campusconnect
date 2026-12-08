@@ -23,11 +23,13 @@ export function AdminHome() {
   const { report, courses, slots, lecturers } = data;
   const scheduled = new Set(slots.map((s) => s.courseId));
   const { SUBMITTED: toReview, APPROVED: toPay } = report.enrollments;
+  const noTeacher = courses.filter((c) => !c.teacherId).length;
+  const noSlot = courses.filter((c) => !scheduled.has(c.id)).length;
   const alerts = [
     { count: toReview, text: toReview > 1 ? 'dossiers à valider' : 'dossier à valider', to: '/enrollments' },
     { count: toPay, text: toPay > 1 ? 'dossiers validés en attente de paiement' : 'dossier validé en attente de paiement', to: '/enrollments' },
-    { count: courses.filter((c) => !c.teacherId).length, text: 'matière(s) sans enseignant', to: '/courses' },
-    { count: courses.filter((c) => !scheduled.has(c.id)).length, text: 'matière(s) sans horaire', to: '/timetable' },
+    { count: noTeacher, text: noTeacher > 1 ? 'matières sans enseignant' : 'matière sans enseignant', to: '/courses' },
+    { count: noSlot, text: noSlot > 1 ? 'matières sans horaire' : 'matière sans horaire', to: '/timetable' },
   ].filter((a) => a.count > 0);
 
   return (
