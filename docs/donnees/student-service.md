@@ -17,6 +17,8 @@ Spring Boot · base `student_db`
 
 Le référentiel académique, et la liste des étudiants construite à partir des événements. Schéma géré par Flyway.
 
+Un compte seul n'est pas un étudiant : la liste ne montre que les personnes dont l'inscription est confirmée.
+
 ![Modèle de données](../images/donnees-student.png)
 
 ## Règles
@@ -24,11 +26,12 @@ Le référentiel académique, et la liste des étudiants construite à partir de
 - Données de départ : cycles Licence, Master, Doctorat et leurs niveaux.
 - `students` n'a pas de clé étrangère vers auth-service : `user_id` est l'identifiant du compte.
 - Un compte qui perd le rôle `STUDENT` est retiré de la table.
+- `enrolments` retient la dernière inscription confirmée de chaque personne (matricule, classe, année) ; `active` passe à faux si elle est annulée.
 - Un événement plus ancien que `last_event_at` est ignoré.
 
 ## Événements
 
-Écoute `user.*`. Ne publie rien.
+Écoute `user.*`, `enrollment.confirmed` et `enrollment.cancelled`. Ne publie rien.
 
 <!-- nav-bas -->
 <div class="nav-md">

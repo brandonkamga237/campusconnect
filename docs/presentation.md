@@ -24,7 +24,7 @@ CampusConnect gère la vie d'un campus : les comptes, l'organisation des études
 | **Enseignant** | compte créé par l'administration | ses classes, l'appel, les notes et le suivi de chaque étudiant, son emploi du temps |
 | **Administration** | compte créé par l'administration | comptes, organisation des études, matières, calendrier, dossiers, paiements et supervision du campus |
 
-Le passage de visiteur à étudiant est automatique : dès que les paiements sont confirmés, l'espace s'ouvre sans se reconnecter. Le premier administrateur est créé au démarrage.
+Créer un compte ne fait pas un étudiant. Le passage de visiteur à étudiant est automatique : dès que les paiements sont confirmés, un matricule est attribué et l'espace s'ouvre sans se reconnecter. Chaque nouvelle année, l'étudiant se réinscrit depuis son accueil et garde son matricule. Le premier administrateur est créé au démarrage.
 
 ### Le site de l'université
 

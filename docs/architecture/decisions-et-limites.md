@@ -40,8 +40,10 @@
 | Application mobile | comptes et référentiel seulement |
 | Visiteur et étudiant ont le même rôle `STUDENT` | notes, présences et calendrier ne renvoient rien à un visiteur, mais la liste des matières reste lisible par tout compte connecté |
 | Une matière appartient à une seule classe | un cours commun à deux filières se saisit deux fois |
-| Pas de passage automatique au niveau supérieur | chaque année, l'étudiant dépose un nouveau dossier |
-| La liste des étudiants du référentiel suit les comptes | elle comprend aussi les visiteurs |
+| Pas de passage automatique au niveau supérieur | à la réinscription, l'étudiant choisit son niveau et l'administration vérifie |
+| Les rapports comptent les inscriptions, pas les personnes | un étudiant réinscrit est compté une fois par année |
+| Aucune échéance pour la 2e tranche | un impayé ne bloque rien |
+| Le relevé suit la classe actuelle | après réinscription, les notes de l'année précédente restent en base mais ne s'affichent plus |
 
 <!-- nav-bas -->
 <div class="nav-md">
