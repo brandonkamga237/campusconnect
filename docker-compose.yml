@@ -225,6 +225,21 @@ services:
     ports: ["3000:80"]
     depends_on: [api-gateway]
 
+  # Remplit l'université de démonstration au premier démarrage, puis s'arrête (suivre : logs -f seed).
+  # Pour partir d'une base vide : SEED_DEMO=false
+  seed:
+    image: python:3.12-slim
+    restart: on-failure:3
+    command: ["python", "-u", "/demo-data.py"]
+    volumes: ["./scripts/demo-data.py:/demo-data.py:ro"]
+    environment:
+      SEED_DEMO: ${SEED_DEMO:-true}
+      BASE_URL: http://api-gateway:8080
+      PUBLIC_URL: http://localhost:3000
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@campusconnect.dev}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin123!}
+    depends_on: [api-gateway, auth-service]
+
   # --- supervision : docker compose --profile monitoring up -d ---------------------------------
   prometheus:
     image: prom/prometheus:v3.5.0

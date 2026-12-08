@@ -97,11 +97,9 @@ cd campusconnect
 docker compose up -d --build
 ```
 
-Quand tous les services sont prêts (quelques minutes, `docker compose ps`), remplissez le campus avec des matières, un calendrier et des personnes :
+Le campus de démonstration (matières, calendrier, personnes, notes) se charge tout seul au premier démarrage. Comptez quelques minutes, puis `docker compose logs seed` doit afficher « Démonstration prête ».
 
-```bash
-python3 scripts/demo-data.py
-```
+Pour partir d'une base vide : `SEED_DEMO=false docker compose up -d --build`.
 
 | Se connecter en tant que | Email (`@campusconnect.dev`) | Mot de passe |
 |---|---|---|
