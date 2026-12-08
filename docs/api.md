@@ -97,7 +97,7 @@ Détail des corps : [README d'auth-service](../authservice/README.md).
 
 | Méthode et chemin | Accès |
 |---|---|
-| `GET /api/notifications/mine`, `POST /api/notifications/read-all`, `POST /api/notifications/{id}/read` | connecté |
+| `GET /api/notifications/mine?unread=`, `GET /api/notifications/mine/unread` (nombre), `POST /api/notifications/read-all`, `POST /api/notifications/{id}/read`, `DELETE /api/notifications/{id}`, `DELETE /api/notifications?read=` (vider : tout, ou les lues) | connecté |
 | `GET /api/reports/summary`, `/api/reports/events` | ADMIN |
 
 ## Documentation interactive

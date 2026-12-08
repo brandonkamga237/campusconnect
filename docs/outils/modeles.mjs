@@ -52,9 +52,12 @@ export default {
   ], [['fee_settings', 'bills']]),
 
   'donnees-notification': modele('notification-service', 'Base notification_db — les messages de chaque utilisateur', [
-    t('notifications', col[0], 140, [['id', 'uuid', 'PK'], ['user_id', 'uuid'], ['title', 'texte'], ['message', 'texte'], ['read', 'booléen'], ['created_at', 'timestamptz']]),
-    ...TECH(140, col[1]),
-  ]),
+    t('notifications', col[0], 140, [['id', 'uuid', 'PK'], ['user_id', 'une personne…'], ['role', '…ou tout un rôle'], ['kind', 'catégorie'], ['link', 'page à ouvrir'], ['title', 'texte'], ['message', 'texte'], ['read', 'booléen'], ['created_at', 'timestamptz']]),
+    t('notification_states', col[1], 140, [['notification_id', 'uuid', 'PK'], ['user_id', 'uuid', 'PK'], ['read_at', 'timestamptz'], ['cleared_at', 'timestamptz']], { ton: 'violet' }),
+    t('teachings', col[1], 430, [['course_id', 'copie', 'PK'], ['teacher_id', 'uuid'], ['field_id', 'filière'], ['level_id', 'niveau']], { ton: 'ambre' }),
+    t('members', col[1], 650, [['student_id', 'copie', 'PK'], ['field_id', 'filière'], ['level_id', 'niveau']], { ton: 'ambre' }),
+    ...TECH(140, col[2]),
+  ], [['notifications', 'notification_states']]),
 
   'donnees-grade': modele('grade-service', 'Base grade_db — notes, avec la copie des classes', [
     t('members', col[0], 140, MEMBERS, { ton: 'ambre' }),

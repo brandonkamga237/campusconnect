@@ -43,17 +43,18 @@ Le contenu de `data` est fixé par les contrats : [`events.contract.json`](../..
 |---|---|---|
 | `user.registered` | auth | student, notification, reporting |
 | `user.email-verified`, `user.updated` | auth | student, reporting |
-| `course.created`, `course.updated` | course | grade, attendance, timetable, reporting |
+| `course.created`, `course.updated` | course | grade, attendance, timetable, notification, reporting |
 | `enrollment.created` | enrollment | payment, notification, reporting |
 | `enrollment.submitted`, `enrollment.rejected` | enrollment | notification, reporting |
 | `enrollment.approved` | enrollment | payment, notification, reporting |
-| `enrollment.confirmed` | enrollment | student, grade, attendance, timetable, notification, reporting |
+| `enrollment.confirmed` | enrollment | student, payment, grade, attendance, timetable, notification, reporting |
 | `enrollment.cancelled` | enrollment | student, payment, grade, attendance, timetable, notification, reporting |
 | `payment.succeeded` | payment | enrollment, notification, reporting |
 | `payment.overdue` | payment | notification, reporting |
 | `grade.published` | grade | course, notification, reporting |
 | `attendance.absence-recorded` | attendance | notification, reporting |
-| `timetable.session-scheduled`, `timetable.session-cancelled` | timetable | attendance, reporting |
+| `timetable.session-scheduled` | timetable | attendance, reporting |
+| `timetable.session-cancelled` | timetable | attendance, notification, reporting |
 
 ## La saga d'inscription
 
