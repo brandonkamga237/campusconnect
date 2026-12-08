@@ -7,7 +7,8 @@ const TECH = (y, x, eventId = true) => [
   t('outbox', x, y, [['seq', 'bigserial', 'PK'], ...(eventId ? [['event_id', 'uuid']] : []), ['type', 'text'], ['body', 'text'], ['sent_at', 'timestamp']], { technique: true }),
   t('processed_events', x, y + (eventId ? 250 : 220), [['event_id', 'uuid', 'PK']], { technique: true }),
 ];
-const ROSTER = [['student_id', 'uuid', 'PK'], ['course_id', 'uuid', 'PK'], ['student_email', 'texte'], ['course_title', 'texte'], ['teacher_id', 'uuid']];
+const MEMBERS = [['student_id', 'uuid', 'PK'], ['student_email', 'texte'], ['student_name', 'texte'], ['field_id', 'filière'], ['level_id', 'niveau']];
+const SUBJECTS = [['course_id', 'copie', 'PK'], ['code', 'texte'], ['title', 'texte'], ['credits', 'entier'], ['semester', '1 · 2'], ['field_id / name', 'filière'], ['level_id / code', 'niveau'], ['teacher_id', 'uuid']];
 const jeton = [['id', 'uuid', 'PK'], ['user_id', 'uuid', 'FK'], ['token_hash', 'unique'], ['expires_at', 'timestamptz'], ['used_at', 'timestamptz']];
 
 export default {
@@ -31,49 +32,53 @@ export default {
     t('students', col[3], 140, [['user_id', 'compte auth', 'PK'], ['email', 'texte'], ['status', 'ACTIVE · DISABLED'], ['email_verified', 'booléen'], ['registered_at', 'timestamptz'], ['last_event_at', 'timestamptz'], ['updated_at', 'timestamptz']], { ton: 'ambre' }),
   ], [['faculties', 'departments'], ['departments', 'fields'], ['fields', 'field_cycles'], ['academic_cycles', 'field_cycles'], ['academic_cycles', 'study_levels']]),
 
-  'donnees-course': modele('course-service', 'Base course_db — cours et notes reçues', [
-    t('courses', col[0], 140, [['id', 'uuid', 'PK'], ['code', 'unique', 'UK'], ['title', 'texte'], ['description', 'texte'], ['capacity', '> 0'], ['fee', 'FCFA, 0 = gratuit'], ['teacher_id', 'compte enseignant'], ['teacher_email', 'texte'], ['status', 'OPEN · CLOSED'], ['created_at', 'timestamptz']]),
-    t('course_grades', col[1], 140, [['course_id', 'uuid', 'PK'], ['student_id', 'uuid', 'PK'], ['score', 'réel']], { ton: 'bleu' }),
+  'donnees-course': modele('course-service', 'Base course_db — matières et notes finales reçues', [
+    t('subjects', col[0], 140, [['id', 'uuid', 'PK'], ['code', 'unique', 'UK'], ['title', 'texte'], ['description', 'texte'], ['credits', '1 à 30'], ['semester', '1 · 2'], ['field_id', 'filière'], ['field_name', 'texte'], ['level_id', 'niveau'], ['level_code', 'texte'], ['teacher_id', 'compte enseignant'], ['teacher_email', 'texte']]),
+    t('subject_results', col[1], 140, [['course_id', 'uuid', 'PK'], ['student_id', 'uuid', 'PK'], ['score', 'note finale']], { ton: 'bleu' }),
     ...TECH(140, col[2]),
-  ], [['courses', 'course_grades']]),
+  ], [['subjects', 'subject_results']]),
 
-  'donnees-enrollment': modele('enrollment-service', 'Base enrollment_db — inscriptions et copie des cours', [
-    t('courses', col[0], 140, [['id', 'copie', 'PK'], ['code', 'texte'], ['title', 'texte'], ['capacity', 'entier'], ['fee', 'entier'], ['teacher_id', 'uuid'], ['status', 'OPEN · CLOSED']], { ton: 'ambre' }),
-    t('enrollments', col[1], 140, [['id', 'uuid', 'PK'], ['student_id', 'uuid'], ['student_email', 'texte'], ['course_id', 'uuid', 'FK'], ['status', 'PENDING · CONFIRMED · CANCELLED'], ['created_at', 'timestamptz']]),
-    ...TECH(140, col[2]),
-  ], [['courses', 'enrollments']]),
-
-  'donnees-payment': modele('payment-service', 'Base payment_db — une facture par inscription payante', [
-    t('invoices', col[0], 140, [['id', 'uuid', 'PK'], ['enrollment_id', 'unique', 'UK'], ['student_id', 'uuid'], ['student_email', 'texte'], ['course_id', 'uuid'], ['course_title', 'texte'], ['amount', 'FCFA'], ['status', 'voir le cycle de vie'], ['method', 'MOBILE_MONEY · CARD'], ['reference', 'texte'], ['paid_at', 'timestamptz'], ['created_at', 'timestamptz']]),
+  'donnees-enrollment': modele('enrollment-service', 'Base enrollment_db — les dossiers d’inscription', [
+    t('applications', col[0], 140, [['id', 'uuid', 'PK'], ['student_id', 'uuid'], ['student_email', 'texte'], ['full_name', 'texte'], ['phone', 'texte'], ['last_diploma', 'texte'], ['field_id / name', 'filière'], ['level_id / code', 'niveau'], ['academic_year', 'ex. 2026-2027'], ['status', 'voir le cycle de vie'], ['reason', 'motif de refus'], ['registration_paid', 'booléen'], ['tranche1_paid', 'booléen']]),
     ...TECH(140, col[1]),
   ]),
+
+  'donnees-payment': modele('payment-service', 'Base payment_db — tarifs et versements', [
+    t('fee_settings', col[0], 140, [['kind', 'texte', 'PK'], ['label', 'texte'], ['amount', 'FCFA'], ['position', 'ordre']], { ton: 'bleu' }),
+    t('bills', col[1], 140, [['id', 'uuid', 'PK'], ['enrollment_id', 'unique avec kind', 'UK'], ['student_id', 'uuid'], ['student_email', 'texte'], ['student_name', 'texte'], ['kind', 'inscription ou tranche'], ['label', 'texte'], ['amount', 'FCFA'], ['status', 'voir le cycle de vie'], ['method', 'MOBILE_MONEY · CARD · CASH'], ['reference', 'texte'], ['paid_at', 'timestamptz']]),
+    ...TECH(140, col[2]),
+  ], [['fee_settings', 'bills']]),
 
   'donnees-notification': modele('notification-service', 'Base notification_db — les messages de chaque utilisateur', [
     t('notifications', col[0], 140, [['id', 'uuid', 'PK'], ['user_id', 'uuid'], ['title', 'texte'], ['message', 'texte'], ['read', 'booléen'], ['created_at', 'timestamptz']]),
     ...TECH(140, col[1]),
   ]),
 
-  'donnees-grade': modele('grade-service', 'Base grade_db — notes et inscrits par cours', [
-    t('roster', col[0], 140, ROSTER, { ton: 'ambre' }),
-    t('grades', col[1], 140, [['student_id', 'uuid', 'PK'], ['course_id', 'uuid', 'PK'], ['course_title', 'texte'], ['score', '0 à 20']]),
-    ...TECH(140, col[2], false),
-  ], [['roster', 'grades', '0..1']]),
+  'donnees-grade': modele('grade-service', 'Base grade_db — notes, avec la copie des classes', [
+    t('members', col[0], 140, MEMBERS, { ton: 'ambre' }),
+    t('marks', col[1], 140, [['student_id', 'uuid', 'PK'], ['course_id', 'uuid', 'PK'], ['ca', 'contrôle continu'], ['exam', 'examen']]),
+    t('subjects', col[2], 140, SUBJECTS, { ton: 'ambre' }),
+    ...TECH(140, col[3], false),
+  ], [['members', 'marks'], ['subjects', 'marks']]),
 
-  'donnees-attendance': modele('attendance-service', 'Base attendance_db — appels et inscrits par cours', [
-    t('roster', col[0], 140, ROSTER, { ton: 'ambre' }),
-    t('attendance', col[1], 140, [['student_id', 'uuid', 'PK'], ['course_id', 'uuid', 'PK'], ['day', 'date', 'PK'], ['present', 'booléen'], ['course_title', 'texte']]),
-    ...TECH(140, col[2], false),
-  ], [['roster', 'attendance']]),
+  'donnees-attendance': modele('attendance-service', 'Base attendance_db — séances et appels', [
+    t('members', col[0], 140, MEMBERS, { ton: 'ambre' }),
+    t('presence', col[1], 140, [['session_id', 'uuid', 'PK'], ['student_id', 'uuid', 'PK'], ['course_id', 'uuid'], ['day', 'date'], ['present', 'booléen']]),
+    t('meetings', col[2], 140, [['id', 'copie de la séance', 'PK'], ['course_id', 'uuid'], ['day', 'date'], ['starts_at', 'heure'], ['ends_at', 'heure'], ['room', 'texte'], ['cancelled', 'booléen']], { ton: 'ambre' }),
+    t('subjects', col[3], 140, SUBJECTS, { ton: 'ambre' }),
+    ...TECH(540, col[1], false),
+  ], [['members', 'presence'], ['meetings', 'presence']]),
 
-  'donnees-timetable': modele('timetable-service', 'Base timetable_db — séances hebdomadaires (liens logiques)', [
-    t('courses', col[1], 140, [['id', 'copie', 'PK'], ['code', 'texte'], ['title', 'texte'], ['teacher_id', 'uuid']], { ton: 'ambre' }),
-    t('sessions', col[0], 140, [['id', 'uuid', 'PK'], ['course_id', 'uuid'], ['weekday', '0 = lundi'], ['starts_at', 'heure'], ['ends_at', 'heure'], ['room', 'texte']]),
-    t('roster', col[2], 140, ROSTER, { ton: 'ambre' }),
-    ...TECH(410, col[1], false),
-  ], [['courses', 'sessions'], ['courses', 'roster']]),
+  'donnees-timetable': modele('timetable-service', 'Base timetable_db — créneaux et séances datées (liens logiques)', [
+    t('slots', col[0], 140, [['id', 'uuid', 'PK'], ['course_id', 'uuid'], ['weekday', '0 = lundi'], ['starts_at', 'heure'], ['ends_at', 'heure'], ['room', 'texte'], ['starts_on', 'date'], ['ends_on', 'date']]),
+    t('class_sessions', col[1], 140, [['id', 'uuid', 'PK'], ['slot_id', 'uuid'], ['course_id', 'uuid'], ['day', 'date'], ['starts_at', 'heure'], ['ends_at', 'heure'], ['room', 'texte'], ['cancelled', 'booléen']]),
+    t('subjects', col[2], 140, SUBJECTS, { ton: 'ambre' }),
+    t('members', col[3], 140, MEMBERS, { ton: 'ambre' }),
+    ...TECH(540, col[1], false),
+  ], [['slots', 'class_sessions']]),
 
   'donnees-reporting': modele('reporting-service', 'Base reporting_db — état connu et journal des événements', [
-    t('facts', col[0], 140, [['kind', 'user, course…', 'PK'], ['key', 'texte', 'PK'], ['course_id', 'uuid'], ['label', 'rôles, titre ou statut'], ['value', 'montant ou note']]),
+    t('ledger', col[0], 140, [['kind', 'user, course…', 'PK'], ['key', 'texte', 'PK'], ['parent', 'classe ou matière'], ['label', 'rôles, titre ou statut'], ['value', 'montant ou note']]),
     t('journal', col[1], 140, [['id', 'entier', 'PK'], ['type', 'texte'], ['occurred_at', 'texte'], ['detail', 'texte']], { ton: 'bleu' }),
     ...TECH(140, col[2], false),
   ]),

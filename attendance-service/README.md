@@ -8,7 +8,7 @@
 
 # attendance-service
 
-FastAPI · port 8088 · appel et assiduité. Publie `attendance.absence-recorded` ; écoute `enrollment.*` et `course.updated`.
+FastAPI · port 8088 · appel sur les séances prévues. Publie `attendance.absence-recorded` ; écoute `timetable.*`, `enrollment.*` et `course.*`.
 
 Contrat des événements : [`contracts/events.contract.json`](../contracts/events.contract.json).
 

@@ -43,23 +43,23 @@ Le contenu de `data` est fixé par les contrats : [`events.contract.json`](../..
 |---|---|---|
 | `user.registered` | auth | student, notification, reporting |
 | `user.email-verified`, `user.updated` | auth | student, reporting |
-| `course.created` | course | enrollment, timetable, reporting |
-| `course.updated` | course | enrollment, grade, attendance, timetable, reporting |
-| `enrollment.created` | enrollment | payment, notification, reporting |
+| `course.created`, `course.updated` | course | grade, attendance, timetable, reporting |
+| `enrollment.created`, `enrollment.rejected` | enrollment | notification, reporting |
+| `enrollment.approved` | enrollment | payment, notification, reporting |
 | `enrollment.confirmed` | enrollment | grade, attendance, timetable, notification, reporting |
 | `enrollment.cancelled` | enrollment | payment, grade, attendance, timetable, notification, reporting |
 | `payment.succeeded` | payment | enrollment, notification, reporting |
 | `grade.published` | grade | course, notification, reporting |
 | `attendance.absence-recorded` | attendance | notification, reporting |
-| `timetable.session-scheduled` | timetable | reporting |
+| `timetable.session-scheduled`, `timetable.session-cancelled` | timetable | attendance, reporting |
 
 ## La saga d'inscription
 
 Une transaction répartie sans chef d'orchestre : chaque service réagit à l'étape précédente.
 
-![De l'inscription à la place confirmée](../images/inscription.png)
+![Du dossier à l'inscription](../images/inscription.png)
 
-**Compensation** : si l'inscription est annulée, la facture passe à `CANCELLED`, ou `REFUND_DUE` si elle était payée. Un paiement qui arrive après une annulation ne réactive pas l'inscription.
+**Compensation** : si l'inscription est annulée, les versements en attente passent à `CANCELLED` et les versements payés à `REFUND_DUE`. Un paiement qui arrive après une annulation ne réactive pas l'inscription.
 
 ## Fiabilité
 

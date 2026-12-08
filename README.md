@@ -57,7 +57,7 @@ C'est un projet open source, construit en équipe.
 
 Créer un compte ne suffit pas pour entrer sur le campus. Le visiteur dépose un dossier, l'administration le valide, et l'espace étudiant s'ouvre dès que les frais d'inscription et la première tranche de la pension sont réglés. Les enseignants, eux, ne s'inscrivent pas : l'administration crée leur compte.
 
-<img src="docs/images/espaces.png" alt="Les espaces candidat, étudiant, enseignant et administration" width="100%"/>
+<img src="docs/images/espaces.png" alt="Les espaces visiteur, étudiant, enseignant et administration" width="100%"/>
 
 | **Visiteur** : son inscription, étape par étape | **Étudiant** : sa journée sur le campus |
 |:---:|:---:|
@@ -85,7 +85,7 @@ Créer un compte ne suffit pas pour entrer sur le campus. Le visiteur dépose un
 
 ## Comment ça marche
 
-<img src="docs/images/parcours.png" alt="Le parcours d'un cours, de sa publication aux résultats" width="100%"/>
+<img src="docs/images/parcours.png" alt="Le parcours d'un étudiant, du compte aux résultats" width="100%"/>
 
 ## Démarrage rapide
 
@@ -97,7 +97,7 @@ cd campusconnect
 docker compose up -d --build
 ```
 
-Quand tous les services sont prêts (quelques minutes, `docker compose ps`), remplissez le campus avec des cours, des séances et des personnes :
+Quand tous les services sont prêts (quelques minutes, `docker compose ps`), remplissez le campus avec des matières, un calendrier et des personnes :
 
 ```bash
 python3 scripts/demo-data.py
@@ -108,8 +108,8 @@ python3 scripts/demo-data.py
 | Administration | `admin` | `Admin123!` |
 | Enseignant | `paul.mbarga` | `Demo-Passw0rd!` |
 | Étudiant | `awa.ndiaye` | `Demo-Passw0rd!` |
-| Candidat qui doit payer | `junior.tchamba` | `Demo-Passw0rd!` |
-| Candidat qui vient d'arriver | `nadia.essomba` | `Demo-Passw0rd!` |
+| Dossier validé, doit payer | `junior.tchamba` | `Demo-Passw0rd!` |
+| Visiteur qui vient d'arriver | `nadia.essomba` | `Demo-Passw0rd!` |
 
 | Adresse | Contenu | Identifiants |
 |---|---|---|
@@ -126,7 +126,7 @@ L'application est découpée en services indépendants, un par métier. Ils s'in
 <img src="docs/images/architecture.png" alt="Architecture de CampusConnect" width="100%"/>
 
 <details>
-<summary><b>Exemple : de l'inscription à la place confirmée</b></summary>
+<summary><b>Exemple : du dossier à l'inscription</b></summary>
 <br/>
 <img src="docs/images/inscription.png" alt="Séquence d'une inscription" width="100%"/>
 </details>

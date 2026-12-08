@@ -15,13 +15,14 @@
 
 FastAPI · base `attendance_db`
 
-Les appels, et la liste des inscrits par cours.
+L'appel, fait sur les séances prévues au calendrier.
 
 ![Modèle de données](../images/donnees-attendance.png)
 
 ## Règles
 
-- Une ligne par étudiant, cours et jour : refaire l'appel la met à jour.
+- Pas d'appel sans séance prévue, ni avant le jour du cours, ni sur une séance annulée.
+- Une ligne par étudiant et par séance : refaire l'appel la met à jour.
 - L'absence n'est annoncée qu'au passage à « absent ».
 
 ## Tables techniques
@@ -33,7 +34,7 @@ Les appels, et la liste des inscrits par cours.
 
 ## Événements
 
-Publie `attendance.absence-recorded`. Écoute `enrollment.confirmed`, `enrollment.cancelled`, `course.updated`.
+Publie `attendance.absence-recorded`. Écoute `timetable.session-scheduled`, `timetable.session-cancelled`, `enrollment.confirmed`, `enrollment.cancelled`, `course.*`.
 
 <!-- nav-bas -->
 <div class="nav-md">

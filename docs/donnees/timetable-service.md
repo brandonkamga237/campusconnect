@@ -15,7 +15,7 @@
 
 FastAPI · base `timetable_db`
 
-Les séances hebdomadaires, avec une copie des cours et des inscrits.
+Un créneau hebdomadaire est saisi une fois ; toutes les séances datées de la période sont créées.
 
 ![Modèle de données](../images/donnees-timetable.png)
 
@@ -23,7 +23,8 @@ Les liens de l'image sont logiques : la base ne déclare pas de clé étrangère
 
 ## Règles
 
-Deux séances qui se chevauchent le même jour sont refusées si elles partagent la salle, le cours ou l'enseignant. Deux séances qui se suivent sont permises.
+- Deux séances qui se chevauchent sont refusées si elles partagent la salle, la classe ou l'enseignant.
+- Une séance peut être annulée seule. Retirer un créneau annule ses séances à venir et garde les passées.
 
 ## Tables techniques
 
@@ -34,7 +35,7 @@ Deux séances qui se chevauchent le même jour sont refusées si elles partagent
 
 ## Événements
 
-Publie `timetable.session-scheduled`. Écoute `course.*`, `enrollment.confirmed`, `enrollment.cancelled`.
+Publie `timetable.session-scheduled`, `timetable.session-cancelled`. Écoute `course.*`, `enrollment.confirmed`, `enrollment.cancelled`.
 
 <!-- nav-bas -->
 <div class="nav-md">
