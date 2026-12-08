@@ -1,6 +1,6 @@
 services:
   config-server:
-    build: ./config-server
+    build: { context: ./config-server, network: "${BUILD_NETWORK:-default}" }
     ports: ["8888:8888"]
     environment:
       JAVA_TOOL_OPTIONS: &jvm "-Xms64m -Xmx256m -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError"
@@ -10,7 +10,7 @@ services:
       retries: 12
 
   discovery-server:
-    build: ./discovery-server
+    build: { context: ./discovery-server, network: "${BUILD_NETWORK:-default}" }
     ports: ["8761:8761"]
     environment:
       CONFIG_SERVER_URL: http://config-server:8888
@@ -23,7 +23,7 @@ services:
       retries: 12
 
   api-gateway:
-    build: ./api-gateway
+    build: { context: ./api-gateway, network: "${BUILD_NETWORK:-default}" }
     ports: ["8080:8080"]
     environment: &common-env
       JAVA_TOOL_OPTIONS: *jvm
@@ -88,7 +88,7 @@ services:
       - "${MAILPIT_SMTP_PORT:-1026}:1025"   # SMTP, pour un service lancé hors Docker (1025 souvent déjà pris)
 
   auth-service:
-    build: ./authservice
+    build: { context: ./authservice, network: "${BUILD_NETWORK:-default}" }
     ports: ["8081:8081"]
     environment:
       <<: *common-env
@@ -105,7 +105,7 @@ services:
       mailpit: { condition: service_started }
 
   student-service:
-    build: ./student-service
+    build: { context: ./student-service, network: "${BUILD_NETWORK:-default}" }
     ports: ["8083:8083"]
     environment:
       <<: *common-env
@@ -134,7 +134,7 @@ services:
 
   course-service:
     restart: unless-stopped
-    build: { context: ., dockerfile: shared/node/Dockerfile, args: { SERVICE: course-service } }
+    build: { network: "${BUILD_NETWORK:-default}", context: ., dockerfile: shared/node/Dockerfile, args: { SERVICE: course-service } }
     ports: ["8082:8082"]
     environment:
       <<: *common-env
@@ -148,7 +148,7 @@ services:
 
   enrollment-service:
     restart: unless-stopped
-    build: { context: ., dockerfile: shared/node/Dockerfile, args: { SERVICE: enrollment-service } }
+    build: { network: "${BUILD_NETWORK:-default}", context: ., dockerfile: shared/node/Dockerfile, args: { SERVICE: enrollment-service } }
     ports: ["8084:8084"]
     environment:
       <<: *common-env
@@ -158,7 +158,7 @@ services:
 
   payment-service:
     restart: unless-stopped
-    build: { context: ., dockerfile: shared/node/Dockerfile, args: { SERVICE: payment-service } }
+    build: { network: "${BUILD_NETWORK:-default}", context: ., dockerfile: shared/node/Dockerfile, args: { SERVICE: payment-service } }
     ports: ["8085:8085"]
     environment:
       <<: *common-env
@@ -168,7 +168,7 @@ services:
 
   notification-service:
     restart: unless-stopped
-    build: { context: ., dockerfile: shared/node/Dockerfile, args: { SERVICE: notification-service } }
+    build: { network: "${BUILD_NETWORK:-default}", context: ., dockerfile: shared/node/Dockerfile, args: { SERVICE: notification-service } }
     ports: ["8086:8086"]
     environment:
       <<: *common-env
@@ -180,7 +180,7 @@ services:
 
   grade-service:
     restart: unless-stopped
-    build: { context: ., dockerfile: shared/python/Dockerfile, args: { SERVICE: grade-service, MODULE: grades } }
+    build: { network: "${BUILD_NETWORK:-default}", context: ., dockerfile: shared/python/Dockerfile, args: { SERVICE: grade-service, MODULE: grades } }
     ports: ["8087:8087"]
     environment:
       <<: *common-env
@@ -190,7 +190,7 @@ services:
 
   attendance-service:
     restart: unless-stopped
-    build: { context: ., dockerfile: shared/python/Dockerfile, args: { SERVICE: attendance-service, MODULE: attendance } }
+    build: { network: "${BUILD_NETWORK:-default}", context: ., dockerfile: shared/python/Dockerfile, args: { SERVICE: attendance-service, MODULE: attendance } }
     ports: ["8088:8088"]
     environment:
       <<: *common-env
@@ -200,7 +200,7 @@ services:
 
   timetable-service:
     restart: unless-stopped
-    build: { context: ., dockerfile: shared/python/Dockerfile, args: { SERVICE: timetable-service, MODULE: timetable } }
+    build: { network: "${BUILD_NETWORK:-default}", context: ., dockerfile: shared/python/Dockerfile, args: { SERVICE: timetable-service, MODULE: timetable } }
     ports: ["8089:8089"]
     environment:
       <<: *common-env
@@ -210,7 +210,7 @@ services:
 
   reporting-service:
     restart: unless-stopped
-    build: { context: ., dockerfile: shared/python/Dockerfile, args: { SERVICE: reporting-service, MODULE: reporting } }
+    build: { network: "${BUILD_NETWORK:-default}", context: ., dockerfile: shared/python/Dockerfile, args: { SERVICE: reporting-service, MODULE: reporting } }
     ports: ["8090:8090"]
     environment:
       <<: *common-env
@@ -220,7 +220,7 @@ services:
 
   # Interface web : http://localhost:3000 (nginx sert le build et relaie /api à la gateway)
   frontend:
-    build: ./frontend
+    build: { context: ./frontend, network: "${BUILD_NETWORK:-default}" }
     ports: ["3000:80"]
     depends_on: [api-gateway]
 
