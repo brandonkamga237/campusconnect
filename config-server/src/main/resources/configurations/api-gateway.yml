@@ -14,4 +14,4 @@ spring:
           - id: student-service
             uri: lb://student-service
             predicates:
-            - Path=/api/faculties/**,/api/departments/**,/api/fields/**,/api/academic-cycles/**,/api/study-levels/**
+            - Path=/api/faculties/**,/api/departments/**,/api/fields/**,/api/academic-cycles/**,/api/study-levels/**,/api/students/**
