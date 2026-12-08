@@ -1,0 +1,6 @@
+# Surcharge pour les tests de charge : docker compose -f docker-compose.yml -f docker-compose.load.yml up -d
+# Les comptes de charge n'ont pas de boîte mail : on ne demande pas la vérification de l'email.
+services:
+  auth-service:
+    environment:
+      AUTH_REQUIRE_VERIFIED_EMAIL: "false"
