@@ -1,0 +1,7 @@
+{
+  "name": "campusconnect-services",
+  "private": true,
+  "type": "module",
+  "workspaces": ["shared/node", "course-service", "enrollment-service", "payment-service", "notification-service"],
+  "scripts": { "test": "npm test --workspaces --if-present" }
+}
