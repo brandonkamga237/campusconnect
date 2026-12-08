@@ -19,7 +19,7 @@ COPY --from=build /layers/snapshot-dependencies/ ./
 COPY --from=build /layers/application/ ./
 USER app
 EXPOSE 8083
-HEALTHCHECK --interval=10s --timeout=3s --start-period=40s --retries=12 \
+HEALTHCHECK --interval=10s --timeout=3s --start-period=300s --retries=12 \
   CMD curl -fs http://localhost:8083/actuator/health || exit 1
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
 ENTRYPOINT ["java", "-jar", "student-service-0.0.1-SNAPSHOT.jar"]

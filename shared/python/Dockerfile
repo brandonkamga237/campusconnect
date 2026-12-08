@@ -11,6 +11,6 @@ COPY ${SERVICE}/${MODULE}.py .
 ENV MODULE=${MODULE}
 RUN useradd --system --uid 10001 app
 USER app
-HEALTHCHECK --interval=15s --timeout=3s --retries=10 \
+HEALTHCHECK --interval=15s --timeout=5s --start-period=180s --retries=10 \
   CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ['SERVER_PORT'] + '/actuator/health', timeout=2)"
 CMD ["sh", "-c", "exec python $MODULE.py"]
