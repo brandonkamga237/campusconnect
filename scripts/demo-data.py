@@ -181,19 +181,23 @@ for code, weekday, start, end, room in SLOTS:
             "startsOn": starts.isoformat(), "endsOn": ends.isoformat()}
     until(f"créneau {code}", lambda: call("POST", "/api/timetable", admin, slot)[0] == 201)
 
-print("Dossiers d'inscription et paiements…")
-phone = 690000000
-for name, plan in STUDENTS.items():
-    if plan is None:
-        continue
-    field, level, target, payments = plan
+def apply(name):
+    """L'étudiant dépose son dossier avec la classe visée."""
+    field, level = STUDENTS[name][:2]
     token = login(email(name))
-    phone += 1117
+    phone = 690000000 + 1117 * list(STUDENTS).index(name)
     application = ok("POST", "/api/enrollments", token, {
         "fullName": person(name), "phone": str(phone), "lastDiploma": "Baccalauréat" if level == "L1" else "Licence 2",
         **classroom(field, level)})
-    if target == "SUBMITTED":
+    return token, application
+
+
+print("Dossiers d'inscription et paiements…")
+for name, plan in STUDENTS.items():
+    if plan is None or plan[2] == "SUBMITTED":
         continue
+    target, payments = plan[2:]
+    token, application = apply(name)
     ok("POST", f"/api/enrollments/{application['id']}/approve", admin, {})
     bills = until("factures", lambda: {i["kind"]: i["id"] for i in ok("GET", "/api/payments/mine", token)} or None)
     for kind in payments:
@@ -217,5 +221,10 @@ for index, meeting in enumerate(meetings):
                 "present": not (index % 4 == 1 and s["studentEmail"] in (email("awa.ndiaye"), email("serge.manga")))}
                for s in sheet["students"]]
     ok("PUT", f"/api/attendance/sessions/{meeting['sessionId']}", admin, {"records": records})
+
+# Les dossiers à valider arrivent en dernier : ils sont en tête de l'activité de l'administration.
+for name, plan in STUDENTS.items():
+    if plan and plan[2] == "SUBMITTED":
+        apply(name)
 
 print(f"Démonstration prête sur {BASE} (mot de passe des comptes : {PASSWORD}).")
