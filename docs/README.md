@@ -19,6 +19,7 @@ Ces pages se lisent ici, sur GitHub, ou sous forme de site : `cd docs && npm ins
 - [Présentation](presentation.md) : à quoi sert l'application, qui fait quoi
 - [Candidature et inscription](candidature.md) : les règles du parcours, du dépôt du dossier à l'espace étudiant
 - [Démonstration guidée](demonstration.md)
+- [Guide de l'équipe (PDF)](guide-equipe.pdf) : rôle de chaque service, Spring Cloud, Eureka, RabbitMQ, authentification, tests et questions du jury. Régénéré par `npm run guide`
 
 ### Installer
 - [Choisir son mode d'installation](installation/README.md)

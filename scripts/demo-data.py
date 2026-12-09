@@ -6,7 +6,7 @@ Lancé tout seul par le service « seed » de Docker Compose (SEED_DEMO=false po
 Une fois la démonstration chargée, le relancer ne change rien ; un chargement interrompu reprend.
 Tout passe par l'API publique, comme le ferait l'interface : chaque donnée suit les vraies règles métier.
 
-Contenu : 2 facultés, 4 départements, 5 filières, 19 classes (L1 à M2), 114 matières, 16 enseignants,
+Contenu : 2 facultés, 4 départements, 5 filières, 19 classes (L1 à M2), 115 matières, 16 enseignants,
 environ 250 étudiants et candidats, un emploi du temps complet du 1er semestre, des notes et trois semaines d'appel.
 
 Mot de passe de tous les comptes : Demo-Passw0rd!
