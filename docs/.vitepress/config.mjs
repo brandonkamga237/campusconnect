@@ -25,6 +25,7 @@ export default defineConfig({
   description: 'Toute la vie du campus au même endroit',
   head: [['link', { rel: 'icon', href: '/logo.svg' }]],
   ignoreDeadLinks: 'localhostLinks',
+  srcExclude: ['outils/**'],
   markdown: { config: liensVersGitHub },
   themeConfig: {
     logo: '/logo.svg',

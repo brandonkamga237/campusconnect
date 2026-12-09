@@ -75,3 +75,6 @@ __pycache__/
 ### Site de documentation ###
 docs/.vitepress/dist/
 docs/.vitepress/cache/
+
+### Guide PDF (fichiers de travail)
+docs/outils/guide/.build/
