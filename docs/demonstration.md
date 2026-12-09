@@ -44,6 +44,8 @@ docker compose logs -f seed     # attendre « Démonstration prête »
 | `paul.mbarga` | enseignant en Génie logiciel L1, L3 et M1 : il change de classe dans la barre latérale | `Demo-Passw0rd!` |
 | `admin` | administration | `Admin123!` |
 
+Tous les autres comptes du seed (`prenom.nom@campusconnect.dev`) ont le mot de passe `Demo-Passw0rd!` ; ils sont listés dans l'administration, page Comptes. Le seed couvre les 19 classes : chaque étudiant inscrit voit les matières, le calendrier et les notes de sa classe, quelle que soit la filière. Seul le 1er semestre a emploi du temps, notes et présences.
+
 > Les redémarrages suivants gardent vos données. Pour repartir de zéro avant une présentation : `docker compose down -v` (**efface toutes les données**), puis `docker compose up -d`.
 
 ## Montrer, dans l'ordre

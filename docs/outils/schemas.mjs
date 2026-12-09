@@ -46,8 +46,8 @@ function contexte() {
 }
 
 function parcours() {
-  const etapes = [['Créer son compte', 'Visiteur', 'user-plus'], ['Déposer son dossier', 'Visiteur', 'clipboard-check'], ['Valider le dossier', 'Administration', 'badge-check'], ['Payer', 'Inscription et 1re tranche', 'credit-card'],
-    ['Espace étudiant ouvert', 'Automatique', 'graduation-cap'], ['Suivre les séances', 'Étudiant', 'calendar-days'], ['Noter et faire l’appel', 'Enseignant', 'user-check'], ['Piloter', 'Administration', 'chart-column']];
+  const etapes = [['Créer son compte', 'Visiteur', 'user-plus'], ['Déposer son dossier', 'Visiteur, frais d’étude', 'clipboard-check'], ['Valider le dossier', 'Administration', 'badge-check'], ['Payer l’inscription', 'Frais d’inscription', 'credit-card'],
+    ['Espace étudiant ouvert', 'Automatique, avec matricule', 'graduation-cap'], ['Suivre les séances', 'Étudiant', 'calendar-days'], ['Noter et faire l’appel', 'Enseignant', 'user-check'], ['Piloter', 'Administration', 'chart-column']];
   const pos = (i) => (i < 4 ? [60 + i * 385, 150] : [60 + (7 - i) * 385, 370]);
   let s = '';
   etapes.forEach(([n, qui, ic], i) => {
@@ -192,6 +192,18 @@ export default {
   inscription: sequence('Du dossier à l’inscription', 'Aucun chef d’orchestre : chaque service réagit à l’étape précédente.',
     [['Visiteur', 'user-round', 'bleu'], ['Administration', 'shield-check', 'ambre'], ['Inscriptions', 'clipboard-check', 'vert'], ['Paiements', 'credit-card', 'violet']],
     [[0, 2, 'dépose sa candidature'], [2, 3, 'enrollment.created', E], [0, 3, 'paie les frais d’étude'], [3, 2, 'payment.succeeded', E], [2, 1, 'transmet le dossier'], [1, 2, 'valide le dossier'], [2, 3, 'enrollment.approved', E], [3, 3, 'prépare inscription et tranches'], [0, 3, 'paie les frais d’inscription'], [3, 2, 'payment.succeeded', E], [2, 2, 'inscrit l’étudiant'], [2, 0, 'enrollment.confirmed', E]]),
+  'eureka-enregistrement': sequence('Enregistrement dans Eureka', 'Un service Express ou FastAPI parle à Eureka en HTTP, comme le ferait un service Spring.',
+    [['Service non Java', 'puzzle', 'vert'], ['Eureka', 'radio-tower', 'ambre'], ['Passerelle', 'shield-check', 'bleu'], ['Autre service', 'puzzle', 'violet']],
+    [[0, 1, 'POST /apps/NOM : voici mon adresse'], [0, 1, 'PUT toutes les 15 à 30 s : je suis vivant'], [2, 1, 'GET /apps : qui est là ?'], [1, 2, 'liste des instances (copie locale)'], [2, 0, 'lb://nom : route la requête'], [3, 1, 'même chose pour trouver un service'], [0, 1, 'DELETE à l’arrêt : je pars']]),
+  'configuration-demarrage': sequence('Récupération de la configuration', 'Au démarrage, chaque service demande ses réglages au config-server.',
+    [['Service', 'puzzle', 'vert'], ['Config Server', 'key-round', 'violet'], ['Dossier configurations', 'layers', 'bleu']],
+    [[0, 1, 'GET /nom-du-service/default'], [1, 2, 'lit application.yml'], [1, 2, 'lit nom-du-service.yml'], [2, 1, 'propriétés communes et propres'], [1, 0, 'propertySources, la plus prioritaire d’abord'], [0, 0, 'variables d’environnement : le dernier mot']]),
+  'publication-evenement': sequence('De la base à RabbitMQ, puis au consommateur', 'Aucun événement n’est perdu : il est d’abord écrit dans la base du producteur.',
+    [['Producteur', 'puzzle', 'vert'], ['RabbitMQ', 'radio-tower', 'ambre'], ['Consommateur', 'puzzle', 'violet'], ['Sa base', 'database', 'bleu']],
+    [[0, 0, 'une transaction : changement métier + boîte d’envoi'], [0, 1, 'le relais publie sur l’exchange (confirmé)'], [1, 2, 'file durable du consommateur', E], [2, 3, 'transaction : processed_events + traitement'], [2, 1, 'ack ; après 3 échecs : nack vers la file .dlq']]),
+  'jeton-renouvellement': sequence('Renouvellement du jeton d’accès', 'Le jeton de renouvellement ne sert qu’une fois ; un rejeu coupe toutes les sessions.',
+    [['Client', 'user-round', 'bleu'], ['auth-service', 'key-round', 'violet'], ['Base auth_db', 'database', 'vert']],
+    [[0, 1, 'POST /refresh avec le jeton opaque'], [1, 2, 'cherche son empreinte SHA-256'], [1, 2, 'ancien jeton révoqué, nouveau créé'], [1, 0, 'nouveau jeton d’accès (60 min) et de renouvellement'], [0, 1, 'rejoue l’ancien jeton'], [1, 2, 'révoque toutes les sessions de la personne']]),
   connexion: sequence('Connexion et accès', 'L’identité est contrôlée à l’entrée, puis par chaque service.',
     [['Utilisateur', 'user-round', 'bleu'], ['API Gateway', 'shield-check', 'vert'], ['Comptes', 'key-round', 'violet'], ['Autre service', 'puzzle', 'ambre']],
     [[0, 1, 'email et mot de passe'], [1, 2, 'transmet'], [2, 0, 'jeton d’accès (60 min) et de renouvellement (7 j)'], [0, 1, 'requête avec le jeton'], [1, 1, 'vérifie la signature'], [1, 3, 'transmet'], [3, 3, 'revérifie le jeton et les rôles']]),
