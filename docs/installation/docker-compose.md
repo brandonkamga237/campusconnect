@@ -48,7 +48,21 @@ docker compose ps                    # état ; tout doit devenir "healthy" ou "r
 | http://localhost:15672 | RabbitMQ (`campus` / `campus`) |
 | http://localhost:8025 | Mailpit : emails envoyés |
 
-Compte : `admin@campusconnect.dev` / `Admin123!`.
+## Comptes de démonstration
+
+Le service `seed` charge une université complète au premier démarrage (2 facultés, 5 filières, 19 classes, 115 matières, 16 enseignants, environ 250 étudiants et candidats, emploi du temps et notes du 1er semestre, trois semaines d'appel). Suivre : `docker compose logs -f seed`, jusqu'à « Démonstration prête ». Pour une base vide : `SEED_DEMO=false docker compose up -d`.
+
+| Compte (`@campusconnect.dev`) | Profil | Mot de passe |
+|---|---|---|
+| `admin` | administration | `Admin123!` |
+| `paul.mbarga` | enseignant, Génie logiciel L1, L3 et M1 | `Demo-Passw0rd!` |
+| `awa.ndiaye` | étudiante en Génie logiciel L3, 2e tranche à payer | `Demo-Passw0rd!` |
+| `mireille.abena` | étudiante, 1re tranche à payer | `Demo-Passw0rd!` |
+| `junior.tchamba` | dossier validé, doit payer l'inscription | `Demo-Passw0rd!` |
+| `franck.mvondo`, `linda.ekani` | dossier transmis, à étudier | `Demo-Passw0rd!` |
+| `nadia.essomba` | visiteuse sans dossier | `Demo-Passw0rd!` |
+
+Tous les autres comptes générés (`prenom.nom@campusconnect.dev`) utilisent `Demo-Passw0rd!` et sont listés dans l'administration, page Comptes. Le parcours à jouer devant un public est dans la [démonstration](../demonstration.md).
 
 ## Ce qui démarre
 

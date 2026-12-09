@@ -38,11 +38,13 @@
 | Une inscription annulée ne supprime pas notes et présences déjà saisies | elles restent en base |
 | SMS et WhatsApp | non branchés : notifications dans l'application et email |
 | Application mobile | comptes et référentiel seulement |
+| Données de démonstration du 2e semestre | le seed charge emploi du temps, notes et présences du 1er semestre seulement ; les matières du 2e semestre existent mais sans créneau ni note |
+| Le seed ne tourne qu'une fois | un redémarrage garde les données ; `docker compose down -v` pour repartir de zéro |
 | Visiteur et étudiant ont le même rôle `STUDENT` | notes, présences et calendrier ne renvoient rien à un visiteur, mais la liste des matières reste lisible par tout compte connecté |
 | Une matière appartient à une seule classe | un cours commun à deux filières se saisit deux fois |
 | Pas de passage automatique au niveau supérieur | à la réinscription, l'étudiant choisit son niveau et l'administration vérifie |
 | Les rapports comptent les inscriptions, pas les personnes | un étudiant réinscrit est compté une fois par année |
-| Aucune échéance pour la 2e tranche | un impayé ne bloque rien |
+| Un impayé après échéance et délai de grâce de 30 jours | seul l'accès est restreint ; aucune relance automatique n'est envoyée |
 | Le relevé suit la classe actuelle | après réinscription, les notes de l'année précédente restent en base mais ne s'affichent plus |
 
 <!-- nav-bas -->

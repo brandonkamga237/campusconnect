@@ -13,24 +13,13 @@
 
 # Candidature et inscription : règles de gestion
 
-Statut : **proposé** à la relecture du groupe (pull request vers `develop`). Les points laissés ouverts ont été tranchés : délai de grâce de 30 jours (section 4), réinscription sans frais d'étude ni justificatif (section 8).
+Statut : **en vigueur**, implémenté dans le frontend, enrollment-service et payment-service. Points tranchés : délai de grâce de 30 jours après l'inscription (section 4), réinscription sans frais d'étude ni justificatif (section 8).
 
 Ce document fixe le parcours d'une personne depuis le site jusqu'à son espace étudiant, puis ce que font l'enseignant et l'administration. Il remplace les règles précédentes là où elles diffèrent (résumé à la fin).
 
 ## 1. Le parcours
 
-```mermaid
-stateDiagram-v2
-  [*] --> Brouillon : dossier déposé
-  Brouillon --> Soumis : frais d'étude de dossier payés
-  Brouillon --> Annulé : le candidat retire son dossier
-  Soumis --> Validé : l'administration valide
-  Soumis --> Refusé : l'administration refuse (motif)
-  Refusé --> [*] : nouveau dossier possible, frais d'étude à repayer
-  Validé --> Inscrit : frais d'inscription payés (accès + matricule)
-  Validé --> Annulé
-  Inscrit --> Annulé : par l'administration seulement
-```
+![Cycle de vie d'un dossier : brouillon, soumis, validé, inscrit](images/cycle-inscription.png)
 
 | État | Code | Ce qui se passe |
 |---|---|---|
